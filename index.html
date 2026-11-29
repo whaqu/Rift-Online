@@ -7981,7 +7981,7 @@ function openJob(){
 
 /* ---------- auction ---------- */
 function openAuction(tab0,preItem){
-  let tab=tab0||'list',kind='',mine=false,rows=[],myrows=[],sel=preItem||null,price='',loading=true;
+  let tab=tab0||'list',itab='all',kind='',mine=false,rows=[],myrows=[],sel=preItem||null,price='',loading=true;
   const load=async()=>{loading=true;try{if(tab==='list')rows=await API.aucList(kind||null,mine?SES.pf.cls:null);else if(tab==='my')myrows=await API.call('aucMine')}catch(e){UI.toast(errKo(e.message))}loading=false;UI.rerender&&UI.rerender()};
   UI.page('경매장',()=>{
     const pf=SES.pf;
@@ -7990,8 +7990,8 @@ function openAuction(tab0,preItem){
       h+='<div class="row wrap" style="margin-bottom:6px">'+[['','전체'],['weapon','무기'],['armor','방어구'],['potion','물약']].map(t=>'<button class="btn sm '+(kind===t[0]?'':'sec')+'" data-a="akind" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'<label class="row" style="margin-left:8px"><input type="checkbox" id="amine" '+(mine?'checked':'')+' data-a="amine"> 내 직업 무기만</label><button class="btn sm sec" data-a="arefresh" style="margin-left:auto">새로고침</button></div>';
       h+='<div class="list" style="max-height:54vh">'+(loading?'<div class="dim">불러오는 중…</div>':rows.length?rows.map(r=>itemRow(r.item,{a:'none',rt:'<div class="gold">'+fmtG(r.price)+'</div><div class="dim">'+esc(r.seller)+'</div><button class="btn sm" data-a="abuy" data-v="'+r.id+'" '+(r.seller===SES.name||pf.gold<r.price?'disabled':'')+'>구매</button>'})).join(''):'<div class="dim">등록된 물품이 없습니다.</div>')+'</div>';
     }else if(tab==='post'){
-      const items=myItems().filter(i=>!i.eq);const it=sel&&items.find(i=>i.id===sel);
-      h+='<div class="two"><div><div class="dim" style="margin-bottom:4px">등록할 아이템 (포션은 보유 묶음 전체가 등록됩니다)</div><div class="list" style="max-height:50vh">'+(items.length?items.map(i=>itemRow(i,{sel:sel===i.id,a:'apick'})).join(''):'<div class="dim">등록할 수 있는 아이템이 없습니다.</div>')+'</div></div>'
+      const all=myItems().filter(i=>!i.eq),tb=INV_TABS.find(t=>t[0]===itab)||INV_TABS[0],items=all.filter(tb[2]).sort(byValue),it=sel&&all.find(i=>i.id===sel);
+      h+='<div class="two"><div><div class="dim" style="margin-bottom:4px">등록할 아이템 (포션은 보유 묶음 전체가 등록됩니다)</div><div class="tabs" style="gap:4px;margin-bottom:6px">'+INV_TABS.map(t=>'<div class="tab '+(t===tb?'on':'')+'" style="padding:5px 9px" data-a="aitab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div class="list" style="max-height:44vh">'+(items.length?items.map(i=>itemRow(i,{sel:sel===i.id,a:'apick'})).join(''):'<div class="dim">등록할 수 있는 아이템이 없습니다.</div>')+'</div></div>'
         +'<div><div class="card">'+(it?itemRow(it,{a:'none'}):'<div class="dim">아이템을 선택하세요.</div>')+'<div style="margin-top:8px"><input class="tx" id="aprice" type="number" min="1" placeholder="판매 가격 (G)" value="'+esc(price)+'"></div><div class="dim" style="margin:6px 0">판매 시 수수료 5%가 차감됩니다. 최대 20개까지 등록할 수 있습니다.</div><button class="btn" style="width:100%" data-a="apost" '+(it?'':'disabled')+'>등록</button></div></div></div>';
     }else{
       h+='<div class="list" style="max-height:54vh">'+(loading?'<div class="dim">불러오는 중…</div>':myrows.length?myrows.map(r=>itemRow(r.item,{a:'none',rt:'<div class="gold">'+fmtG(r.price)+'</div><div class="'+(r.status==='sold'?'grn':'dim')+'">'+({active:'판매 중',sold:'판매됨',cancelled:'취소됨'})[r.status]+(r.buyer?' · '+esc(r.buyer):'')+'</div>'+(r.status==='active'?'<button class="btn sm sec" data-a="acancel" data-v="'+r.id+'">취소</button>':'')})).join(''):'<div class="dim">등록 내역이 없습니다.</div>')+'</div>';
@@ -8000,6 +8000,7 @@ function openAuction(tab0,preItem){
   });
   const bd=()=>$('wbd');
   UI.handlers.atab=v=>{tab=v;load();UI.rerender()};
+  UI.handlers.aitab=v=>{const p=$('aprice');if(p)price=p.value;itab=v;UI.rerender()};
   UI.handlers.akind=v=>{kind=v;load()};
   UI.handlers.amine=()=>{const c=$('amine');mine=!!(c&&c.checked);load()};
   UI.handlers.arefresh=()=>load();
