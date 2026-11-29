@@ -802,6 +802,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     {const o=g.makeHeroFor('warrior','warrior',0xffffff);g.applyWeaponLook(o,'warrior_10');T(o.wbase==='warrior_10'&&o.wau&&o.wau.kind==='abyss'&&o.weapon.children.length>0,'abyss weapon model and aura')}
     edit(a=>{a.level=lv});
   }
+  T(Number.isFinite(g.weaponAtk('sword_99',3)),'an unknown weapon grade never gives NaN attack');
   { // weapon grade = region, region rune bonus
     const ids=g.REGION_RUNE;
     T(ids.length===9&&ids.every((id,i)=>g.DGDEF[id].zid===i+1&&g.RUNES[id]),'nine regions, nine runes');

@@ -8,7 +8,7 @@ const WB={st:null,mob:null,pend:0,sent:0,poll:0,busy:false,atk:2,met:6,pi:0,day:
 const wbNow=()=>Date.now()+WB.skew+9*3600e3;
 const wbSec=()=>(wbNow()%864e5)/1000-43800;   /* seconds since 12:10 KST */
 const wbHp=()=>WB.st?Math.max(0,WB.st.hp-WB.pend-WB.sent):0;
-function wbHit(d){if(WB.st&&WB.st.active)WB.pend+=Math.max(0,d)}
+function wbHit(d){if(WB.st&&WB.st.active&&Number.isFinite(d))WB.pend+=Math.max(0,d)}
 function wbRemove(fx){const m=WB.mob;WB.mob=null;if(!m||m.dead||!MOBS.includes(m))return;removeMob(m,false);if(fx){pillar(m.x,m.z,0xffd24a,26,1.2);boom(m.x,m.z,10,m.def.col,1);sfx('level')}}
 function wbSpawn(){
   const tier=WB.st.tier,D=WBDEF[tier];

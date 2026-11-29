@@ -1435,7 +1435,7 @@ const perkOf=pf=>Object.assign({a:0,h:0,c:0,pts:0},pf&&pf.perks||{});
 const dmgReduce=(def,lv)=>Math.min(.75,def/(def+60+lv*5));
 const wReq=b=>Math.max(1,(Math.min(10,wTier(b))-1)*5);
 const wName=b=>{if(UNAMES[b]||wTier(b)>10)return UNAMES[b]||UNAMES[wCls(b)];const c=wCls(b),t=wType(b),k=wTier(b)-1;return t&&WTYPES[c]?WPFX[k]+' '+WTYPES[c][t-1]:WNAMES[c][k]};
-const weaponAtk=(b,enh)=>(UATK[b]||WATK[wTier(b)-1])*(1+enh*.10+Math.max(0,enh-10)*.06);
+const weaponAtk=(b,enh)=>(UATK[b]||WATK[wTier(b)-1]||WATK[WATK.length-1])*(1+enh*.10+Math.max(0,enh-10)*.06);
 const WVALUE=[100,900,3500,12000,38000,110000,320000,900000,2400000,4000000,6000000];
 const enhCost=(b,enh)=>Math.floor(80*Math.pow(1+enh,1.75)*(1+.5*Math.min(10,wTier(b)))*(ASLOT_W[aSlot(b)]!=null?.7:1));
 const isArmorIt=it=>it.kind==='armor',isGear=it=>it.kind==='weapon'||it.kind==='armor',maxEnh=it=>it.kind==='armor'?15:20;
@@ -4116,7 +4116,7 @@ function explodeAt(x,z,r,dmg,hex){
 function freezeMob(m,t){if(m.duel){duelStunOut(t);return}if(m.ghost){netSendHit(m,0,{fz:t});return}m.freeze=Math.max(m.freeze||0,m.elite?t*.5:t)}
 function burnMob(m,dps){if(m.duel){duelBurnOut(dps);return}if(m.ghost){netSendHit(m,0,{bn:dps});return}m.burnT=3;m.burnD=Math.max(m.burnD||0,dps)}
 function dealMob(m,base,o){
-  if(m.dead)return;o=o||{};
+  if(m.dead||!Number.isFinite(base))return;o=o||{};   // a broken number must never reach boss hp
   const crit=o.crit!==undefined?o.crit:Math.random()<S.crit;
   const d=Math.max(1,Math.round(base*(m.brand>G.t?1.5:1)*(crit?S.critDmg:1)*(.92+Math.random()*.16)));
   dmgNum(m.x,m.r*1.5+1.2,m.z,fmtN(d),crit?'crit':'');
@@ -4347,7 +4347,7 @@ function updateSpawns(dt,A){
 
 /* ---------- damage application (authority) ---------- */
 function applyMobDmg(m,d,kk,by){
-  if(m.dead||m.spawning)return;
+  if(m.dead||m.spawning||!Number.isFinite(d))return;
   if(m.wb){wbHit(d);m.flash=.09;return}
   if(m.dg){const w=by||SES.name;DG.dmg[w]=(DG.dmg[w]||0)+Math.max(0,Math.min(d,m.hp))}
   m.hp-=d;m.flash=.09;m.aggro=by||null;
@@ -7119,7 +7119,7 @@ const WB={st:null,mob:null,pend:0,sent:0,poll:0,busy:false,atk:2,met:6,pi:0,day:
 const wbNow=()=>Date.now()+WB.skew+9*3600e3;
 const wbSec=()=>(wbNow()%864e5)/1000-43800;   /* seconds since 12:10 KST */
 const wbHp=()=>WB.st?Math.max(0,WB.st.hp-WB.pend-WB.sent):0;
-function wbHit(d){if(WB.st&&WB.st.active)WB.pend+=Math.max(0,d)}
+function wbHit(d){if(WB.st&&WB.st.active&&Number.isFinite(d))WB.pend+=Math.max(0,d)}
 function wbRemove(fx){const m=WB.mob;WB.mob=null;if(!m||m.dead||!MOBS.includes(m))return;removeMob(m,false);if(fx){pillar(m.x,m.z,0xffd24a,26,1.2);boom(m.x,m.z,10,m.def.col,1);sfx('level')}}
 function wbSpawn(){
   const tier=WB.st.tier,D=WBDEF[tier];

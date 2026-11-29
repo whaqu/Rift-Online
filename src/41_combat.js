@@ -32,7 +32,7 @@ function explodeAt(x,z,r,dmg,hex){
 function freezeMob(m,t){if(m.duel){duelStunOut(t);return}if(m.ghost){netSendHit(m,0,{fz:t});return}m.freeze=Math.max(m.freeze||0,m.elite?t*.5:t)}
 function burnMob(m,dps){if(m.duel){duelBurnOut(dps);return}if(m.ghost){netSendHit(m,0,{bn:dps});return}m.burnT=3;m.burnD=Math.max(m.burnD||0,dps)}
 function dealMob(m,base,o){
-  if(m.dead)return;o=o||{};
+  if(m.dead||!Number.isFinite(base))return;o=o||{};   // a broken number must never reach boss hp
   const crit=o.crit!==undefined?o.crit:Math.random()<S.crit;
   const d=Math.max(1,Math.round(base*(m.brand>G.t?1.5:1)*(crit?S.critDmg:1)*(.92+Math.random()*.16)));
   dmgNum(m.x,m.r*1.5+1.2,m.z,fmtN(d),crit?'crit':'');

@@ -95,7 +95,7 @@ function updateSpawns(dt,A){
 
 /* ---------- damage application (authority) ---------- */
 function applyMobDmg(m,d,kk,by){
-  if(m.dead||m.spawning)return;
+  if(m.dead||m.spawning||!Number.isFinite(d))return;
   if(m.wb){wbHit(d);m.flash=.09;return}
   if(m.dg){const w=by||SES.name;DG.dmg[w]=(DG.dmg[w]||0)+Math.max(0,Math.min(d,m.hp))}
   m.hp-=d;m.flash=.09;m.aggro=by||null;
