@@ -3609,6 +3609,7 @@ function playerFacing(dt){
     if(t&&!t.dead&&!mouse.down&&P.atkAnim>=0)tf=Math.atan2(t.x-P.x,t.z-P.z);
     else if(Math.hypot(mouse.gx-P.x,mouse.gz-P.z)>.4)tf=Math.atan2(mouse.gx-P.x,mouse.gz-P.z);
   }
+  if(P.qRun)tf=Math.atan2(P.qRun.dx,P.qRun.dz);
   P.face=lerpAng(P.face,tf,1-Math.exp(-dt*22));
 }
 function movePlayer(dt){
@@ -3623,6 +3624,8 @@ function movePlayer(dt){
     const L=P.leap;L.t+=dt;const u=Math.min(1,L.t/L.dur),k=L.smooth?u*u*(3-2*u):u;P.x=lerp(L.x0,L.x1,k);P.z=lerp(L.z0,L.z1,k);P.vx=P.vz=0;if(DG.on||DU.on)pushOut(P,P.r);
     if(u>=1){P.leap=null;pushOut(P,P.r);if(L.done)L.done()}return;
   }
+  if(P.qHold>0&&P.dashT<=0){P.qHold-=dt;P.vx=P.vz=0;P.spdN=0;return}
+  if(P.qRun&&qRunStep(dt))return;
   if(P.dashT>0){
     P.dashT-=dt;P.vx=P.dashDX*(P.dashSp||38);P.vz=P.dashDZ*(P.dashSp||38);
     emit(P.x,1,P.z,rnd(-1,1),rnd(0,1.5),rnd(-1,1),.35,JOB_COL[curJob()]||CLS[S.cls].col,0);
@@ -4565,7 +4568,7 @@ const KITDEF={
   archer:[sd('a_q','도탄 화살',6,0x6bffb0,'bow','적과 적 사이를 8번 튕기는 화살을 쏩니다.'),
     sd('a_e','올가미 덫',11,0xffc96a,'star','앞쪽에 덫 3개를 던집니다. 밟으면 묶입니다.'),
     sd('a_f','하늘을 덮는 화살',55,0xbfffd8,'rain','3초 동안 주변의 모든 적에게 화살이 꽂힙니다.')],
-  rogue:[sd('r_q','그림자 연격',3,0xff4a7a,'sword','누를 때마다 바로 공격하는 3타 연격. 0.5초마다 이어 누를 수 있고 2.2초 안에 누르면 다음 타가 나갑니다. 1타: 12m 안의 적 뒤로 순간이동해 찌름. 2타: 적을 꿰뚫고 반대편으로 이동하며 길목을 벰. 3타: 난무 뒤 주변까지 베는 처형. 게이지가 찰수록 강함. 사용 후 0.8초간 받는 피해 60% 감소. 처치하면 게이지가 즉시 가득. 적이 없으면 그림자 걸음으로 16m 이동. 빠르게 두 번 누르고 꾹 누르면 망토로 활공하고(활공 중에는 공격을 맞지 않음), 활공 중에는 연못·작은 돌·작은 나무를 넘어갑니다. 손을 떼면 바로 내려오고, 내려오다 다시 누르면 다시 떠오릅니다. 적 위에서 다시 누르면 내려찍습니다.'),
+  rogue:[sd('r_q','그림자 질주',3,0xff4a7a,'sword','누르면 멈출 수 없는 질주를 시작합니다(방향은 바꿀 수 있음). 차 있는 게이지만큼 달립니다(가득이면 3초). 달리다 적을 만나면 3번 벱니다: 근처에 적이 여럿이면 다라락 옮겨 다니고, 1명이면 제자리에서 벱니다. 다 벤 뒤에는 제자리에 멈춥니다. 달리는 중에 다시 누르면 취소. 시작할 때 게이지가 찰수록 강함. 벨 때 0.8초간 받는 피해 60% 감소, 처치하면 게이지가 즉시 가득. 빠르게 두 번 누르고 꾹 누르면 망토로 활공하고(활공 중에는 공격을 맞지 않음), 활공 중에는 연못·작은 돌·작은 나무를 넘어갑니다. 손을 떼면 바로 내려오고, 내려오다 다시 누르면 다시 떠오릅니다. 적 위에서 다시 누르면 내려찍습니다.'),
     sd('r_e','연막 은신',12,0x8a6ad0,'close','연막 속으로 사라져 적의 시선을 끊습니다. 은신 중 첫 공격은 8m 안의 적 뒤로 파고드는 2.5배 기습입니다.'),
     sd('r_f','만월 학살',60,0xff2a6a,'burst','그림자 분신이 주변 적을 차례로 베고, 마지막에 모든 상처가 한꺼번에 벌어집니다.')],
   cleric:[sd('c_q','스몰 힐',4,0x9fffd0,'heart','[Lv10] 바라본 파티원을 한 번 더 누르면 치유합니다. 우클릭: 자신 치유.'),
@@ -4684,7 +4687,7 @@ function skReset(){
   for(const a of ACTS.splice(0))actDrop(a);
   DECOYS.length=0;
   if(!P)return;
-  P.stealth=0;P.hGuard=0;P.reviveT=0;P.leap=null;P.glide=null;P.qArm=null;P.qNext=0;P.qStep=0;P.qStepT=0;capeDrop();P.chan=0;P.hidden=false;P.spinT=0;P.slow=1;
+  P.stealth=0;P.hGuard=0;P.reviveT=0;P.leap=null;P.glide=null;P.qArm=null;P.qNext=0;P.qRun=null;P.qHold=0;capeDrop();P.chan=0;P.hidden=false;P.spinT=0;P.slow=1;
   if(PM&&PM.base)PM.g.scale.setScalar(PM.base);
 }
 const skBusy=()=>!!(P.leap||P.glide||P.hidden||P.chan>0||P.stunT>0);
@@ -4916,41 +4919,16 @@ const SK={
     pillar(P.x,P.z,c.col,24,.6);shockRing(P.x,P.z,16,c.col,.7);
   },
   /* 암살자 */
-  r_q(c){   // chain combo: every press strikes at once. 1 backstab -> 2 cross through -> 3 execution
-    const m=aimMob(12);
-    if(qHopWait())return false;   // still catching breath: no charge is spent
-    P.qNext=(P.qClock||0)+Q_HOP;   // the wait counts from the press, so well timed presses chain without a gap
-    if(!m){qHopFree();return false}   // nothing in reach: a shadow step, free of charge
-    const step=(P.qStepT||0)>(P.qClock||0)?(P.qStep||0)%3+1:1;P.qStep=step;P.qStepT=(P.qClock||0)+Q_CHAIN;
-    const ch=c.charge==null?1:c.charge,amb=P.stealth>0,mult=Q_STEP[step-1]*qPower(ch)*(amb?2.35:1),col=c.col,killed=new Set([m]);
-    P.stealth=0;P.iframes=Math.max(P.iframes,.4*ch);P.qGuard=.8;   // chaining Q keeps a 60% damage reduction up
-    const x0=P.x,z0=P.z;
-    if(step===1){   // out of the shadows, behind his back
-      shadowBehind(m,col);sHit(c,m,mult,{crit:true});cutX(m.x,m.z,1.7,col,0);
-    }else if(step===2){   // straight through him to the other side, cutting whoever is in the way
-      const dx=m.x-x0,dz=m.z-z0,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
-      blinkTo(m.x+ux*((m.r||.6)+2.6),m.z+uz*((m.r||.6)+2.6));if(DU.on)duelClampXZ(P);
-      P.face=Math.atan2(m.x-P.x,m.z-P.z);shadowDashFx(x0,z0,P.x,P.z,col);netFx('shadow',{x:x0,z:z0,x2:P.x,z2:P.z,c:col});
-      const ex=P.x-x0,ez=P.z-z0,L=Math.hypot(ex,ez)||1;
-      for(const e of mobsIn((x0+P.x)/2,(z0+P.z)/2,L/2+3)){
-        const t=((e.x-x0)*ex+(e.z-z0)*ez)/L,side=Math.abs((e.x-x0)*ez-(e.z-z0)*ex)/L;
-        if(e!==m&&(side>e.r+Q_WIDE||t<-e.r||t>L+e.r))continue;
-        killed.add(e);sHit(c,e,mult,{crit:true,kb:2});cutX(e.x,e.z,2,col,.06);
-      }
-      sfx('slash');
-    }else{   // execution: a flurry from every side, then the ring around him is cut open
-      shadowBehind(m,col);let x=m.x,z=m.z;
-      for(let k=0;k<5;k++)later(k*.05,()=>{
-        if(valid(m)){x=m.x;z=m.z;sHit(c,m,mult*.12,{noProc:true})}
-        const a=k*2.5,cs=Math.cos(a),sn=Math.sin(a);bladeLine(x+cs*3,z+sn*3,x-cs*3,z-sn*3,col,.26,.2);shadowCopy(x+cs*2.4,z+sn*2.4,Math.atan2(-cs,-sn),.22,col);sfx('slash',.7)});
-      later(.27,()=>{
-        if(valid(m)){x=m.x;z=m.z}
-        for(const e of mobsIn(x,z,4.5)){killed.add(e);sHit(c,e,e===m?mult:mult*.6,{crit:true,big:true,kb:6,x,z})}
-        cutX(x,z,4.4,col,0);cutX(x,z,3,0xffffff,.05);shockRing(x,z,4.8,col,.3);smokeAt(x,z,2);cam.shake=Math.max(cam.shake,.55);hitStop(.1);sfx('boom');
-      });
-    }
-    dmgNum(P.x,3.2,P.z,step===3?'처형 연격':step+'타','info');hitStop(.04);
-    act(1.8,()=>{for(const e of killed)if(e.dead&&!e.executed){e.executed=true;P.cd.q=0;dmgNum(P.x,3.2,P.z,'처형','info')}});
+  r_q(c){   // starts a run that cannot stop; the first enemy met sets off the strikes (qStrike). Pressing again cancels (qPress)
+    if(qHopWait())return false;
+    P.qNext=(P.qClock||0)+Q_HOP;
+    const ch=qCharge();if(ch<.08){UI.toast('게이지가 부족합니다',900);return false}
+    const il=Math.hypot(P.ix||0,P.iz||0),m=aimMob(14);
+    let d=il>.2?{x:P.ix/il,z:P.iz/il}:null;
+    if(!d&&m){const dx=m.x-P.x,dz=m.z-P.z,l=Math.hypot(dx,dz)||1;d={x:dx/l,z:dz/l}}
+    if(!d)d=qDir()||{x:Math.sin(P.face),z:Math.cos(P.face)};
+    P.qHold=0;P.qRun={dx:d.x,dz:d.z,sk:c.sk,trail:0,ch,start:ch,cdk:(c.sk.cd||3)*(1-S.cdr)*(archSyn()?ARCH_SYN.cd:1)};P.face=Math.atan2(d.x,d.z);smokeAt(P.x,P.z,1.1);sfx('dash');dmgNum(P.x,3.2,P.z,'질주','info');
+    return false;   // nothing is spent until the strikes begin
   },
   r_e(c){P.stealth=5;smokeAt(P.x,P.z,2.8);shadowCopy(P.x,P.z,P.face,.8,c.col);sfx('dash');netFx('shadow',{x:P.x,z:P.z,x2:P.x,z2:P.z,c:c.col});
     act(5,()=>{if(!(P.stealth>0))return true;P.slow=1.35},()=>{P.slow=1})},
@@ -5364,9 +5342,10 @@ function qDir(){
 function qPress(){
   const sk=skillOf('q');if(!sk||sk.fx!=='r_q'||P.stunT>0)return false;
   if(P.glide){qPlunge(sk);return true}
-  const t=P.qClock||0;
+  const t=P.qClock||0,running=!!P.qRun;
+  if(running){P.qRun=null;P.vx=P.vz=0;dmgNum(P.x,3.2,P.z,'취소','info')}   // pressed again while running: stop
   if(P.qLast!=null&&t-P.qLast<.35)P.qArm=t;   // second tap: becomes a glide if kept held
-  P.qLast=t;return false;
+  P.qLast=t;return running;
 }
 /* black cloak: two waving sheets (violet underneath shows as a rim) with a pointed hem */
 const CAPE_N=8;
@@ -5435,17 +5414,58 @@ function qPlunge(sk){
 }
 /* minimum time between two Q presses that jump */
 const Q_HOP=.5;
-/* Q combo: damage of the three steps, how long the combo stays open, free step length, half width of the cross cut */
-const Q_STEP=[2.8,3.4,5.5],Q_CHAIN=2.2,Q_LEN=16,Q_WIDE=1.8;
+/* Q: run speed (x move speed), lone-target cuts, how far the next victim may be, cuts per chain */
+const Q_RUN=1.6,Q_SOLO=[1.7,1.7,3],Q_JUMP=8,Q_MAX=3,Q_RUN_T=3,Q_STAND=.55;   // Q_RUN_T: seconds a full gauge lasts, Q_STAND: standing still after the cuts
 const qHopWait=()=>(P.qNext||0)>(P.qClock||0);
-/* long jump with no target: toward the stick / keys, else the mouse or facing */
-function qHopFree(){
-  const il=Math.hypot(P.ix||0,P.iz||0),d=il>.2?{x:P.ix/il,z:P.iz/il}:qDir()||{x:Math.sin(P.face),z:Math.cos(P.face)};
-  let x1=P.x+d.x*Q_LEN,z1=P.z+d.z*Q_LEN;const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
-  P.face=Math.atan2(d.x,d.z);sfx('dash');
-  shadowDashFx(P.x,P.z,x1,z1,0x8a6ad0);netFx('shadow',{x:P.x,z:P.z,x2:x1,z2:z1,c:0x8a6ad0});
-  P.leap={t:0,dur:.18,x0:P.x,z0:P.z,x1,z1,h:0,vanish:true,done:()=>{smokeAt(P.x,P.z,1)}};
+/* one frame of the run; steering is possible, stopping is not */
+function qRunStep(dt){
+  const R=P.qRun;
+  if(P.dead||P.stunT>0||inTown(P.x,P.z)){P.qRun=null;return false}
+  if(P.dashT>0)return false;
+  R.ch-=dt/Q_RUN_T;P.cdMax.q=R.cdk;P.cd.q=(1-Math.max(0,R.ch))*R.cdk;   // the gauge is the breath for running
+  if(R.ch<=0){P.qRun=null;P.vx=P.vz=0;dmgNum(P.x,3.2,P.z,'게이지 소진','info');return true}
+  const il=Math.hypot(P.ix||0,P.iz||0);
+  if(il>.3){const k=1-Math.exp(-dt*9),x=lerp(R.dx,P.ix/il,k),z=lerp(R.dz,P.iz/il,k),l=Math.hypot(x,z);if(l>.05){R.dx=x/l;R.dz=z/l}else{R.dx=P.ix/il;R.dz=P.iz/il}}
+  const v=effSpd()*Q_RUN;P.vx=R.dx*v;P.vz=R.dz*v;P.x+=P.vx*dt;P.z+=P.vz*dt;pushOut(P,P.r);if(DU.on)duelClampXZ(P);
+  P.face=Math.atan2(R.dx,R.dz);P.spdN=1.2;
+  R.trail-=dt;if(R.trail<=0){R.trail=balOn()?.2:.11;shadowCopy(P.x-R.dx*.6,P.z-R.dz*.6,P.face,.18,R.sk.col)}
+  const m=nearTo(P.x+R.dx*1.2,P.z+R.dz*1.2,2.2);
+  if(m)qStrike(m);
+  return true;
 }
+/* the strikes: several enemies close together are cut one after another; a lone enemy is cut three times on the spot */
+function qStrike(m){
+  const sk=P.qRun.sk,ch=P.qRun.start,amb=P.stealth>0,pw=qPower(ch)*(amb?2.35:1),col=sk.col;
+  const c={atk:effAtk()*(archSyn()?ARCH_SYN.atk:1),col,el:sk.el||null,m:sk.el?1.3:1,sk};
+  P.qRun=null;P.stealth=0;P.vx=P.vz=0;P.iframes=Math.max(P.iframes,.4*ch);P.qGuard=.8;
+  P.cd.q=P.cdMax.q=sk.cd*(1-S.cdr)*(archSyn()?ARCH_SYN.cd:1);P.atkAnim=0;P.atkDur=.3;
+  const killed=new Set([m]);act(2,()=>{for(const e of killed)if(e.dead&&!e.executed){e.executed=true;P.cd.q=0;dmgNum(P.x,3.2,P.z,'처형','info')}});
+  const cut=(e,mult,last)=>{
+    if(!valid(e))return;killed.add(e);P.face=Math.atan2(e.x-P.x,e.z-P.z);P.atkAnim=0;P.atkDur=.16;
+    sHit(c,e,mult*pw,{crit:true,big:last,kb:last?5:0});cutX(e.x,e.z,last?2.8:1.8,col,0);slashArc(P.x,P.z,P.face,3.4,2.6,last?0xffffff:col,.18);
+    sfx('slash');cam.shake=Math.max(cam.shake,last?.5:.2);hitStop(last?.08:.035);netFx('slash',{x:P.x,z:P.z,f:P.face,r:3.4,a:2.6,c:last?1:0});
+  };
+  if(!mobsIn(m.x,m.z,Q_JUMP).some(e=>e!==m)){   // one on one: three cuts without moving
+    P.leap={t:0,dur:.34,x0:P.x,z0:P.z,x1:P.x,z1:P.z,h:0};P.qHold=Q_STAND;
+    Q_SOLO.forEach((mult,k)=>later(.01+k*.13,()=>cut(m,mult,k===2)));
+    return;
+  }
+  const done=new Set();let n=0;
+  const pick=(set)=>{let best=null,bd=Q_JUMP*Q_JUMP;for(const o of MOBS){if(!alive(o)||(set&&set.has(o)))continue;const q=d2(o.x,o.z,P.x,P.z);if(q<bd){bd=q;best=o}}return best};
+  const hop=e=>{   // dart through this one, cut, then on to the next: three cuts in all
+    done.add(e);n++;
+    const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1,x0=P.x,z0=P.z;let x1=e.x+dx/d*((e.r||.6)+1.1),z1=e.z+dz/d*((e.r||.6)+1.1);
+    const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
+    P.iframes=Math.max(P.iframes,.16);bladeLine(x0,z0,x1,z1,col,.3,.24);shadowCopy(x0,z0,Math.atan2(dx,dz),.24,col);netFx('shadow',{x:x0,z:z0,x2:x1,z2:z1,c:col});sfx('dash',.6);
+    P.leap={t:0,dur:.1,x0,z0,x1,z1,h:0,done:()=>{
+      const last=n>=Q_MAX;cut(e,last?4:3,last);
+      const next=last?null:pick(done)||pick(null);   // everyone cut once already: go back for another
+      if(next)hop(next);else{P.qHold=Q_STAND;smokeAt(P.x,P.z,1)}
+    }};
+  };
+  hop(m);
+}
+/* long jump with no target: toward the stick / keys, else the mouse or facing */
 /* assassin Q is a charge gauge: usable at any charge (spammable), power grows with the charge, a full gauge gets a bonus */
 const qCharge=()=>P.cdMax.q>0?clamp(1-P.cd.q/P.cdMax.q,0,1):1;
 const qPower=ch=>ch>=1?1.4:.08+.82*ch;

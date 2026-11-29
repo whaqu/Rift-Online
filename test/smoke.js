@@ -634,7 +634,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
         for(let i=0;i<520;i+=10){run(10);if(m.hp<m.maxHp||m2.hp<m2.maxHp)hit=true}
         if(sk.fx==='r_e'){aim(0,1);hit=true}
         if(['c_q','c_e','priest','crusader','moly'].includes(sk.fx))hit=true;   // support skills: no damage
-        T(cd>0&&hit,'skill '+job+' '+slot+' '+sk.name+' cd='+cd+' hit='+hit);
+        T((cd>0||sk.fx==='r_q')&&hit,'skill '+job+' '+slot+' '+sk.name+' cd='+cd+' hit='+hit);
         run(400);T(g.ACTS.length===0&&g.DECOYS.length===0&&!g.skBusy()&&Number.isFinite(g.P.x)&&Number.isFinite(g.P.hp),'skill '+sk.name+' cleans up '+g.ACTS.length);
       }
       for(const slot of job===c?['q','e','f']:['r']){   // the same skill against a duel opponent
@@ -647,7 +647,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       if(job!==c&&g.JOBS[job].tier===2){await setup(job);dummy(0,4);aim(0,4);g.trySkill('r');run(200);T(g.P.cd.r>0&&g.skillOf('r').el===g.JOBS[job].el,'awakened R '+job)}
     }
     {await setup('rogue');const m=dummy(0,6);aim(0,6);g.P.stealth=3;g.P.atkCd=0;const hp=m.hp,z0=g.P.z;g.doAttack();run(30);T(g.P.z>m.z&&m.hp<hp,'ambush from stealth strikes from behind');
-      await setup('rogue');const q=dummy(0,5);aim(0,5);g.P.qNext=0;g.trySkill('q');T(!g.P.leap&&!g.skBusy()&&q.hp<q.maxHp,'assassin Q strikes at once without hopping');run(200)}
+}
     {await setup('assassin');g.SES.pf.level=40;const m=dummy(0,5),n=dummy(3,6);aim(0,5);g.trySkill('r');T(m.mark===0||m.mark>0,'death mark brands the target');const h0=m.hp;g.dealMob(m,1000,{crit:false});T(m.mark>0,'mark records damage '+m.mark);m.dead=true;run(40);T(n.mark!=null,'mark moves to the next victim');const h1=n.hp;run(900);T(n.hp<h1&&n.mark==null&&g.ACTS.length===0,'mark executes '+Math.round(h1-n.hp))}
     T(fxs.size===50,'50 distinct skill behaviours: '+fxs.size);
     await setup('rogue');T(g.JOBS.rogue.name==='암살자'&&g.JOBS.assassin.name!=='암살자','rogue renamed');
@@ -807,18 +807,24 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     { const lv=g.SES.pf.level,n0=g.DECOYS.length;g.SES.pf.level=35;g.P.golemGuard=0;g.SK.s_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{}});
       T(g.DECOYS.length===n0+4&&g.P.golemGuard>0,'Lv35 summons 4 armored golems');for(let i=0;i<130;i++)g.tickSkills(.1);T(g.DECOYS.length===n0,'golems expire');g.SES.pf.level=lv;g.P.golemGuard=0; }
     { const keep=g.MOBS.splice(0);const mm=g.makeMobObj(99001,'slime',g.P.x+2,g.P.z,1,false,false,false);if(!g.MOBS.includes(mm))g.MOBS.push(mm);mm.spawning=false;mm.hp=mm.maxHp=1e12;
-      g.SK.r_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{}});g.P.cd.q=4;g.tickSkills(.1);const before=g.P.cd.q;T(g.P.qGuard>0,'assassin Q gives damage reduction');mm.dead=true;g.tickSkills(.1);T(before===4&&g.P.cd.q===0,'assassin Q resets on a kill confirmed late');
+      g.skReset();g.P.qNext=0;g.P.cd.q=0;g.P.dashT=0;g.P.stunT=0;g.P.dead=false;g.SK.r_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{cd:3,col:0}});{const tx=g.P.x,tz=g.P.z,ox=mm.x,oz=mm.z;g.P.x=60;g.P.z=0;mm.x=61;mm.z=0;g.P.qRun.dx=1;g.P.qRun.dz=0;g.movePlayer(.02);g.P.leap=null;g.P.x=tx;g.P.z=tz;mm.x=ox;mm.z=oz}g.P.cd.q=4;g.tickSkills(.1);const before=g.P.cd.q;T(g.P.qGuard>0,'assassin Q gives damage reduction');mm.dead=true;g.tickSkills(.1);T(before===4&&g.P.cd.q===0,'assassin Q resets on a kill confirmed late');
       g.P.leap=null;mm.dead=false;mm.executed=false;mm.hp=1e12;
-      {g.keys.q=false;g.P.qNext=0;g.P.qStep=0;g.P.qStepT=0;const x0=g.P.x,z0=g.P.z;mm.x=x0+9;mm.z=z0;
-        const hit=()=>{const h=mm.hp;g.P.qNext=0;g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});for(let i=0;i<8;i++)g.tickSkills(.05);return h-mm.hp};
-        const d1=hit();T(d1>0&&g.P.qStep===1&&g.P.x>mm.x&&!g.P.leap,'Q first strike appears behind the enemy at once');
-        const side=g.P.x-mm.x,d2_=hit();T(d2_>0&&g.P.qStep===2&&(g.P.x-mm.x)*side<0,'Q second strike crosses to the other side');
-        const d3=hit();T(g.P.qStep===3&&d3>d1&&d3>d2_,'Q third strike is the execution '+[d1,d2_,d3].map(Math.round));
-        hit();T(g.P.qStep===1,'Q combo starts over');
-        const r=g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});T(r===false&&g.P.qStep===1,'Q waits between strikes');
-        g.P.x=x0;g.P.z=z0;g.P.qNext=0;g.P.qStep=0;}
-      {g.P.leap=null;g.P.qNext=0;g.P.qLast=null;const px=g.P.x,pz=g.P.z;mm.x=px+5;mm.z=pz;mm.hp=1e12;g.keys.q=true;g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});for(let i=0;i<40;i++){g.movePlayer(.05);g.tickSkills(.05)}const h=mm.hp;
-        for(let i=0;i<40;i++){g.movePlayer(.05);g.tickSkills(.05)}T(h<1e12&&mm.hp===h&&!g.P.leap&&!g.P.glide,'holding assassin Q attacks only once');g.keys.q=false;g.P.x=px;g.P.z=pz;g.P.qArm=null;}
+      {g.keys.q=false;const x0=g.P.x,z0=g.P.z,c0=g.SES.pf.cls,j0=g.SES.pf.job;g.SES.pf.cls=g.SES.pf.job='rogue';g.derive();
+        const frames=n=>{for(let i=0;i<n;i++){g.movePlayer(.02);g.tickSkills(.02)}};
+        const reset=()=>{g.skReset();g.P.qLast=null;g.P.cd.q=0;g.P.iframes=0;g.P.dashT=0;g.P.stunT=0;g.P.dead=false;g.UI.modal=null;g.P.x=60;g.P.z=0;g.P.ix=0;g.P.iz=0;g.P.vx=g.P.vz=0};
+        const press=()=>{g.P.qNext=0;g.trySkill('q')};
+        reset();g.MOBS.splice(0);press();T(!!g.P.qRun,'Q starts a run');const sx=g.P.x,sz=g.P.z;frames(30);T(!!g.P.qRun&&Math.hypot(g.P.x-sx,g.P.z-sz)>3,'the run cannot stand still');T(g.P.cd.q>0,'running drains the gauge');frames(200);T(!g.P.qRun,'the run ends when the gauge is empty');
+        reset();g.MOBS.splice(0);g.P.cdMax.q=3;g.P.cd.q=1.5;press();let secs=0;while(g.P.qRun&&secs<500){frames(1);secs++}T(secs>60&&secs<90,'half a gauge runs half as long '+secs);reset();press();
+        g.P.qLast=null;press();const px=g.P.x,pz=g.P.z;frames(10);T(!g.P.qRun&&Math.hypot(g.P.x-px,g.P.z-pz)<.5,'pressing Q again cancels the run');
+        const spawn=(id,x,z)=>{const v=g.makeMobObj(id,'slime',x,z,1,false,false,false);if(!g.MOBS.includes(v))g.MOBS.push(v);v.spawning=false;v.hp=v.maxHp=1e12;v.freeze=99;return v};
+        reset();g.MOBS.splice(0);const solo=spawn(99010,66,0);g.mouse.gx=70;g.mouse.gz=0;press();let hits=0,last=solo.hp,at=null,moved=0;
+        for(let i=0;i<60;i++){frames(1);if(solo.hp<last){hits++;last=solo.hp;if(!at)at=[g.P.x,g.P.z];else moved=Math.max(moved,Math.hypot(g.P.x-at[0],g.P.z-at[1]))}}
+        T(hits===3&&moved<.6&&g.P.cd.q>0&&!g.P.qRun&&!g.P.leap,'a lone enemy is cut three times on the spot '+hits+' '+moved.toFixed(2));
+        reset();g.MOBS.splice(0);const a=spawn(99011,66,0),b=spawn(99012,70,2),d=spawn(99013,72,-3);g.mouse.gx=70;g.mouse.gz=0;press();frames(90);
+        T([a,b,d].every(v=>v.hp<1e12)&&!g.P.leap&&!g.P.qRun,'several enemies are cut one after another');
+        {const q0=[g.P.x,g.P.z];g.P.qHold=.5;g.keys.d=true;frames(10);T(Math.hypot(g.P.x-q0[0],g.P.z-q0[1])<.01,'stands still after the three cuts');g.keys.d=false}
+        reset();g.MOBS.splice(0);const e1=spawn(99014,66,0),e2=spawn(99015,70,0);g.mouse.gx=70;g.mouse.gz=0;press();let cuts=0,p1=e1.hp,p2=e2.hp;for(let i=0;i<90;i++){frames(1);if(e1.hp<p1){cuts++;p1=e1.hp}if(e2.hp<p2){cuts++;p2=e2.hp}}T(cuts===3&&!g.P.qRun,'exactly three cuts with two enemies '+cuts);
+        reset();g.MOBS.splice(0);g.SES.pf.cls=c0;g.SES.pf.job=j0;g.derive();g.P.x=x0;g.P.z=z0;g.MOBS.push(mm);mm.hp=1e12;mm.dead=false}
       {g.MOBS.splice(0);const bx=g.P.x,bz=g.P.z;g.P.x=0;g.P.z=0;g.P.leap=null;g.P.glide=null;g.P.stunT=0;g.P.spinT=0;g.P.dead=false;g.UI.modal=null;g.P.qNext=0;g.keys.q=true;const c0=g.SES.pf.cls,j0=g.SES.pf.job;g.SES.pf.cls=g.SES.pf.job='rogue';
         g.trySkill('q');for(let i=0;i<4;i++)g.movePlayer(.05);const one=!g.P.glide;g.trySkill('q');for(let i=0;i<10;i++)g.movePlayer(.05);
         T(one&&g.P.glide&&g.P.glide.h>2,'assassin can double tap and glide in town');g.keys.q=false;for(let i=0;i<30;i++)g.movePlayer(.05);g.P.glide=null;g.P.qArm=null;g.P.qLast=null;g.P.x=bx;g.P.z=bz;g.SES.pf.cls=c0;g.SES.pf.job=j0;}
@@ -838,11 +844,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
             const moved=(o,air)=>{const e={x:o.x+.2,z:o.z};g.pushOut(e,.5,air);return Math.hypot(e.x-o.x-.2,e.z-o.z)>.1};
             T(pond&&small&&big&&!moved(pond,true)&&moved(pond,false)&&moved(big,true)&&moved(small,false),'glide passes ponds and small things only');}}g.P.x=x1;g.P.z=z1;}
       g.P.leap=null;g.MOBS.splice(0);
-      {const x1=g.P.x,z1=g.P.z;g.P.leap=null;g.P.qNext=0;g.P.ix=0;g.P.iz=0;g.keys.q=false;const r=g.SK.r_q({atk:1,a:{x:1,z:0},col:0,m:1,sk:{}});const L2=g.P.leap,len=L2?Math.hypot(L2.x1-L2.x0,L2.z1-L2.z0):0;for(let i=0;i<20;i++)g.movePlayer(.05);const d=Math.hypot(g.P.x-x1,g.P.z-z1);
       {g.keys.q=true;g.keyReleased({key:'ㅂ',code:'KeyQ'});T(g.keyName({key:'ㅈ',code:'KeyW'})==='w'&&g.keyName({key:'Process',code:'KeyD'})==='d'&&g.keyName({key:' ',code:'Space'})===' ','movement keys work with the Korean IME on');const a=g.keys.q;g.keys.q=true;g.mv.q=true;g.releaseAll();T(a===false&&!g.keys.q&&!g.mv.q,'Q never stays held after release');}
       {g.mv.q=true;g.mv.qt=7;g.qTouchCheck({touches:[{identifier:3},{identifier:7}]});const a=g.mv.q;g.qTouchCheck({touches:[{identifier:3}]});T(a===true&&g.mv.q===false&&g.mv.qt===null,'a lost Q finger is released while the joystick moves');}
       T(g.isTyping({tagName:'INPUT'})&&!g.isTyping({tagName:'CANVAS'})&&!g.isTyping(null),'typing in a box keeps touch mode');
-        T(r===false&&Math.abs(len-16)<.1&&d>4&&!g.P.leap,'assassin Q long-jumps with no target and spends nothing '+d.toFixed(1));g.P.qNext=0;g.P.x=x1;g.P.z=z1;}
       g.MOBS.splice(0);g.MOBS.push(...keep); }
     T(g.CLS.gunner.atk===3.8&&g.CLS.gunner.aps===3.3,'gunner nerf');
     const a={id:1,kind:'weapon',base:'warrior_2',enh:0,ench:[]},b={id:2,kind:'weapon',base:'warrior_5',enh:0,ench:[]},c={id:3,kind:'potion',base:'hp1',qty:99};

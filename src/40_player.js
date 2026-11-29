@@ -82,6 +82,7 @@ function playerFacing(dt){
     if(t&&!t.dead&&!mouse.down&&P.atkAnim>=0)tf=Math.atan2(t.x-P.x,t.z-P.z);
     else if(Math.hypot(mouse.gx-P.x,mouse.gz-P.z)>.4)tf=Math.atan2(mouse.gx-P.x,mouse.gz-P.z);
   }
+  if(P.qRun)tf=Math.atan2(P.qRun.dx,P.qRun.dz);
   P.face=lerpAng(P.face,tf,1-Math.exp(-dt*22));
 }
 function movePlayer(dt){
@@ -96,6 +97,8 @@ function movePlayer(dt){
     const L=P.leap;L.t+=dt;const u=Math.min(1,L.t/L.dur),k=L.smooth?u*u*(3-2*u):u;P.x=lerp(L.x0,L.x1,k);P.z=lerp(L.z0,L.z1,k);P.vx=P.vz=0;if(DG.on||DU.on)pushOut(P,P.r);
     if(u>=1){P.leap=null;pushOut(P,P.r);if(L.done)L.done()}return;
   }
+  if(P.qHold>0&&P.dashT<=0){P.qHold-=dt;P.vx=P.vz=0;P.spdN=0;return}
+  if(P.qRun&&qRunStep(dt))return;
   if(P.dashT>0){
     P.dashT-=dt;P.vx=P.dashDX*(P.dashSp||38);P.vz=P.dashDZ*(P.dashSp||38);
     emit(P.x,1,P.z,rnd(-1,1),rnd(0,1.5),rnd(-1,1),.35,JOB_COL[curJob()]||CLS[S.cls].col,0);
