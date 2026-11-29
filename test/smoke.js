@@ -739,10 +739,10 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     g.bindKey('e','z');T(g.keyMap('z')==='e'&&g.keyMap('e')==='q','a used key trades places');
     T(!g.bindKey('q','escape'),'reserved keys are refused');
     g.save.binds={};T(g.keyMap('q')==='q'&&g.keyMap('x')==='x','default keys');
-    g.UI.close();window.onKeyPress('p',{});T(g.save.kbMode===true&&!g.UI.modal,'P switches to keyboard mode');
+    g.UI.close();window.onKeyPress('o',{});T(g.save.kbMode===true&&!g.UI.modal,'O switches to keyboard mode');
     g.P.face=1.2;const ad=g.aimDir();T(Math.abs(ad.x-Math.sin(1.2))<1e-6&&Math.abs(ad.z-Math.cos(1.2))<1e-6,'keyboard mode aims where the character faces');
-    window.onKeyPress('p',{});T(g.save.kbMode===false,'P switches back');
-    window.onKeyPress('o',{});T(g.UI.modal==='파티 · 플레이어','O opens the party page');g.UI.close();
+    window.onKeyPress('o',{});T(g.save.kbMode===false,'O switches back');
+    window.onKeyPress('p',{});T(g.UI.modal==='파티 · 플레이어','P opens the party page');g.UI.close();
     g.openTrade(1,'x');g.UI.trade.t={a:g.SES.name,b:'x',status:'open',a_gold:0,b_gold:0,a_items:[],b_items:[],a_ok:false,b_ok:false};
     for(const t of g.INV_TABS){g.UI.handlers.ttab(t[0]);T(g.UI.trade&&g.UI.trade.tab===t[0],'trade tab '+t[0])}g.UI.close();await sleep(5);
   }

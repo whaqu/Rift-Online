@@ -467,7 +467,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
-      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>모드('+keyLabel('p')+' 전환)</span><span>'+(save.kbMode?'키보드':'마우스&키보드')+'</span><span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
+      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>모드('+keyLabel('o')+' 전환)</span><span>'+(save.kbMode?'키보드':'마우스&키보드')+'</span><span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
@@ -516,7 +516,7 @@ function openKeys(){
 }
 
 /* ---------- HUD ---------- */
-const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','O',openParty,'o'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
+const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','P',openParty,'p'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
 function buildHud(){
   const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+(b[4]?keyLabel(b[4]):b[2])+'</small></div>').join('');
   // desktop auto attack switch: leftmost icon, mouse only (no shortcut key)

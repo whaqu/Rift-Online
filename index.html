@@ -676,7 +676,7 @@ const downAs={};
 /* letters and digits are named by the physical key, so WASD / QERF also work while the IME is in Korean */
 const keyName=e=>/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():/^Digit[0-9]$/.test(e.code)?e.code[5]:String(e.key).toLowerCase();
 /* key settings: the game keeps using the default names; a physical key is translated to the action's default name */
-const KEY_ACTS=[['w','위로 이동'],['s','아래로 이동'],['a','왼쪽 이동'],['d','오른쪽 이동'],['q','스킬 Q'],['e','스킬 E · NPC'],['r','스킬 R'],['f','스킬 F · NPC'],[' ','대시'],['c','마을 귀환'],['i','가방'],['o','파티'],['p','조작 모드 전환'],['j','일일'],['1','물약 칸 1'],['2','물약 칸 2'],['3','물약 칸 3'],['4','물약 칸 4'],['5','물약 칸 5'],['6','물약 칸 6']];
+const KEY_ACTS=[['w','위로 이동'],['s','아래로 이동'],['a','왼쪽 이동'],['d','오른쪽 이동'],['q','스킬 Q'],['e','스킬 E · NPC'],['r','스킬 R'],['f','스킬 F · NPC'],[' ','대시'],['c','마을 귀환'],['i','가방'],['p','파티'],['o','조작 모드 전환'],['j','일일'],['1','물약 칸 1'],['2','물약 칸 2'],['3','물약 칸 3'],['4','물약 칸 4'],['5','물약 칸 5'],['6','물약 칸 6']];
 const KEY_BAN=['escape','enter','alt','meta','tab','process','unidentified','dead','capslock','hangulmode','hanjamode'];
 const KEYB={wait:null};
 /* movement / facing from the stick or keyboard instead of the mouse cursor (touch, or keyboard mode on PC) */
@@ -7605,7 +7605,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
-      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>모드('+keyLabel('p')+' 전환)</span><span>'+(save.kbMode?'키보드':'마우스&키보드')+'</span><span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
+      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>모드('+keyLabel('o')+' 전환)</span><span>'+(save.kbMode?'키보드':'마우스&키보드')+'</span><span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
@@ -7654,7 +7654,7 @@ function openKeys(){
 }
 
 /* ---------- HUD ---------- */
-const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','O',openParty,'o'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
+const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','P',openParty,'p'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
 function buildHud(){
   const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+(b[4]?keyLabel(b[4]):b[2])+'</small></div>').join('');
   // desktop auto attack switch: leftmost icon, mouse only (no shortcut key)
@@ -8451,11 +8451,11 @@ let loopOn=false;
 window.onKeyPress=(k,e)=>{
   if(!P||GUARD.tripped)return;
   if(k==='escape'){if(UI.modal)UI.close();else openSettings();return}
-  if(UI.modal){if(k==='i'||k==='o'||k==='j')UI.close();return}
+  if(UI.modal){if(k==='i'||k==='p'||k==='j')UI.close();return}
   if(k==='enter'){openChatInput();return}
   if(k==='i')return openInventory();
-  if(k==='o')return openParty();
-  if(k==='p')return toggleKbMode();
+  if(k==='p')return openParty();
+  if(k==='o')return toggleKbMode();
   if(k==='j')return openDaily();
   if((k==='e'||k==='f')&&nearNpc()){interact();return}
   if(k==='c')return startRecall();

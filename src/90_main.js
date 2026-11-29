@@ -3,11 +3,11 @@ let loopOn=false;
 window.onKeyPress=(k,e)=>{
   if(!P||GUARD.tripped)return;
   if(k==='escape'){if(UI.modal)UI.close();else openSettings();return}
-  if(UI.modal){if(k==='i'||k==='o'||k==='j')UI.close();return}
+  if(UI.modal){if(k==='i'||k==='p'||k==='j')UI.close();return}
   if(k==='enter'){openChatInput();return}
   if(k==='i')return openInventory();
-  if(k==='o')return openParty();
-  if(k==='p')return toggleKbMode();
+  if(k==='p')return openParty();
+  if(k==='o')return toggleKbMode();
   if(k==='j')return openDaily();
   if((k==='e'||k==='f')&&nearNpc()){interact();return}
   if(k==='c')return startRecall();

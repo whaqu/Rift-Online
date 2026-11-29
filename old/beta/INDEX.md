@@ -15,3 +15,4 @@
 - b14_world-boss-harder : Lv.50+ 월드 보스 체력 3,000만(추가 인원당 1,500만), 공격 간격 단축
 - b15_world-boss-50only-allrune : Lv.50 미만 월드 보스 삭제, 1위 30% 확률로 만물의 룬
 - b16_trade-tabs-kb-mode : 거래 창 가방 탭, P키 마우스&키보드/키보드 모드 전환(파티 키는 O)
+- b17_mode-key-O : 조작 모드 전환은 O, 파티는 P 유지
