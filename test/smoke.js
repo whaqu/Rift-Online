@@ -562,6 +562,11 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     await g.API.call('gmWeapon','cleric_8_2',20,['burn','crit']);
     const w=g.SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);T(w.base==='cleric_8_2'&&w.enh===20&&w.ench.length===2,'granted weapon equipped');
     g.enterGame();step(3);g.openGM();T(g.UI.modal==='GM 패널','GM panel opens');
+    {for(const b of['warrior_10','sword_11_3','wand_8','archer_11'])await g.API.call('gmWeapon',b,0,[]);
+      await g.API.call('gmItem','armor','helm_11_cloth',1,5);await g.API.call('gmItem','potion','hc_arch',1,0);await g.API.call('gmItem','mat','m10',100,0);await g.API.call('gmItem','rune','abyss',10,3);await g.API.call('gmItem','rune','angel',1,1);
+      const has=(b,q)=>g.SES.pf.items.some(i=>i.base===b&&(!q||i.qty>=q));T(['warrior_10','sword_11_3','wand_8','archer_11','helm_11_cloth','hc_arch','angel'].every(b=>has(b))&&has('m10',100)&&has('abyss',10),'GM can hand out any item');
+      let bad=0;for(const a of[['mat','zzz',1,0],['rune','abyss',1,4],['rune','all',1,2],['potion','hp1',1000,0],['armor','body_11_plate',1,0]])try{await g.API.call('gmItem',...a)}catch(e){bad++}T(bad===5,'GM item rejects bad input '+bad);
+      T(g.UI.modal==='GM 패널','GM panel still open');g.UI.handlers.gmtab('item');g.UI.handlers.gmtab('weapon');g.UI.handlers.gmsp('wand_8');g.UI.handlers.gmtab('job')}
     g.UI.handlers.gmtab('weapon');g.UI.handlers.gmtab('job');await g.UI.handlers.gmjob('assassin_dark');await sleep(20);step(3);
     T(g.SES.pf.job==='assassin_dark','job change from panel');g.UI.close();
     const code2=async f=>{try{await f();return''}catch(e){return e.message}};

@@ -14,15 +14,26 @@ async function gmApply(fn,...a){
 }
 function openGM(){
   if(!SES.pf||!(SES.pf.admin||SES.pf.semi))return;
-  let tab='job',cls=SES.pf.cls,wt=0,tier=8,enh=20,ench=[],busy=false;
+  let tab='job',cls=SES.pf.cls,wt=0,tier=8,enh=20,ench=[],busy=false,sp='',qty=1,rg=3,atier=8,aset='plate',aenh=0;
   const run=async(fn,msg)=>{if(busy)return;busy=true;try{await fn();sfx('equip');UI.toast(msg)}catch(e){UI.toast(errKo(e.message))}busy=false;UI.rerender&&UI.rerender()};
   const btn=(a,v,label,on)=>'<button class="btn sm '+(on?'':'sec')+'" data-a="'+a+'" data-v="'+v+'">'+label+'</button>';
   const line=(title,body)=>'<div class="dim" style="margin:8px 0 4px">'+title+'</div><div class="row wrap" style="gap:6px">'+body+'</div>';
-  const base=()=>cls+'_'+tier+(wt?'_'+wt:'');
+  const base=()=>sp||cls+'_'+tier+(wt?'_'+wt:'');
+  const crafted=RECIPES.filter(r=>r.base&&!isArmorBase(r.base)).map(r=>r.base);
   UI.page('GM 패널',()=>{
-    let h='<div class="tabs">'+(SES.pf.admin?[['job','직업'],['weapon','무기'],['grow','성장'],['acc','계정']]:[['job','직업']]).map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="gmtab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>';
-    h+='<div style="max-height:58vh;overflow:auto">'+(tab==='grow'||tab==='acc'?'':line('계열',CLASSES.filter(k=>SES.pf.admin||k!=='rogue').map(k=>btn('gmcls',k,CLS[k].name,k===cls)).join('')));
-    if(tab==='grow'){
+    let h='<div class="tabs">'+(SES.pf.admin?[['job','직업'],['weapon','무기'],['item','아이템'],['grow','성장'],['acc','계정']]:[['job','직업']]).map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="gmtab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>';
+    h+='<div style="max-height:58vh;overflow:auto">'+(tab==='grow'||tab==='acc'||tab==='item'?'':line('계열',CLASSES.filter(k=>SES.pf.admin||k!=='rogue').map(k=>btn('gmcls',k,CLS[k].name,k===cls)).join('')));
+    if(tab==='item'){
+      h+='<div class="dim" style="margin-top:8px">누르면 바로 가방에 들어옵니다. 무기는 [무기] 탭에서 받습니다.</div>';
+      h+=line('개수 (물약·재료·룬)',[1,10,100,999].map(i=>btn('gmqty',i,'×'+i,i===qty)).join(''));
+      h+=line('방어구 등급',[1,2,3,4,5,6,7,8].map(i=>btn('gmatier',i,i+'등급',i===atier)).join(''));
+      h+=line('재질 · 강화',ASET_KEYS.map(k=>btn('gmaset',k,ASETS[k].n,k===aset)).join('')+[0,5,10,15].map(i=>btn('gmaenh',i,'+'+i,i===aenh)).join(''));
+      h+=line('방어구 받기',ASLOTS.map(sl=>{const b=sl+'_'+atier+'_'+aset;return btn('gmarm',b,armorName(b))}).join('')+Object.keys(UARMOR).map(b=>btn('gmarm',b,armorName(b))).join(''));
+      h+=line('물약 · 서',Object.keys(POTIONS).map(k=>btn('gmpot',k,POTIONS[k].name)).join(''));
+      h+=line('재료',Object.keys(MATS).map(k=>btn('gmmat',k,MATS[k].name)).join(''));
+      h+=line('룬 등급',[1,2,3].map(i=>btn('gmrg',i,RUNE_G[i],i===rg)).join(''));
+      h+=line('룬 받기',Object.keys(RUNES).map(k=>btn('gmrune',k,RUNES[k].name)).join(''));
+    }else if(tab==='grow'){
       const k=perkOf(SES.pf),gl=gatLvOf((SES.pf.gather&&SES.pf.gather.xp)||0);
       h+='<div class="card"><div class="kv"><span>공격력 강화</span><span>'+k.a+'회</span><span>체력 강화</span><span>'+k.h+'회</span><span>쿨타임 강화</span><span>'+k.c+'회</span><span>벌목(채집) 숙련</span><span>Lv.'+gl+'</span></div></div>';
       h+=line('한 번에 설정',btn('gmgrow',1,'강화·벌목 만렙',true)+btn('gmgrow',0,'강화 초기화 (직접 고르기)'));
@@ -38,21 +49,34 @@ function openGM(){
       for(const p of JOB_KIDS(cls))h+=line('2차 전직 · '+JOBS[p].name,JOB_KIDS(p).map(job).join(''));
       h+='<div class="dim" style="margin-top:8px">지금 직업: '+JOBS[SES.pf.job].name+' · 누르면 바로 바뀝니다.</div>';
     }else{
-      h+='<div class="card row sp" style="margin-top:8px;gap:8px;position:sticky;top:0;z-index:1;background:#2a3048"><div><b style="color:'+TIER_COL[tier-1]+'">'+esc(wName(base()))+' +'+enh+'</b><div class="dim">공격력 '+fmtN(weaponAtk(base(),enh))+' · '+CLS[cls].name+(cls===SES.pf.cls?' · 받으면 바로 장착':' · 가방에 보관')+'</div></div><button class="btn" data-a="gmget">받기</button></div>';
-      h+=line('종류',WTMOD.map((m,i)=>btn('gmwt',i,m.n,i===wt)).join(''));
-      h+=line('등급',[1,2,3,4,5,6,7,8,9].map(i=>btn('gmtier',i,wName(cls+'_'+i+(wt?'_'+wt:'')),i===tier)).join(''));
+      h+='<div class="card row sp" style="margin-top:8px;gap:8px;position:sticky;top:0;z-index:1;background:#2a3048"><div><b style="color:'+TIER_COL[tier-1]+'">'+esc(wName(base()))+' +'+enh+'</b><div class="dim">공격력 '+fmtN(weaponAtk(base(),enh))+' · '+(sp?'제작':CLS[cls].name)+(wCan(base(),SES.pf.cls)?' · 받으면 바로 장착':' · 가방에 보관')+'</div></div><button class="btn" data-a="gmget">받기</button></div>';
+      h+=line('종류',WTMOD.map((m,i)=>btn('gmwt',i,m.n,!sp&&i===wt)).join(''));
+      h+=line('등급',[1,2,3,4,5,6,7,8,9,10].map(i=>btn('gmtier',i,wName(cls+'_'+i+(wt?'_'+wt:'')),!sp&&i===tier)).join(''));
+      h+=line('제작 · 유니크',crafted.map(b=>btn('gmsp',b,wName(b),sp===b)).join(''));
       h+=line('강화 +'+enh,[0,5,10,15,20].map(i=>btn('gmenh',i,'+'+i,i===enh)).join('')+btn('gmenhd',-1,'−1')+btn('gmenhd',1,'+1'));
       h+=line('인첸트 (최대 3개, 3단계)',Object.keys(ENCH).map(k=>btn('gmench',k,ENCH[k].name,ench.includes(k))).join(''));
     }
     return h+'</div>';
   });
   UI.handlers.gmtab=v=>{tab=v;UI.rerender()};
-  UI.handlers.gmcls=v=>{cls=v;UI.rerender()};
-  UI.handlers.gmwt=v=>{wt=+v;UI.rerender()};
-  UI.handlers.gmtier=v=>{tier=+v;UI.rerender()};
+  UI.handlers.gmcls=v=>{cls=v;sp='';UI.rerender()};
+  UI.handlers.gmwt=v=>{wt=+v;sp='';UI.rerender()};
+  UI.handlers.gmtier=v=>{tier=+v;sp='';UI.rerender()};
   UI.handlers.gmenh=v=>{enh=+v;UI.rerender()};
   UI.handlers.gmenhd=v=>{enh=clamp(enh+(+v),0,20);UI.rerender()};
   UI.handlers.gmench=v=>{ench=ench.includes(v)?ench.filter(k=>k!==v):ench.concat(v).slice(-3);UI.rerender()};
+  UI.handlers.gmsp=v=>{sp=v;UI.rerender()};
+  UI.handlers.gmqty=v=>{qty=+v;UI.rerender()};
+  UI.handlers.gmatier=v=>{atier=+v;UI.rerender()};
+  UI.handlers.gmaset=v=>{aset=v;UI.rerender()};
+  UI.handlers.gmaenh=v=>{aenh=+v;UI.rerender()};
+  UI.handlers.gmrg=v=>{rg=+v;UI.rerender()};
+  /* handing out items must not reset skills or the character (unlike gmApply) */
+  const give=(kind,b,n,e,name)=>run(async()=>{await flushKills();await API.call('gmItem',kind,b,n,e);derive();UI.refreshHud()},name+(n>1?' ×'+n:'')+' 지급');
+  UI.handlers.gmarm=v=>give('armor',v,1,aenh,armorName(v));
+  UI.handlers.gmpot=v=>give('potion',v,qty,0,POTIONS[v].name);
+  UI.handlers.gmmat=v=>give('mat',v,qty,0,MATS[v].name);
+  UI.handlers.gmrune=v=>give('rune',v,qty,SPECIAL_RUNE[v]?1:rg,RUNES[v].name);
   UI.handlers.gmhid=v=>run(()=>gmApply('gmHidden',v),v?HIDDEN[v].name+'(으)로 바꿨습니다':'히든 클래스를 없앴습니다');
   UI.handlers.gmjob=v=>run(()=>gmApply('gmJob',v),JOBS[v].name+'(으)로 바꿨습니다');
   UI.handlers.gmgrow=v=>run(()=>gmApply('gmGrowth',v==='1'),v==='1'?'강화·벌목 숙련 만렙':'강화를 초기화했습니다');
