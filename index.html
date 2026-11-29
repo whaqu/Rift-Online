@@ -4565,7 +4565,7 @@ const KITDEF={
   archer:[sd('a_q','도탄 화살',6,0x6bffb0,'bow','적과 적 사이를 8번 튕기는 화살을 쏩니다.'),
     sd('a_e','올가미 덫',11,0xffc96a,'star','앞쪽에 덫 3개를 던집니다. 밟으면 묶입니다.'),
     sd('a_f','하늘을 덮는 화살',55,0xbfffd8,'rain','3초 동안 주변의 모든 적에게 화살이 꽂힙니다.')],
-  rogue:[sd('r_q','암습',3,0xff4a7a,'sword','누른 순간부터 0.5초 대기. 언제든 사용 가능(게이지가 찰수록 강함, 가득이면 특히 강함). 사용 후 0.8초간 받는 피해 60% 감소. 처치하면 즉시 가득. 12m 안의 적에게 낮게 8m까지 파고든 뒤 그림자로 사라져 16m를 가로지르며 경로의 적을 모두 벱니다(한가운데일수록 강함). 한 번 누를 때마다 한 번 공격하고, 적이 없으면 그림자 걸음으로 16m를 이동합니다. 빠르게 두 번 누르고 꾹 누르면 망토로 활공하고(활공 중에는 공격을 맞지 않음), 활공 중에는 연못·작은 돌·작은 나무를 넘어갑니다. 손을 떼면 바로 내려오고, 내려오다 다시 누르면 다시 떠오릅니다. 적 위에서 다시 누르면 내려찍습니다. 처치하면 바로 다시 쓸 수 있습니다.'),
+  rogue:[sd('r_q','그림자 연격',3,0xff4a7a,'sword','누를 때마다 바로 공격하는 3타 연격. 0.5초마다 이어 누를 수 있고 2.2초 안에 누르면 다음 타가 나갑니다. 1타: 12m 안의 적 뒤로 순간이동해 찌름. 2타: 적을 꿰뚫고 반대편으로 이동하며 길목을 벰. 3타: 난무 뒤 주변까지 베는 처형. 게이지가 찰수록 강함. 사용 후 0.8초간 받는 피해 60% 감소. 처치하면 게이지가 즉시 가득. 적이 없으면 그림자 걸음으로 16m 이동. 빠르게 두 번 누르고 꾹 누르면 망토로 활공하고(활공 중에는 공격을 맞지 않음), 활공 중에는 연못·작은 돌·작은 나무를 넘어갑니다. 손을 떼면 바로 내려오고, 내려오다 다시 누르면 다시 떠오릅니다. 적 위에서 다시 누르면 내려찍습니다.'),
     sd('r_e','연막 은신',12,0x8a6ad0,'close','연막 속으로 사라져 적의 시선을 끊습니다. 은신 중 첫 공격은 8m 안의 적 뒤로 파고드는 2.5배 기습입니다.'),
     sd('r_f','만월 학살',60,0xff2a6a,'burst','그림자 분신이 주변 적을 차례로 베고, 마지막에 모든 상처가 한꺼번에 벌어집니다.')],
   cleric:[sd('c_q','스몰 힐',4,0x9fffd0,'heart','[Lv10] 바라본 파티원을 한 번 더 누르면 치유합니다. 우클릭: 자신 치유.'),
@@ -4684,7 +4684,7 @@ function skReset(){
   for(const a of ACTS.splice(0))actDrop(a);
   DECOYS.length=0;
   if(!P)return;
-  P.stealth=0;P.hGuard=0;P.reviveT=0;P.leap=null;P.glide=null;P.qArm=null;P.qNext=0;capeDrop();P.chan=0;P.hidden=false;P.spinT=0;P.slow=1;
+  P.stealth=0;P.hGuard=0;P.reviveT=0;P.leap=null;P.glide=null;P.qArm=null;P.qNext=0;P.qStep=0;P.qStepT=0;capeDrop();P.chan=0;P.hidden=false;P.spinT=0;P.slow=1;
   if(PM&&PM.base)PM.g.scale.setScalar(PM.base);
 }
 const skBusy=()=>!!(P.leap||P.glide||P.hidden||P.chan>0||P.stunT>0);
@@ -4916,44 +4916,41 @@ const SK={
     pillar(P.x,P.z,c.col,24,.6);shockRing(P.x,P.z,16,c.col,.7);
   },
   /* 암살자 */
-  r_q(c){   // one press: run up to Q_NEAR from an enemy, then leap Q_LEN through it, cutting everything on the way
+  r_q(c){   // chain combo: every press strikes at once. 1 backstab -> 2 cross through -> 3 execution
     const m=aimMob(12);
     if(qHopWait())return false;   // still catching breath: no charge is spent
     P.qNext=(P.qClock||0)+Q_HOP;   // the wait counts from the press, so well timed presses chain without a gap
-    if(!m){qHopFree();return false}   // nothing in reach: a plain long jump, free of charge
-    const ch=c.charge==null?1:c.charge,amb=P.stealth>0,mult=(amb?6.25:2.65)*qPower(ch);
+    if(!m){qHopFree();return false}   // nothing in reach: a shadow step, free of charge
+    const step=(P.qStepT||0)>(P.qClock||0)?(P.qStep||0)%3+1:1;P.qStep=step;P.qStepT=(P.qClock||0)+Q_CHAIN;
+    const ch=c.charge==null?1:c.charge,amb=P.stealth>0,mult=Q_STEP[step-1]*qPower(ch)*(amb?2.35:1),col=c.col,killed=new Set([m]);
     P.stealth=0;P.iframes=Math.max(P.iframes,.4*ch);P.qGuard=.8;   // chaining Q keeps a 60% damage reduction up
-    const strike=()=>{   // the leap starts here, aimed at where the enemy is now
-      const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz),ux=d>.01?dx/d:Math.sin(P.face),uz=d>.01?dz/d:Math.cos(P.face),x0=P.x,z0=P.z;
-      let x1=x0+ux*Q_LEN,z1=z0+uz*Q_LEN;const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
-      const done=new Set(),killed=new Set([m]),half=Q_LEN/2;   // killed: whose death refills the gauge
-      /* the path is a number line from -8 to +8: the closer to 0, the harder the cut */
-      const sweep=upto=>{
-        for(const e of mobsIn(x0+ux*half,z0+uz*half,half+4)){
-          if(done.has(e)||!alive(e))continue;
-          const rx=e.x-x0,rz=e.z-z0,t=rx*ux+rz*uz,side=Math.abs(rx*uz-rz*ux);
-          if(side>e.r+Q_WIDE||t<-e.r||t>Q_LEN+e.r||t>upto)continue;
-          done.add(e);const k=1-Math.min(1,Math.abs(t-half)/half),big=k>.6,face=Math.atan2(ux,uz);
-          sHit(c,e,mult*qLineMult(t-half),{kb:big?2:0,crit:true,big});
-          cutX(e.x,e.z,1.3+1.1*k,c.col,.1);
-          sfx('slash',.6+.4*k);cam.shake=Math.max(cam.shake,.1+.25*k);
-          if(big){cutX(e.x,e.z,2.6,0xffffff,.17);hitStop(.06)}
-          netFx('slash',{x:e.x,z:e.z,f:face+Math.PI/2,r:3,a:2,c:0});
-          killed.add(e);
-        }};
-      sfx('dash');P.face=Math.atan2(ux,uz);shadowDashFx(x0,z0,x1,z1,c.col);netFx('shadow',{x:x0,z:z0,x2:x1,z2:z1,c:c.col});
-      const leap={t:0,dur:.12,x0,z0,x1,z1,h:0,vanish:true,done:()=>{   // gone in a blink: low, unseen, then the cuts open
-        sweep(Q_LEN+4);
-        smokeAt(P.x,P.z,1)}};
-      P.leap=leap;
-      act(.2,()=>{if(P.leap===leap)sweep((P.x-x0)*ux+(P.z-z0)*uz)});
-      act(1.8,()=>{for(const e of killed)if(e.dead&&!e.executed){e.executed=true;P.cd.q=0;dmgNum(P.x,3.2,P.z,'처형','info')}});
-    };
-    const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz);P.face=Math.atan2(dx,dz);sfx('dash',.6);
-    if(d<=Q_NEAR+.05){strike();return}
-    const run=d-Q_NEAR;P.spdN=1.2;
-    P.leap={t:0,dur:run/(effSpd()*2.2),x0:P.x,z0:P.z,x1:P.x+dx/d*run,z1:P.z+dz/d*run,h:0,crouch:true,done:strike};
-    const sx=P.x,sz=P.z,face=P.face;smokeAt(sx,sz,1);for(let i=0;i<3;i++)later(i*.05,()=>{if(P.leap&&P.leap.crouch)shadowCopy(P.x,P.z,face,.2,c.col)});
+    const x0=P.x,z0=P.z;
+    if(step===1){   // out of the shadows, behind his back
+      shadowBehind(m,col);sHit(c,m,mult,{crit:true});cutX(m.x,m.z,1.7,col,0);
+    }else if(step===2){   // straight through him to the other side, cutting whoever is in the way
+      const dx=m.x-x0,dz=m.z-z0,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
+      blinkTo(m.x+ux*((m.r||.6)+2.6),m.z+uz*((m.r||.6)+2.6));if(DU.on)duelClampXZ(P);
+      P.face=Math.atan2(m.x-P.x,m.z-P.z);shadowDashFx(x0,z0,P.x,P.z,col);netFx('shadow',{x:x0,z:z0,x2:P.x,z2:P.z,c:col});
+      const ex=P.x-x0,ez=P.z-z0,L=Math.hypot(ex,ez)||1;
+      for(const e of mobsIn((x0+P.x)/2,(z0+P.z)/2,L/2+3)){
+        const t=((e.x-x0)*ex+(e.z-z0)*ez)/L,side=Math.abs((e.x-x0)*ez-(e.z-z0)*ex)/L;
+        if(e!==m&&(side>e.r+Q_WIDE||t<-e.r||t>L+e.r))continue;
+        killed.add(e);sHit(c,e,mult,{crit:true,kb:2});cutX(e.x,e.z,2,col,.06);
+      }
+      sfx('slash');
+    }else{   // execution: a flurry from every side, then the ring around him is cut open
+      shadowBehind(m,col);let x=m.x,z=m.z;
+      for(let k=0;k<5;k++)later(k*.05,()=>{
+        if(valid(m)){x=m.x;z=m.z;sHit(c,m,mult*.12,{noProc:true})}
+        const a=k*2.5,cs=Math.cos(a),sn=Math.sin(a);bladeLine(x+cs*3,z+sn*3,x-cs*3,z-sn*3,col,.26,.2);shadowCopy(x+cs*2.4,z+sn*2.4,Math.atan2(-cs,-sn),.22,col);sfx('slash',.7)});
+      later(.27,()=>{
+        if(valid(m)){x=m.x;z=m.z}
+        for(const e of mobsIn(x,z,4.5)){killed.add(e);sHit(c,e,e===m?mult:mult*.6,{crit:true,big:true,kb:6,x,z})}
+        cutX(x,z,4.4,col,0);cutX(x,z,3,0xffffff,.05);shockRing(x,z,4.8,col,.3);smokeAt(x,z,2);cam.shake=Math.max(cam.shake,.55);hitStop(.1);sfx('boom');
+      });
+    }
+    dmgNum(P.x,3.2,P.z,step===3?'처형 연격':step+'타','info');hitStop(.04);
+    act(1.8,()=>{for(const e of killed)if(e.dead&&!e.executed){e.executed=true;P.cd.q=0;dmgNum(P.x,3.2,P.z,'처형','info')}});
   },
   r_e(c){P.stealth=5;smokeAt(P.x,P.z,2.8);shadowCopy(P.x,P.z,P.face,.8,c.col);sfx('dash');netFx('shadow',{x:P.x,z:P.z,x2:P.x,z2:P.z,c:c.col});
     act(5,()=>{if(!(P.stealth>0))return true;P.slow=1.35},()=>{P.slow=1})},
@@ -5438,9 +5435,8 @@ function qPlunge(sk){
 }
 /* minimum time between two Q presses that jump */
 const Q_HOP=.5;
-/* Q shape: leap start distance, leap length, half width of the cut, damage on the number line (s: -Q_LEN/2 .. Q_LEN/2) */
-const Q_NEAR=8,Q_LEN=16,Q_WIDE=1.8;
-const qLineMult=s=>.5+1.5*(1-Math.min(1,Math.abs(s)/(Q_LEN/2)));
+/* Q combo: damage of the three steps, how long the combo stays open, free step length, half width of the cross cut */
+const Q_STEP=[2.8,3.4,5.5],Q_CHAIN=2.2,Q_LEN=16,Q_WIDE=1.8;
 const qHopWait=()=>(P.qNext||0)>(P.qClock||0);
 /* long jump with no target: toward the stick / keys, else the mouse or facing */
 function qHopFree(){
@@ -8351,7 +8347,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={dgWarn,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,myOmni,omniApply,qLineMult,RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={dgWarn,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,myOmni,omniApply,RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

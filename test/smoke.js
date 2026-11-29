@@ -647,7 +647,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       if(job!==c&&g.JOBS[job].tier===2){await setup(job);dummy(0,4);aim(0,4);g.trySkill('r');run(200);T(g.P.cd.r>0&&g.skillOf('r').el===g.JOBS[job].el,'awakened R '+job)}
     }
     {await setup('rogue');const m=dummy(0,6);aim(0,6);g.P.stealth=3;g.P.atkCd=0;const hp=m.hp,z0=g.P.z;g.doAttack();run(30);T(g.P.z>m.z&&m.hp<hp,'ambush from stealth strikes from behind');
-      await setup('rogue');dummy(0,5);aim(0,5);g.P.qNext=0;g.trySkill('q');let up=0,gone=false;for(let i=0;i<80;i++){g.movePlayer(.01);if(g.P.leap){up=Math.max(up,g.P.leap.h||0);gone=gone||!!g.P.leap.vanish}}T(up===0&&gone,'assassin Q stays low and vanishes instead of hopping');run(200)}
+      await setup('rogue');const q=dummy(0,5);aim(0,5);g.P.qNext=0;g.trySkill('q');T(!g.P.leap&&!g.skBusy()&&q.hp<q.maxHp,'assassin Q strikes at once without hopping');run(200)}
     {await setup('assassin');g.SES.pf.level=40;const m=dummy(0,5),n=dummy(3,6);aim(0,5);g.trySkill('r');T(m.mark===0||m.mark>0,'death mark brands the target');const h0=m.hp;g.dealMob(m,1000,{crit:false});T(m.mark>0,'mark records damage '+m.mark);m.dead=true;run(40);T(n.mark!=null,'mark moves to the next victim');const h1=n.hp;run(900);T(n.hp<h1&&n.mark==null&&g.ACTS.length===0,'mark executes '+Math.round(h1-n.hp))}
     T(fxs.size===50,'50 distinct skill behaviours: '+fxs.size);
     await setup('rogue');T(g.JOBS.rogue.name==='암살자'&&g.JOBS.assassin.name!=='암살자','rogue renamed');
@@ -809,14 +809,16 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     { const keep=g.MOBS.splice(0);const mm=g.makeMobObj(99001,'slime',g.P.x+2,g.P.z,1,false,false,false);if(!g.MOBS.includes(mm))g.MOBS.push(mm);mm.spawning=false;mm.hp=mm.maxHp=1e12;
       g.SK.r_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{}});g.P.cd.q=4;g.tickSkills(.1);const before=g.P.cd.q;T(g.P.qGuard>0,'assassin Q gives damage reduction');mm.dead=true;g.tickSkills(.1);T(before===4&&g.P.cd.q===0,'assassin Q resets on a kill confirmed late');
       g.P.leap=null;mm.dead=false;mm.executed=false;mm.hp=1e12;
-      {g.keys.q=false;g.P.qNext=0;const x0=g.P.x,z0=g.P.z;mm.x=x0+11;mm.z=z0;
-        g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});T(g.P.x===x0&&g.P.leap&&g.P.leap.h===0&&Math.abs(g.P.leap.x1-(x0+3))<.01&&mm.hp===1e12,'assassin Q runs up to 8m first');
-        let n=0;while(g.P.leap&&n++<100)g.movePlayer(.02);
-        T(mm.hp<1e12&&Math.abs(g.P.x-(x0+19))<1.5&&!g.P.qRun,'then leaps 16m through the enemy '+(g.P.x-x0).toFixed(1));
-        const r=g.SK.r_q({atk:100,a:{x:-1,z:0},col:0,m:1,sk:{}});T(r===false&&!g.P.leap,'assassin Q waits between dashes');g.P.qNext=0;
-        const mid=g.qLineMult(0),end=g.qLineMult(8);T(mid===2&&end===.5&&g.qLineMult(-8)===.5&&g.qLineMult(4)>end&&g.qLineMult(4)<mid,'damage peaks in the middle of the leap');}
-      {g.P.leap=null;g.P.qNext=0;g.P.qLast=null;const px=g.P.x,pz=g.P.z;mm.x=px+5;mm.z=pz;mm.hp=1e12;g.keys.q=true;g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});for(let i=0;i<40;i++)g.movePlayer(.05);const h=mm.hp;
-        mm.x=g.P.x+5;mm.z=g.P.z;for(let i=0;i<40;i++)g.movePlayer(.05);T(h<1e12&&mm.hp===h&&!g.P.leap&&!g.P.glide,'holding assassin Q attacks only once');g.keys.q=false;g.P.x=px;g.P.z=pz;g.P.qArm=null;}
+      {g.keys.q=false;g.P.qNext=0;g.P.qStep=0;g.P.qStepT=0;const x0=g.P.x,z0=g.P.z;mm.x=x0+9;mm.z=z0;
+        const hit=()=>{const h=mm.hp;g.P.qNext=0;g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});for(let i=0;i<8;i++)g.tickSkills(.05);return h-mm.hp};
+        const d1=hit();T(d1>0&&g.P.qStep===1&&g.P.x>mm.x&&!g.P.leap,'Q first strike appears behind the enemy at once');
+        const side=g.P.x-mm.x,d2_=hit();T(d2_>0&&g.P.qStep===2&&(g.P.x-mm.x)*side<0,'Q second strike crosses to the other side');
+        const d3=hit();T(g.P.qStep===3&&d3>d1&&d3>d2_,'Q third strike is the execution '+[d1,d2_,d3].map(Math.round));
+        hit();T(g.P.qStep===1,'Q combo starts over');
+        const r=g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});T(r===false&&g.P.qStep===1,'Q waits between strikes');
+        g.P.x=x0;g.P.z=z0;g.P.qNext=0;g.P.qStep=0;}
+      {g.P.leap=null;g.P.qNext=0;g.P.qLast=null;const px=g.P.x,pz=g.P.z;mm.x=px+5;mm.z=pz;mm.hp=1e12;g.keys.q=true;g.SK.r_q({atk:100,a:{x:1,z:0},col:0,m:1,sk:{}});for(let i=0;i<40;i++){g.movePlayer(.05);g.tickSkills(.05)}const h=mm.hp;
+        for(let i=0;i<40;i++){g.movePlayer(.05);g.tickSkills(.05)}T(h<1e12&&mm.hp===h&&!g.P.leap&&!g.P.glide,'holding assassin Q attacks only once');g.keys.q=false;g.P.x=px;g.P.z=pz;g.P.qArm=null;}
       {g.MOBS.splice(0);const bx=g.P.x,bz=g.P.z;g.P.x=0;g.P.z=0;g.P.leap=null;g.P.glide=null;g.P.stunT=0;g.P.spinT=0;g.P.dead=false;g.UI.modal=null;g.P.qNext=0;g.keys.q=true;const c0=g.SES.pf.cls,j0=g.SES.pf.job;g.SES.pf.cls=g.SES.pf.job='rogue';
         g.trySkill('q');for(let i=0;i<4;i++)g.movePlayer(.05);const one=!g.P.glide;g.trySkill('q');for(let i=0;i<10;i++)g.movePlayer(.05);
         T(one&&g.P.glide&&g.P.glide.h>2,'assassin can double tap and glide in town');g.keys.q=false;for(let i=0;i<30;i++)g.movePlayer(.05);g.P.glide=null;g.P.qArm=null;g.P.qLast=null;g.P.x=bx;g.P.z=bz;g.SES.pf.cls=c0;g.SES.pf.job=j0;}
