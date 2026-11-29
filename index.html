@@ -1638,7 +1638,8 @@ const POTIONS={
   tp:{name:'텔레포트의 서',kind:'tp',price:1000,col:'#c79bff',desc:'사용하면 지도가 열리고 누른 곳으로 순간이동합니다'},
   rr:{name:'룬의 복원서',kind:'restore',price:100000,col:'#7dffd0',desc:'사용해 무기를 고르면 그 무기의 룬이 사라지지 않고 가방으로 돌아옵니다'},
   er:{name:'인첸트의 숨결 복원서',kind:'erestore',price:100000,col:'#9ad0ff',desc:'사용해 무기를 고르면 그 무기의 인첸트가 모두 사라집니다 (강화·룬은 유지)'},
-  wr:{name:'무기의 복원서',kind:'wrestore',price:150000,col:'#ffb86a',desc:'사용해 제작한 무기를 고르면 무기가 분해되고 제작 재료가 가방으로 돌아옵니다'}
+  wr:{name:'무기의 복원서',kind:'wrestore',price:150000,col:'#ffb86a',desc:'사용해 제작한 무기를 고르면 무기가 분해되고 제작 재료가 가방으로 돌아옵니다'},
+  ward:{name:'인첸트 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'인첸트 강화에 실패하면 자동으로 1개 소모되어 단계를 지킵니다. 5개 묶음 50,000G (수량은 묶음 수)'}
 };
 /* crafting table: 5x5 shaped recipes (Minecraft style, the shape may sit anywhere it fits).
    To add one: add it here AND add the same id / ingredient totals to the server function rw_recipe */
@@ -2098,7 +2099,7 @@ const LocalAPI=(()=>{
     },
     buy(n,t,base,q){semiLock(n);
       rd();const a=auth(n,t);q=clamp(q|0||1,1,99);
-      if(POTIONS[base]){const p=POTIONS[base].price*q;if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'potion',base,q)}
+      if(POTIONS[base]){const m=base==='ward'?5:1;const p=POTIONS[base].price*q*m;if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'potion',base,q*m)}
       else if(new RegExp('^('+CLASSES.join('|')+')_[2-4](_[12])?$').test(base)){const p=WVALUE[wTier(base)-1];if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'weapon',base,1)}
       else if(/^(helm|body|gloves|boots)_[1-4]_(plate|leather|cloth)$/.test(base)){const p=AVALUE[wTier(base)-1];if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'armor',base,1)}
       else E('NOT_SOLD');
@@ -2262,7 +2263,7 @@ const LocalAPI=(()=>{
         const av=Object.keys(ENCH).filter(k=>!it.ench.some(e=>e.k===k));it.ench=it.ench.concat([{k:av[Math.floor(rnd01()*av.length)],l:1}]);res='added';
       }else{
         if(slot>=cnt)E('BAD_SLOT');const e=it.ench[slot];if(e.l>=3)E('MAX_ENCH');cost=4000*e.l*e.l;if(a.gold<cost)E('NO_GOLD');
-        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}else res='fail';
+        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}else{const w=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base==='ward'&&!i.listed&&!i.gone&&i.qty>0);if(w){w.qty--;if(w.qty<=0)w.gone=true;res='protected'}else res='fail'}
       }
       a.gold-=cost;wr();return{result:res,cost,profile:pf(a)};
     },
@@ -7746,7 +7747,7 @@ function openInventory(){
           +'<div class="dim" style="margin-top:6px">룬을 장착하면 무기 효과가 추가됩니다. 이미 장착된 룬은 교체됩니다. 같은 지역 등급의 무기에 넣으면 효과가 '+Math.round((RUNE_MATCH-1)*100)+'% 강해집니다. 9개 지역의 룬('+REGION_RUNE.map(k=>RUNES[k].name.replace('의 룬','')).join('·')+')을 Ⅱ 이상으로 모두 모으면 대장간 제작대에서 ‘만물의 룬’을 만들 수 있습니다.</div>';
       }else if(sel.kind==='mat'){const mp=MATS[sel.base].price;det+='<div class="row wrap" style="margin-top:8px"><button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">1개 판매 ('+fmtG(mp)+')</button><button class="btn sm" data-a="sellall" data-v="'+sel.id+'">전부 판매 ('+fmtG(mp*sel.qty)+')</button><button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button></div><div class="dim" style="margin-top:6px">'+(MATS[sel.base].mob?'몬스터에게서 얻은 전리품입니다. 상점에 팔거나 경매·교환할 수 있습니다.':'강화 재료로 쓰일 수 있는 채집 재료입니다.')+'</div>'}
       else if(isBound(sel))det+='<div class="dim" style="margin:6px 0">'+POTIONS[sel.base].desc+'</div><div class="row wrap"><button class="btn sm" data-a="hlearn" data-v="'+sel.id+'">히든 전직</button><button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button></div><div class="dim" style="margin-top:6px">경매장과 플레이어 거래로 사고팔 수 있습니다. 상점에는 팔 수 없습니다.</div>';
-      else det+='<div class="row wrap" style="margin-top:8px"><button class="btn sm" data-a="usep" data-v="'+sel.base+'">사용</button><button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">1개 판매 ('+fmtG(Math.floor(POTIONS[sel.base].price*.25))+')</button><button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button></div>';
+      else det+='<div class="row wrap" style="margin-top:8px">'+(sel.base==='ward'?'':'<button class="btn sm" data-a="usep" data-v="'+sel.base+'">사용</button>')+'<button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">1개 판매 ('+fmtG(Math.floor(POTIONS[sel.base].price*.25))+')</button><button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button></div>';
     }
     const msel=[...UI.multi].map(byId).filter(i=>i&&!i.eq&&!i.listed&&!isBound(i)&&!noShop(i)),mtot=msel.reduce((s,i)=>s+itemPrice(i)*((i.kind==='potion'||i.kind==='mat'||i.kind==='rune')?i.qty:1),0);
     if(msel.length)det='<div class="row sp"><b>선택 '+msel.length+'개</b><span class="gold">'+fmtG(mtot)+'</span></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-a="msell">선택 판매</button><button class="btn sm sec" data-a="mclear">선택 해제</button></div><div class="dim" style="margin-top:6px">포션·재료는 묶음 전체가 판매됩니다.</div>';
@@ -7868,7 +7869,7 @@ function openShop(){
     const pf=SES.pf;let h='<div class="row sp" style="margin-bottom:8px"><div class="tabs" style="margin:0"><div class="tab '+(tab==='buy'?'on':'')+'" data-a="stab" data-v="buy">구매</div><div class="tab '+(tab==='box'?'on':'')+'" data-a="stab" data-v="box">상자</div><div class="tab '+(tab==='armor'?'on':'')+'" data-a="stab" data-v="armor">방어구</div><div class="tab '+(tab==='sell'?'on':'')+'" data-a="stab" data-v="sell">판매</div></div><span class="gold">'+fmtG(pf.gold)+'</span></div>';
     if(tab==='buy'){
       h+='<div class="row" style="margin-bottom:6px"><span class="dim">수량</span>'+[1,5,10,20].map(n=>'<button class="btn sm '+(qty===n?'':'sec')+'" data-a="sqty" data-v="'+n+'">'+n+'</button>').join('')+'</div><div class="list" style="max-height:56vh">';
-      for(const b of [...POTION_ORDER,'tp','rr','er','wr']){const p=POTIONS[b];h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty?'disabled':'')+'>구매</button></div></div>'}
+      for(const b of [...POTION_ORDER,'tp','rr','er','wr','ward']){const p=POTIONS[b];const m=b==='ward'?5:1;h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty*m)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty*m?'disabled':'')+'>구매</button></div></div>'}
       for(const t of[2,3,4])for(let ty=0;ty<3;ty++){const b=pf.cls+'_'+t+(ty?'_'+ty:'');h+='<div class="item" style="--tc:'+TIER_COL[t-1]+'">'+ico(ic(WICON[pf.cls],TIER_COL[t-1],26),TIER_COL[t-1])+'<div><div class="nm" style="color:'+TIER_COL[t-1]+'">'+wName(b)+'</div><div class="sub">공격력 '+WATK[t-1]+' · '+WTMOD[ty].n+' · '+KCLS[pf.cls]+' 전용</div></div><div class="rt"><div class="gold">'+fmtG(WVALUE[t-1])+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<WVALUE[t-1]?'disabled':'')+'>구매</button></div></div>'}
       h+='</div>';
     }else if(tab==='box'){
@@ -7968,7 +7969,7 @@ function openSmith(){
     catch(e){UI.toast(errKo(e.message))}
   };
   UI.handlers.encnew=async()=>{try{const r=await API.call('enchant',selId,-1);const it=byId(selId);const e=it.ench[it.ench.length-1];msg='<b class="grn">'+enchText(e)+' 부여됨</b>';sfx('card');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
-  UI.handlers.encup=async v=>{try{const r=await API.call('enchant',selId,+v);msg=r.result==='success'?'<b class="grn">인첸트 강화 성공</b>':'<b class="red">인첸트 강화 실패</b>';sfx(r.result==='success'?'level':'hurt');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
+  UI.handlers.encup=async v=>{try{const r=await API.call('enchant',selId,+v);msg=r.result==='success'?'<b class="grn">인첸트 강화 성공</b>':r.result==='protected'?'<b class="grn">실패했지만 방어권으로 단계를 지켰습니다</b>':'<b class="red">인첸트 강화 실패</b>';sfx(r.result==='success'?'level':'hurt');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
 }
 
 /* ---------- job advancement ---------- */

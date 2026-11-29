@@ -179,7 +179,7 @@ const LocalAPI=(()=>{
     },
     buy(n,t,base,q){semiLock(n);
       rd();const a=auth(n,t);q=clamp(q|0||1,1,99);
-      if(POTIONS[base]){const p=POTIONS[base].price*q;if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'potion',base,q)}
+      if(POTIONS[base]){const m=base==='ward'?5:1;const p=POTIONS[base].price*q*m;if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'potion',base,q*m)}
       else if(new RegExp('^('+CLASSES.join('|')+')_[2-4](_[12])?$').test(base)){const p=WVALUE[wTier(base)-1];if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'weapon',base,1)}
       else if(/^(helm|body|gloves|boots)_[1-4]_(plate|leather|cloth)$/.test(base)){const p=AVALUE[wTier(base)-1];if(a.gold<p)E('NO_GOLD');a.gold-=p;give(n,'armor',base,1)}
       else E('NOT_SOLD');
@@ -343,7 +343,7 @@ const LocalAPI=(()=>{
         const av=Object.keys(ENCH).filter(k=>!it.ench.some(e=>e.k===k));it.ench=it.ench.concat([{k:av[Math.floor(rnd01()*av.length)],l:1}]);res='added';
       }else{
         if(slot>=cnt)E('BAD_SLOT');const e=it.ench[slot];if(e.l>=3)E('MAX_ENCH');cost=4000*e.l*e.l;if(a.gold<cost)E('NO_GOLD');
-        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}else res='fail';
+        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}else{const w=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base==='ward'&&!i.listed&&!i.gone&&i.qty>0);if(w){w.qty--;if(w.qty<=0)w.gone=true;res='protected'}else res='fail'}
       }
       a.gold-=cost;wr();return{result:res,cost,profile:pf(a)};
     },
