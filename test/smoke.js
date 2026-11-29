@@ -646,6 +646,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       }
       if(job!==c&&g.JOBS[job].tier===2){await setup(job);dummy(0,4);aim(0,4);g.trySkill('r');run(200);T(g.P.cd.r>0&&g.skillOf('r').el===g.JOBS[job].el,'awakened R '+job)}
     }
+    {await setup('rogue');const m=dummy(0,6);aim(0,6);g.P.stealth=3;g.P.atkCd=0;const hp=m.hp,z0=g.P.z;g.doAttack();run(30);T(g.P.z>m.z&&m.hp<hp,'ambush from stealth strikes from behind');
+      await setup('rogue');dummy(0,5);aim(0,5);g.P.qNext=0;g.trySkill('q');let up=0,gone=false;for(let i=0;i<80;i++){g.movePlayer(.01);if(g.P.leap){up=Math.max(up,g.P.leap.h||0);gone=gone||!!g.P.leap.vanish}}T(up===0&&gone,'assassin Q stays low and vanishes instead of hopping');run(200)}
     T(fxs.size===50,'50 distinct skill behaviours: '+fxs.size);
     await setup('rogue');T(g.JOBS.rogue.name==='암살자'&&g.JOBS.assassin.name!=='암살자','rogue renamed');
     let m=dummy(0,2);aim(0,2);g.trySkill('e');T(g.P.stealth>0,'stealth');g.doAttack();T(!(g.P.stealth>0),'attack leaves stealth');
@@ -855,7 +857,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     for(let i=0;i<35;i++)g.duelUpdate(.1);T(g.DU.ph==='fight'&&!!g.DU.prox,'duel fight phase');
     g.dealMob(g.DU.prox,100,{crit:false});g.duelUpdate(.2);T(sent.some(o=>o.event==='dh'&&o.payload.d>0&&o.payload.t==='상대'),'hit sent to opponent');
     const hp=g.P.hp;g.P.iframes=0;g.P.dashT=0;g.onDuelHit({id:g.DU.id,f:'상대',t:me,d:200});T(g.P.hp<hp,'duel damage taken');
-    {g.P.hp=g.S.maxHp;g.P.shield=0;g.P.hb=null;g.P.qGuard=g.P.golemGuard=g.P.dkGuard=0;const raw=g.S.maxHp*2;g.onDuelHit({id:g.DU.id,f:'상대',t:me,d:raw});const lost=g.S.maxHp-g.P.hp,want=raw*(1-g.S.armor)/10;T(Math.abs(lost-want)<=1,'duel hit is full strength against max HP x10 '+lost+'/'+want)}
+    {g.P.hp=g.S.maxHp;g.P.shield=0;g.P.hb=null;g.P.qGuard=g.P.golemGuard=g.P.dkGuard=0;const raw=g.S.maxHp*20;g.onDuelHit({id:g.DU.id,f:'상대',t:me,d:raw});const lost=g.S.maxHp-g.P.hp,want=raw*(1-g.S.armor)/100;T(Math.abs(lost-want)<=1,'duel hit is full strength against max HP x100 '+lost+'/'+want)}
     g.P.iframes=0;g.P.stunT=0;g.P.stunImm=0;g.onDuelHit({id:g.DU.id,f:'상대',t:me,d:0,fz:2,mv:[3,0],bn:50});
     T(g.P.stunT>0&&g.P.stunT<=1.5&&g.skBusy(),'duel stun applies');const kx=g.P.x,bh=g.P.hp;for(let i=0;i<25;i++)g.duelUpdate(.1);T(g.P.x>kx+2&&g.P.hp<bh&&!(g.P.stunT>0),'duel knockback and burn apply, stun ends');
     g.P.hp=g.S.maxHp;

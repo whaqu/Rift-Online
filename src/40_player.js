@@ -124,6 +124,7 @@ function updatePlayerModel(dt){
   const air=P.glide?Math.min(1,P.glide.h/GLIDE_H):P.leap&&P.leap.y0!=null?1:0;
   animHeroFor(PM,P.animT,P.glide||air?0:P.spdN,P.atkAnim,P.dashT>0,P.swing);
   PM.body.position.z=0;if(air>0)glidePose(PM,P.animT,air);
+  else if(P.leap&&P.leap.crouch)PM.body.rotation.x=.6;
   if(PM.wau){const g=PM.wau.g,b=PM.body;g.rotation.x=air>0?b.rotation.x:0;g.position.y=air>0||PM.hid?b.position.y:0;g.position.z=air>0?b.position.z:0}
   if(PM.hid&&PM.g.visible&&Math.random()<dt*(balOn()?7:11))emit(P.x+rnd(-.7,.7),PM.g.position.y+rnd(.2,1.2),P.z+rnd(-.7,.7),0,rnd(-.8,-.2),0,rnd(.5,1),parseInt(HIDDEN[PM.hid].col.slice(1),16),0);
   PM.auraT=(PM.auraT||0)-dt;
@@ -134,7 +135,7 @@ function updatePlayerModel(dt){
     const a=fy+.9+rnd(-.5,.5),hx=P.x+Math.sin(a)*.8,hz=P.z+Math.cos(a)*.8;
     emit(hx,PM.g.position.y+rnd(.6,2.3),hz,rnd(-.3,.3),rnd(.6,1.4),rnd(-.3,.3),rnd(.5,.9),PM.enh>=15?0xff5a7a:PM.enh>=11?0xffa040:0xffe27a,0);
   }
-  PM.g.visible=!(P.dead||P.hidden||(P.iframes>0&&!PM.hid&&P.dashT<=0&&!P.leap&&!P.glide&&Math.floor(P.animT*30)%2===0)||(P.stealth>0&&Math.floor(P.animT*20)%4!==0));
+  PM.g.visible=!(P.dead||P.hidden||(P.leap&&P.leap.vanish)||(P.iframes>0&&!PM.hid&&P.dashT<=0&&!P.leap&&!P.glide&&Math.floor(P.animT*30)%2===0)||(P.stealth>0&&Math.floor(P.animT*20)%4!==0));
 }
 
 /* ----- per-frame timers / regen ----- */
@@ -176,7 +177,9 @@ function hitArc(f,range,arc,dmg,kb,opt){
 }
 function doAttack(){
   const ambush=P.stealth>0;
-  const a=aimDir(),f=Math.atan2(a.x,a.z);P.face=f;
+  let a=aimDir();
+  if(ambush&&SES.pf.cls==='rogue'&&!S.hidden){const m=nearestMob(8);if(m){shadowBehind(m,0xff2a6a);cutX(m.x,m.z,2,0xff2a6a,0);const dx=m.x-P.x,dz=m.z-P.z,l=Math.hypot(dx,dz)||1;a={x:dx/l,z:dz/l}}}
+  const f=Math.atan2(a.x,a.z);P.face=f;
   P.atkCd=1/effAps();P.atkAnim=0;P.atkDur=Math.min(.34,P.atkCd*.92);
   const atk=effAtk()*(ambush?2.5:1);
   const sty=CLS[S.atkCls].sty;

@@ -1,7 +1,7 @@
 /* ---------------- duels: request / accept / fight / spectate ----------------
    Each fighter owns his own HP. The opponent is represented locally by an invisible proxy "mob", so every attack and skill works
    unchanged; hitting the proxy sends the damage to the opponent. Only the loser reports the result to the server. */
-const DUEL_HP=10,DUEL_TIME=120,DUEL_POINT=300;
+const DUEL_HP=100,DUEL_TIME=120,DUEL_POINT=300;
 const DU={on:false,role:null,id:null,a:null,b:null,opp:null,x:1300,z:0,R:13,ph:'idle',t:0,pt:0,prox:null,out:0,flush:0,back:null,pend:null,ask:null,arena:null,hud:null,seen:0};
 const DUATMO={bg:0x8ab8e6,sky:0xdcecff,gr:0x6a7a58,hi:.72,sun:.72,sc:0xfff2d6,rc:0x9ab8ff,ri:.4,fd:.0034};
 const duFree=()=>!DU.on&&!DG.on&&!NET.party&&P&&!P.dead;
