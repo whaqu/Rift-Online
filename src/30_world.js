@@ -19,7 +19,7 @@ function regNode(k,x,z,parts,ob,s){const n={k,x,z,parts,ob,or:ob?ob.r:0,mats:nul
 const lowObst=o=>o.water||(o.r<=1.3&&!o.solid);
 function pushOut(e,r,air){
   if(DU.on&&e.x>1200)duelClampXZ(e);
-  else if(DG.on&&e.x>600)dgClampXZ(e);
+  else if(DG.on&&e.x>DG_X)dgClampXZ(e);
   else{const d=Math.hypot(e.x,e.z),lim=WORLD_R-1.2;if(d>lim){e.x*=lim/d;e.z*=lim/d}}
   const cx=Math.floor(e.x/WORLD.cell),cz=Math.floor(e.z/WORLD.cell);
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
@@ -89,7 +89,7 @@ function emblemTex(){
   g.globalAlpha=.45;g.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*TAU;g.beginPath();g.moveTo(Math.cos(a)*100,Math.sin(a)*100);g.lineTo(Math.cos(a)*150,Math.sin(a)*150);g.stroke()}
   return new THREE.CanvasTexture(c);
 }
-const ZCOL=[0x8fe8ff,0x8fe8ff,0x9fb0ff,0xff7a3a,0xc06bff,0xffe27a,0xff3dd0,0xbfe6ff,0xffc060,0xfff0b0];
+const ZCOL=[0x8fe8ff,0x8fe8ff,0x9fb0ff,0xff7a3a,0xc06bff,0xffe27a,0xff3dd0,0xbfe6ff,0xffc060,0xfff0b0,0xff3a6a];
 const ZS=[0,1.5,1.8,2.4,2.8,2.3,2.2,1,1,1],sc=(n,zi)=>Math.round(n*ZS[zi]);
 function onPath(x,z){const d=Math.hypot(x,z);if(d>17&&d<64)return Math.abs(x)<3.6||Math.abs(z)<3.6;return x>0&&Math.abs(z)<3.6&&d<WORLD_R}
 WORLD.wisps=[];WORLD.ponds=[];WORLD.cracks=null;WORLD.emblem=null;WORLD.pulse=[];
@@ -402,7 +402,7 @@ function buildWorld(){
   };
   WORLD.gems=[];
   [0,Math.PI/2,Math.PI,-Math.PI/2].forEach(th=>gate(Math.sin(th)*20.8,Math.cos(th)*20.8,th,0x8fe8ff,.9));
-  for(const zi of[2,3,4,5,6,7,8,9])gate(ZONES[zi].r0,0,Math.PI/2,ZCOL[zi],1.1);
+  for(const zi of[2,3,4,5,6,7,8,9,10])gate(ZONES[zi].r0,0,Math.PI/2,ZCOL[zi],1.1);
   /* ponds */
   [[38,-26,5.5],[-30,36,6.5],[-44,-38,5]].forEach(pd=>{
     const [x,z,r]=pd;
@@ -503,6 +503,10 @@ function buildWorld(){
     const N2=120,or=instMesh(new THREE.IcosahedronGeometry(1,1),M(0xffffff,{emissive:0xb89a30,emissiveIntensity:.9,roughness:.3}),N2);let k2=0;
     placeIn(9,N2,1,(i,x,z)=>{const s=.5+R()*.8,y=2.5+R()*4;instSet(or,i,x,y,z,s,s,s,R()*6,pick([0xffe27a,0xfff0b0,0xd8c8ff]));if(i%3===0){const g=glow(0xffe27a,s*5,.35);g.position.set(x,y,z);worldG.add(g);WORLD.pulse.push({s:g,b:.35,ph:R()*6})}addObst(x,z,s*.7);k2=i+1});or.count=k2;instDone(or)}
 
+  // z10 abyss: obsidian spikes with red cores
+  {const N=130,sp=instMesh(new THREE.ConeGeometry(1,1,5),M(0xffffff,{roughness:.35,metalness:.4}),N);let k=0;
+    placeIn(10,N,1.2,(i,x,z)=>{const s=.7+R()*.9,h=2.5+R()*6;instSet(sp,i,x,h*.5,z,s,h,s,R()*6,pick([0x1c0a18,0x2a1026,0x3a1430]));addObst(x,z,.7*s+.2);if(i%5===0){const g=glow(0xff3a6a,s*5,.38);g.position.set(x,h*.7,z);worldG.add(g);WORLD.pulse.push({s:g,b:.38,ph:R()*6})}k=i+1});sp.count=k;instDone(sp)}
+
   /* ground cover */
   try{
   const hq=TQ();const GB=hq?grassGeo(17,.85,.085,.42,11):grassGeoLow(12,.8,.1,.38,11),GL=hq?grassGeo(8,.6,.34,1.05,23,{leaf:true}):grassGeoLow(7,.55,.3,.95,23),GT=hq?grassGeo(14,1.3,.07,.32,37):grassGeoLow(12,1.2,.08,.3,37);
@@ -548,7 +552,8 @@ const ATMO=[
   {bg:0x1c1030,sky:0x8a5aaa,gr:0x180e2c,hi:.8,sun:.55,sc:0xd0a0ff,rc:0xff5ad8,ri:.8,fd:.0074},
   {bg:0xa8c4dc,sky:0xeaf4ff,gr:0x8aa0b8,hi:1.02,sun:.95,sc:0xe8f0ff,rc:0xbfe0ff,ri:.5,fd:.0072},
   {bg:0xd8b88a,sky:0xffe2b0,gr:0x8a6a44,hi:1.05,sun:1.1,sc:0xffd89a,rc:0xffb060,ri:.45,fd:.0058},
-  {bg:0xb8b0e0,sky:0xf4eeff,gr:0x8a84b0,hi:1.05,sun:1.05,sc:0xfff4e0,rc:0xffe8a0,ri:.6,fd:.0054}
+  {bg:0xb8b0e0,sky:0xf4eeff,gr:0x8a84b0,hi:1.05,sun:1.05,sc:0xfff4e0,rc:0xffe8a0,ri:.6,fd:.0054},
+  {bg:0x2a0c1e,sky:0x8a2a4a,gr:0x1a0812,hi:.85,sun:.65,sc:0xffb0c0,rc:0xff3a6a,ri:.75,fd:.0070}
 ];
 const _ac={bg:new THREE.Color(0x8fb4d8),sky:new THREE.Color(0xdfeeff),gr:new THREE.Color(0x6a7a5a),sc:new THREE.Color(0xfff0d0),rc:new THREE.Color(0x9ab8ff),hi:1,sun:1,ri:.4,fd:.0046},_ct=new THREE.Color();
 const _nb=new THREE.Color(),_ns=new THREE.Color(),_ng=new THREE.Color(),_nsc=new THREE.Color(),_nrc=new THREE.Color();

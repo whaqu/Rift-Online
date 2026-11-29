@@ -271,6 +271,7 @@ const MATS={
   m7:{name:'서리 결정',price:70,col:'#bfeaff',icon:'gem',mob:1,desc:'얼어붙은 설원 몬스터의 전리품 · 개당 70G'},
   m8:{name:'고대 유물 조각',price:90,col:'#ffb85a',icon:'shield',mob:1,desc:'고대 사막 유적 몬스터의 전리품 · 개당 90G'},
   m9:{name:'천상의 깃',price:120,col:'#fff0b0',icon:'leaf',mob:1,desc:'천공의 성역 몬스터의 전리품 · 개당 120G'},
+  m10:{name:'심연의 정수',price:160,col:'#ff3a6a',icon:'burst',mob:1,desc:'태초의 심연 몬스터의 전리품 · 개당 160G'},
   core:{name:'정예의 핵',price:500,col:'#ff5ad1',icon:'star',mob:1,desc:'엘리트 몬스터가 가끔 남기는 핵 · 개당 500G'},
   weed:{name:'잡초',price:2,col:'#7fd35a',icon:'leaf',desc:'풀숲에서 벤 잡초 · 개당 2G · 강화 재료로도 쓰일 예정'},
   wood:{name:'목재',price:8,col:'#c8935a',icon:'log',desc:'벌목한 나무 · 개당 8G · 강화 재료로도 쓰일 예정'}
@@ -296,6 +297,7 @@ const RUNES={
   meadow:{name:'초원의 룬',col:'#7fd35a',d:'가속 · 재생'},crystal:{name:'수정의 룬',col:'#6ee7ff',d:'치명 · 수호'},storm:{name:'폭풍의 룬',col:'#9aa8ff',d:'폭발 · 연쇄 번개'},
   forest:{name:'묘지의 룬',col:'#7fe0d0',d:'수호 · 흡혈'},ember:{name:'용암의 룬',col:'#ff5a1e',d:'화상 · 치명'},void:{name:'공허의 룬',col:'#c86bff',d:'치명 · 흡혈'},
   snow:{name:'설원의 룬',col:'#bfeaff',d:'수호 · 체력'},desert:{name:'사막의 룬',col:'#ffb85a',d:'화상 · 가속'},sky:{name:'천공의 룬',col:'#fff0b0',d:'연쇄 번개 · 체력 · 재생'},
+  abyss:{name:'심연의 룬',col:'#ff3a6a',d:'치명 · 흡혈 · 체력'},
   all:{name:'만물의 룬',col:'#ffd24a',d:'여러 룬 속성의 힘 ×2 · 아홉 지역 오라'},
   angel:{name:'대천사 축복의 룬',col:'#fff4c2',d:'대천사의 축복이 깃들여져있다... · 대천사의 날개'}
 };
@@ -303,7 +305,7 @@ const RUNES={
 const SPECIAL_RUNE={all:40000,angel:100000};
 const RUNE_KEYS=['fire','ice','thunder','dark','holy','meadow','crystal','storm'];
 const RUNE_G=['','Ⅰ','Ⅱ','Ⅲ'];
-const RUNE_POTION={fire:['atk',3],ice:['def',3],thunder:['spd',3],dark:['hp2',4],holy:['hp3',3],meadow:['hp1',8],crystal:['atk',2],storm:['spd',2],forest:['hp1',8],ember:['atk',3],void:['hp3',3],snow:['def',3],desert:['spd',3],sky:['hp3',4]};
+const RUNE_POTION={fire:['atk',3],ice:['def',3],thunder:['spd',3],dark:['hp2',4],holy:['hp3',3],meadow:['hp1',8],crystal:['atk',2],storm:['spd',2],forest:['hp1',8],ember:['atk',3],void:['hp3',3],snow:['def',3],desert:['spd',3],sky:['hp3',4],abyss:['hp3',5]};
 const runePrice=(b,g)=>SPECIAL_RUNE[b]||400*Math.pow(3,Math.max(1,Math.min(3,g))-1);
 function runeBase(k,g){
   g=Math.max(1,g|0);const o={en:{},hp:0,rg:0};const a=(e,v)=>{if(v>0)o.en[e]=(o.en[e]||0)+v};
@@ -313,6 +315,7 @@ function runeBase(k,g){
     case'crystal':a('crit',g);a('armor',g-1);break;case'storm':a('explode',g);a('chain',g-1);break;
     case'forest':a('armor',g);a('vamp',g-1);break;case'ember':a('burn',g);a('crit',g-1);break;case'void':a('crit',g);a('vamp',g-1);break;
     case'snow':a('armor',g);o.hp=.02*g;break;case'desert':a('burn',g);a('aspd',g-1);break;case'sky':a('chain',g);o.hp=.02*g;o.rg=.002*g;break;
+    case'abyss':a('crit',g);a('vamp',g);o.hp=.03*g;break;
   }
   return o;
 }
@@ -364,8 +367,8 @@ const questDone=c=>!!c&&c.p>=c.t;
 /* which region's dungeon a rune comes from (its own region first); drop table: DGSRV */
 function runeFrom(k){
   if(SPECIAL_RUNE[k])return '제작대';
-  const own=REGION_RUNE.includes(k)?[k]:[],ds=own.concat(REGION_RUNE.filter(d=>d!==k&&DGSRV[d][3].includes(k)));
-  return ds.map(d=>ZONES[REGION_RUNE.indexOf(d)+1].name).join('·')+' 던전';
+  const own=DGSRV[k]?[k]:[],ds=own.concat(REGION_RUNE.filter(d=>d!==k&&DGSRV[d][3].includes(k)));
+  return ds.map(d=>ZONES[DGSRV[d][2]].name).join('·')+' 던전';
 }
 function runeDesc(k,g,mult){
   const o=runeFx(k+':'+g);if(!o)return '';const t=[];if(mult)scaleFx(o,mult);
@@ -383,9 +386,11 @@ const ZONES=[
   {id:6,name:'공허의 균열',r0:308,r1:372,lo:60,hi:72,types:['golem','skel','archer','phantom','phantom','wraith'],ground:0x3a2a52,alt:0x2e2044},
   {id:7,name:'얼어붙은 설원',r0:372,r1:438,lo:70,hi:80,types:['yeti','frostwolf','frostwolf','icewitch'],ground:0xb8cce4,alt:0xa4bcd8},
   {id:8,name:'고대 사막 유적',r0:438,r1:506,lo:78,hi:89,types:['scorpion','scorpion','mummy','mummy','jackal'],ground:0xb8955a,alt:0xb48f55},
-  {id:9,name:'천공의 성역',r0:506,r1:576,lo:88,hi:99,types:['sentinel','sentinel','seraph','stormhawk'],ground:0xc4c0d8,alt:0xb0acc8}
+  {id:9,name:'천공의 성역',r0:506,r1:576,lo:88,hi:99,types:['sentinel','sentinel','seraph','stormhawk'],ground:0xc4c0d8,alt:0xb0acc8},
+  {id:10,name:'태초의 심연',r0:576,r1:648,lo:99,hi:110,types:['abyssknight','abyssknight','abyssmage','phantom'],ground:0x2a1424,alt:0x20101e}
 ];
-const WORLD_R=576;
+const WORLD_R=648;
+const DG_X=800;   // x beyond this is an instanced arena (dungeon at 1000, duel at 1300), not the field
 /* day / night: one cycle = 16 min on the shared wall clock, night is phase [.55,.95) (same rule as the server) */
 const DAYLEN=960;
 const dayPhase=()=>((Date.now()/1000)%DAYLEN)/DAYLEN;
@@ -412,11 +417,14 @@ const DGDEF={
   desert:{name:'왕릉 던전',need:80,zid:8,ml:85,col:0xb8955a,ring:0xffb85a,rock:0xa8854e,fl:0x3a2c1a,wl:0x54402a,atmo:{bg:0x100b05,sky:0x2e2212,gr:0x181008,hi:.52,sun:.3,sc:0xe0c090,rc:0xffb85a,ri:.42,fd:.016},mobs:['scorpion','mummy','jackal','mummy'],waves:[6,8,10,12],bn:'전갈 여왕',hpM:42,dmgM:1.4,spd:4,sc:2.5,r:2.2,pa:5.9,pr:470,bits:512,at:'scorpion',model:()=>makeScorpion(),
     pat:['rush','barrage','quake','summon','slam'],adds:['scorpion','jackal']},
   sky:{name:'천공 신전 던전',need:90,zid:9,ml:95,col:0xc4c0d8,ring:0xfff0b0,rock:0xc8c2da,fl:0x34324a,wl:0x4a4666,atmo:{bg:0x0c0a18,sky:0x2a2648,gr:0x141226,hi:.55,sun:.3,sc:0xe0d8ff,rc:0xffe8a0,ri:.45,fd:.015},mobs:['sentinel','seraph','stormhawk','sentinel'],per:2,waves:[2,2,2,2],elite:{hp:6,dm:.8},hit:.55,meteor:{d:5000,r:3.8,w:1.8,first:10,every:[16,10],n:[3,6]},hpFix:[1000000,2000000],judge:{d:5000,r:4.5,w:3,w2:2.3,first:22,every:[26,20]},p2:{at:2/3,cdm:.8,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.75,addCap:3,bn:'타락 대천사',hpM:100,dmgM:1.7,spd:4.2,sc:2.1,r:1.8,pa:.9,pr:538,bits:1024,at:'seraph',model:()=>makeSeraph(),fly:.7,keep:8,
-    pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['seraph','sentinel']}
+    pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['seraph','sentinel']},
+  /* the deepest dungeon: the sky temple's rules with bigger numbers */
+  abyss:{name:'심연 던전',need:99,zid:10,ml:108,col:0x2a1424,ring:0xff3a6a,rock:0x3a1c30,fl:0x1a0a16,wl:0x2e1226,atmo:{bg:0x07020a,sky:0x1e0816,gr:0x0e0410,hi:.55,sun:.28,sc:0xd090b0,rc:0xff3a6a,ri:.55,fd:.015},mobs:['abyssknight','abyssmage','phantom','abyssknight'],per:2,waves:[2,2,3,3],elite:{hp:9,dm:1},hit:.65,meteor:{d:8000,r:4,w:1.7,first:9,every:[14,9],n:[4,7]},hpFix:[3000000,6000000],judge:{d:8000,r:4.5,w:2.8,w2:2.1,first:18,every:[22,17]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.7,addCap:3,bn:'태초의 마신',hpM:140,dmgM:2,spd:4.4,sc:2.4,r:2,pa:2.3,pr:612,bits:2048,at:'phantom',model:()=>makeAbyssLord(),fly:.7,keep:8,
+    pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['abyssmage','abyssknight']}
 };
 const DGK=Object.keys(DGDEF).sort((a,b)=>DGDEF[a].need-DGDEF[b].need);
 const DG={on:false,id:null,cx:1000,cz:0,R:34,atmo:null,shapes:null,lamp:null,zone:null,ph:'idle',t:0,wave:0,wn:0,pt:0,dmg:{},deaths:0,maxDeaths:3,leader:null,boss:null,res:null,st:null,lastSt:0,arena:null,mkBk:'meadow'};
-function zoneAt(x,z){if(DG.on&&x>600)return DG.zone;const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
+function zoneAt(x,z){if(DG.on&&x>DG_X)return DG.zone;const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
 function mobLevel(x,z){const zn=zoneAt(x,z);if(!zn.id)return 0;const k=clamp((Math.hypot(x,z)-zn.r0)/(zn.r1-zn.r0),0,1);return Math.max(zn.lo,Math.min(zn.hi,Math.round(zn.lo+k*(zn.hi-zn.lo)+rnd(-1,1))))}
 const mobHp=ml=>Math.round(30+ml*ml*1.6);
 const mobDmg=ml=>6+ml*2.2;

@@ -203,7 +203,7 @@ function dgSpawnAdd(type,x,z,elite){
 /* endgame hit floor: a hit takes at least this share of max hp (scaled by the attack's strength, boss base = def.hit),
    so high armor / hp cannot ignore it; holy buffs, potions and guard skills still reduce it as usual */
 function dgHitFloor(raw){
-  const def=DG.on&&P&&P.x>600&&DGDEF[DG.id];if(!def||!def.hit)return 0;
+  const def=DG.on&&P&&P.x>DG_X&&DGDEF[DG.id];if(!def||!def.hit)return 0;
   return S.maxHp*Math.min(.85,def.hit*raw/(mobDmg(def.ml)*def.dmgM));
 }
 /* meteor shower: one on every player plus several around them; a direct hit is a fixed huge damage */
@@ -339,7 +339,7 @@ async function dgJoin(id){
 }
 
 /* ---------- authority: waves & boss ---------- */
-function dgPlayers(){return allPos().filter(q=>q.x>600)}
+function dgPlayers(){return allPos().filter(q=>q.x>DG_X)}
 function dgSpawnWave(){
   const def=DGDEF[DG.id],A=dgPlayers(),pc=Math.max(1,A.length),idx=DG.wave,n=Math.min(24,Math.round(def.waves[idx]*(1+.5*(pc-1))));
   sfx('boom');const zt=dgZT(idx),zb=dgZB(idx);
@@ -374,7 +374,7 @@ function dgTick(dt,A){
 }
 function dgStandings(){
   const names=new Set(Object.keys(DG.dmg));
-  if(NET.party)for(const n of NET.party.members){const p=NET.peers[n];if(n===SES.name||(p&&p.got&&p.x>600))names.add(n)}
+  if(NET.party)for(const n of NET.party.members){const p=NET.peers[n];if(n===SES.name||(p&&p.got&&p.x>DG_X))names.add(n)}
   names.add(SES.name);
   return[...names].map(n=>[n,Math.round(DG.dmg[n]||0)]).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
 }
@@ -542,7 +542,7 @@ function dgUpdate(dt){
   }
   else if(DG.on)for(const p of DGP)if(p.label.el)p.label.el.style.display='none';   // world portal name tags must not show inside
   if(!DG.on){
-    if(P&&P.x>600&&!P.dead&&!DU.on){P.x=SPAWN.x;P.z=SPAWN.z;P.vx=P.vz=0;cam.x=P.x;cam.z=P.z;worldG.visible=true;UI.zone=-1;UI.toast('마을로 돌아왔습니다')}   // safety net: never stay in the arena outside a run
+    if(P&&P.x>DG_X&&!P.dead&&!DU.on){P.x=SPAWN.x;P.z=SPAWN.z;P.vx=P.vz=0;cam.x=P.x;cam.z=P.z;worldG.visible=true;UI.zone=-1;UI.toast('마을로 돌아왔습니다')}   // safety net: never stay in the arena outside a run
     return;
   }
   dgScene(dt);
@@ -631,7 +631,7 @@ function openMap(){
 function drawBigMap(){
   const c=$('bigmap'),g=c&&c.getContext&&c.getContext('2d');if(!g)return;
   const W=c.width,cx=W/2,sc=(W/2-14)/WORLD_R,px=x=>cx+x*sc,pz=z=>cx+z*sc;
-  const cols=['#8c8678','#5fa84a','#4a4f58','#7a4a38','#4a4a8a','#5a6678','#3a2a52','#cfe0ee','#c8a468','#d8d4e8'];
+  const cols=['#8c8678','#5fa84a','#4a4f58','#7a4a38','#4a4a8a','#5a6678','#3a2a52','#cfe0ee','#c8a468','#d8d4e8','#3a1430'];
   g.fillStyle='#0c0f16';g.fillRect(0,0,W,W);
   for(let i=ZONES.length-1;i>=0;i--){g.fillStyle=cols[i];g.beginPath();g.arc(cx,cx,ZONES[i].r1*sc,0,TAU);g.fill()}
   g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.5;for(const z of ZONES){g.beginPath();g.arc(cx,cx,z.r1*sc,0,TAU);g.stroke()}

@@ -115,5 +115,14 @@ const DGTHEME={
     h.ring(12,3,(x,z,a,i)=>{column(x,z,i%3===0)});h.add('cyl',beam,0,7,h.hz,5,14,5);
     h.motes(220,0xfff0c0,.16,.45,9);
     h.fns.push((dt,T)=>{beam.opacity=.08+Math.sin(T*1.3)*.035});
+  },
+  abyss(h){   // 태초의 심연
+    const obs=h.std(0x2a1026,0x14040e,.6),dk=h.std(0x160a14),core=h.std(0xff3a6a,0xc0103a,1.5),seal=h.flatm(0xff3a6a,.4);
+    const spike=(x,z,s)=>{const ht=h.rr(3,7)*s;h.add('cone',obs,x,ht/2,z,.9*s,ht,.9*s);h.add('rock',dk,x,.3,z,1.1*s,.6*s,1.1*s)};
+    h.rooms(5,(x,z)=>spike(x,z,h.rr(.7,1.3)));h.ring(14,3,(x,z)=>spike(x,z,h.rr(1,1.6)));
+    const fl=[];h.rooms(2,(x,z)=>h.float(fl,h.add('rock',core,x,h.rr(3,6),z,h.rr(.3,.7))));h.bob(fl,.5,.8);
+    h.floor(6,(x,z)=>h.zig(x,z,seal,.3,4));h.hall(10,(x,z)=>h.zig(x,z,seal,.35,5));
+    h.doors((x,z)=>{spike(x,z,1.3);h.light(0xff3a6a,4,.7,x,5,z)});
+    h.motes(200,0xff5a80,.14,.5,8);
   }
 };

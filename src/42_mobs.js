@@ -21,7 +21,10 @@ const MDEF={
   sentinel:{n:'성역 수호병',hpM:2.2,spd:3,r:.95,dmgM:1.4,mk:makeSentinel,scale:1.12,col:0xffe27a,mat:'metal',snd:'clank'},
   seraph:{n:'타락 세라핌',hpM:1,spd:3.2,r:.8,dmgM:1.2,mk:makeSeraph,fly:.9,scale:1.1,col:0xffe27a,mat:'holy',snd:'chime',cast:{kind:'rain',lo:8,hi:14,col:0xffe27a,cd:[3,4],wind:.9}},
   dgboss:{n:'던전 보스',hpM:1,spd:4,r:1.8,dmgM:1.3,mk:()=>dgBossModel(),contact:true,col:0xffd24a,mat:'flesh',snd:'growl'},
-  wboss:{n:'월드 보스',hpM:1,spd:0,r:2.4,dmgM:1,mk:()=>makeSlime(0xffd24a),col:0xff7a3a,mat:'flesh',snd:'growl'}
+  wboss:{n:'월드 보스',hpM:1,spd:0,r:2.4,dmgM:1,mk:()=>makeSlime(0xffd24a),col:0xff7a3a,mat:'flesh',snd:'growl'},
+  /* appended last: the party snapshot sends monster types by index */
+  abyssknight:{n:'심연 기사',hpM:2.8,spd:3.2,r:.95,dmgM:1.6,mk:makeAbyssKnight,scale:1.18,col:0xff3a6a,mat:'metal',snd:'clank'},
+  abyssmage:{n:'심연 주술사',hpM:1.3,spd:3.3,r:.8,dmgM:1.4,mk:makeAbyssMage,fly:.9,scale:1.12,col:0xff3a6a,mat:'ghost',snd:'moan',cast:{kind:'rain',lo:8,hi:14,col:0xff3a6a,cd:[2.6,3.6],wind:.85}}
 };
 const DYING=[];
 const MTYPES=Object.keys(MDEF);
@@ -191,7 +194,7 @@ function aiMob(m,dt,nt,sp){
       else if(m.state==='rush'){m.st-=dt;stepM(m,m.cdx,m.cdz,m.spd*c.sp,dt);faceM(m,m.cdx,m.cdz,dt,20);m.moving=true;if(m.st<=0){m.state='rec';m.st=c.rec;m.cd=rnd(c.cd[0],c.cd[1])}}
       else{m.st-=dt;if(m.st<=0)m.state='chase'}
       break}
-    case 'wraith':case 'stormhawk':case 'icewitch':case 'seraph':{
+    case 'wraith':case 'stormhawk':case 'icewitch':case 'seraph':case 'abyssmage':{
       const c=m.def.cast;faceM(m,dx,dz,dt,10);
       if(m.state==='wind'){m.st-=dt;m.warn=true;if(m.st<=0){m.warn=false;castPattern(m,c,t);m.state='move';m.cd=rnd(c.cd[0],c.cd[1])}}
       else{let mvv=0;if(d<c.lo)mvv=-1;else if(d>c.hi)mvv=1;
@@ -236,7 +239,7 @@ function aiMob(m,dt,nt,sp){
       else if(m.state==='wind'){m.st-=dt;faceM(m,dx,dz,dt,6);if(m.st<=0){m.warn=false;emitEvent({t:'s',x:m.x,z:m.z,f:m.face,r:3.2,a:2.2,d:m.dmg*1.1});m.state='rec';m.st=1}}
       else{m.st-=dt;if(m.st<=0)m.state='chase'}
       break}
-    case 'sentinel':{
+    case 'sentinel':case 'abyssknight':{
       if(m.state==='chase'){faceM(m,dx,dz,dt,8);if(d>2.2){stepM(m,dx,dz,m.spd,dt);m.moving=true}else{m.state='c1';m.st=.5;m.warn=true;emitEvent({t:'v',x:m.x,z:m.z,n:'clank'})}
         if(m.cd<=0&&d>6&&d<12){m.cd=rnd(5,7);emitEvent({t:'x',x:t.x,z:t.z,r:3.2,w:1,d:m.dmg*1.1,c:0xffe27a})}}
       else if(m.state==='c1'){m.st-=dt;faceM(m,dx,dz,dt,10);if(m.st<=0){emitEvent({t:'s',x:m.x,z:m.z,f:m.face,r:3,a:1.8,d:m.dmg});m.state='c2';m.st=.45}}
@@ -289,14 +292,14 @@ function animMob(m,dt){
     case 'spider':{for(const l of o.legs)l.g.rotation.y=Math.sin(t*(mv?18:3)+l.i*1.2+(l.s>0?0:Math.PI))*.35;o.b.position.y=.75+(mv?Math.abs(Math.sin(t*18))*.05:0);o.b.rotation.x=m.warn?-.3:0;break}
     case 'stormhawk':{const f=Math.sin(t*(m.warn?26:12)+m.ph)*.7;o.wl.rotation.z=f;o.wr.rotation.z=-f;g.position.y=m.fly+Math.sin(t*3+m.ph)*.3;o.b.rotation.x=mv?.2:0;break}
     case 'scorpion':{for(const l of o.legs)l.g.rotation.y=Math.sin(t*14+l.i*1.3+(l.s>0?0:Math.PI))*.4*(mv?1:.15);o.tail.rotation.x=m.warn?.9+Math.sin(t*30)*.04:Math.sin(t*2)*.12;o.pin[0].rotation.y=o.pin[1].rotation.y=Math.sin(t*3)*.08;break}
-    case 'phantom':case 'yeti':case 'mummy':case 'sentinel':case 'icewitch':case 'seraph':{
+    case 'phantom':case 'yeti':case 'mummy':case 'sentinel':case 'abyssknight':case 'icewitch':case 'seraph':case 'abyssmage':{
       const sw=Math.sin(t*(kind==='mummy'?6:9))*.6*(mv?1:.12);
       o.legL.rotation.x=sw;o.legR.rotation.x=-sw;
       if(kind==='mummy')o.armL.rotation.x=o.armR.rotation.x=-1.3+(m.warn?-.9:0)+Math.sin(t*2)*.1;
       else if(kind==='yeti')o.armL.rotation.x=o.armR.rotation.x=m.warn?-2.8:-sw*.9;
-      else if(kind==='icewitch'||kind==='seraph'){o.armR.rotation.x=m.warn?-2.4:-.6;o.armL.rotation.x=m.warn?-2.4:-.3}
+      else if(kind==='icewitch'||kind==='seraph'||kind==='abyssmage'){o.armR.rotation.x=m.warn?-2.4:-.6;o.armL.rotation.x=m.warn?-2.4:-.3}
       else{o.armR.rotation.x=m.warn?-2.5:-.4+sw*.5;o.armL.rotation.x=m.warn?-.9:-sw*.5}
-      if(kind==='seraph'){g.position.y=m.fly+Math.sin(t*2+m.ph)*.3;o.wings.forEach((w,i)=>{w.rotation.z=(i?1:-1)*(.2+Math.sin(t*5)*.25)});if(o.halo)o.halo.rotation.z=t*2}
+      if(kind==='seraph'||kind==='abyssmage'){g.position.y=m.fly+Math.sin(t*2+m.ph)*.3;o.wings.forEach((w,i)=>{w.rotation.z=(i?1:-1)*(.2+Math.sin(t*5)*.25)});if(o.halo)o.halo.rotation.z=t*2}
       if(kind==='phantom')g.visible=m.state!=='vanish';
       o.b.position.y=Math.abs(sw)*.08;break}
     case 'golem':{const sw=Math.sin(t*5)*.45*(mv?1:.1);o.legL.rotation.x=sw;o.legR.rotation.x=-sw;

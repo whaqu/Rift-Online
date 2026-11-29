@@ -113,7 +113,7 @@ function runEnemyEvent(ev){
     UI.toast('천상의 심판! 초록 원 안으로 피하세요',ev.w*1000);pillar(ev.x,ev.z,0x4aff7a,14,ev.w);
     telegraph(ev.x,ev.z,ev.r,ev.w,()=>{
       entG.remove(hall);hall.material.dispose();sfx('boom');cam.shake=Math.max(cam.shake,.9);shockRing(ev.hx,ev.hz,ev.hr,0xffe27a,.6);
-      if(P&&!P.dead&&P.x>600&&d2(ev.x,ev.z,P.x,P.z)>ev.r*ev.r)hurtPlayer(ev.d,ev.x,ev.z,true);
+      if(P&&!P.dead&&P.x>DG_X&&d2(ev.x,ev.z,P.x,P.z)>ev.r*ev.r)hurtPlayer(ev.d,ev.x,ev.z,true);
     },0x4aff7a);
   }else if(ev.t==='x'){
     if(ev.met){const g=grp(ev.x,26,ev.z,entG);g.add(glow(0xff6a1a,5.5,.9));part(g,'box',0xffb04a,1.3,1.3,1.3,0,0,0,1.6);

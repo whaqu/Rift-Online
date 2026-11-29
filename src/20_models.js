@@ -455,6 +455,9 @@ function makeHum(o){
 const makePhantom=()=>makeHum({kind:'phantom',skin:0x3a2a5a,cloth:0x241636,trim:0x4a2a6a,eye:0xff3dd0,bulk:.85,head:'hood',weapon:'blades',glow:0xff3dd0});
 const makeYeti=()=>makeHum({kind:'yeti',skin:0xcfdcea,cloth:0xe8f0f8,trim:0x9fb6cc,eye:0x6ad0ff,bulk:1.9,head:'bare',brow:true,sleeve:true,weapon:'none'});
 const makeMummy=()=>makeHum({kind:'mummy',skin:0xd8c9a0,cloth:0xd8c9a0,trim:0xb8a880,eye:0x6aff9a,bulk:1.1,head:'bare',wraps:true,sleeve:true,weapon:'none'});
+const makeAbyssKnight=()=>makeHum({kind:'abyssknight',skin:0x3a1830,cloth:0x241022,trim:0xc0204a,eye:0xff3a6a,bulk:1.35,head:'helm',weapon:'sword',shield:true,glow:0xff3a6a,sleeve:true});
+const makeAbyssMage=()=>makeHum({kind:'abyssmage',skin:0x6a3a60,cloth:0x2e0e2a,trim:0xff5a8a,eye:0xff3a6a,bulk:.95,head:'bare',noLegs:true,skirt:true,weapon:'staff',glow:0xff3a6a,wings:0x7a1040,halo:true,sleeve:true});
+const makeAbyssLord=()=>makeHum({kind:'abyssmage',skin:0x2a0c1c,cloth:0x16060e,trim:0xff2a50,eye:0xffd24a,bulk:1.4,head:'helm',noLegs:true,skirt:true,weapon:'staff',glow:0xff2a50,wings:0xa01030,halo:true,sleeve:true});
 const makeSentinel=()=>makeHum({kind:'sentinel',skin:0xe8e4f0,cloth:0xe8e4f0,trim:0xd8b24a,eye:0xffe27a,bulk:1.25,head:'helm',weapon:'sword',shield:true,glow:0xffe27a,sleeve:true});
 const makeIceWitch=()=>makeHum({kind:'icewitch',skin:0xdfeeff,cloth:0x7aa8d8,trim:0xbfe6ff,eye:0x9fe8ff,bulk:.9,head:'hood',skirt:true,weapon:'staff',glow:0x9fe8ff,sleeve:true});
 const makeSeraph=()=>makeHum({kind:'seraph',skin:0xfff0d8,cloth:0xf6f0ff,trim:0xe8c860,eye:0xffe27a,bulk:.9,head:'bare',noLegs:true,skirt:true,weapon:'staff',glow:0xffe27a,wings:0xfff0b0,halo:true,sleeve:true});

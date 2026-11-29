@@ -114,7 +114,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(g.wType(typed[0].base)===1&&g.wName(typed[0].base)!==g.wName(cls+'_3'),'weapon kind names differ');
     await g.API.call('equip',typed[0].id);g.derive();const aHeavy=g.S.atk;await g.API.call('equip',typed[1].id);g.derive();T(g.S.atk!==aHeavy,'weapon kinds change stats');
     // zones
-    T(g.ZONES.length===10&&g.WORLD_R>=570,'ten zones');
+    T(g.ZONES.length===11&&g.WORLD_R>=640&&g.zoneAt(610,0).id===10,'eleven zones (abyss outside the sky)');
     T(g.zoneAt(400,0).id===7&&g.zoneAt(470,0).id===8&&g.zoneAt(540,0).id===9,'zones 7-9 resolve');
     T(g.mobLevel(540,0)>=88&&g.mobLevel(400,0)>=70,'late-zone mob levels');
     setAcc({tokens:80,ts:Date.now()});const c9=await g.API.call('claim',[{z:9,ml:95,n:40,e:true}]);T(c9.gold>0,'zone 9 claim pays');
@@ -390,7 +390,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   {
     const K='rw_local_db_v1';const lv=g.SES.pf.level;
     g.P.iframes=1e9;g.P.x=60;g.P.z=0;
-    T(g.DGP.filter(p=>p.kind==='portal').length===9&&g.DGP.some(p=>p.kind==='map'),'nine dungeon portals + town map sign exist');
+    T(g.DGP.filter(p=>p.kind==='portal').length===10&&g.DGP.some(p=>p.kind==='map'),'ten dungeon portals + town map sign exist');
     {let ok=true;try{g.openMap()}catch(e){ok=false}T(ok,'town map opens')}
     const p0=g.DGP[0];g.P.x=p0.x+1;g.P.z=p0.z+1;step(2);
     T(g.nearNpc()&&g.nearNpc().kind==='portal','portal is interactable');
@@ -755,9 +755,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       else console.log('trade stack test skipped')}g.UI.close();await sleep(5);g.API.call=call0;
   }
   { // every region has its own dungeon: entry, scenery, waves, boss, offline rewards
-    const ids=['meadow','forest','ember','crystal','storm','void','snow','desert','sky'],D=g.DG;
-    T(ids.every(id=>g.DGP.some(p=>p.dg===id))&&new Set(ids.map(id=>g.DGDEF[id].zid)).size===9,'one portal per region');
-    T(new Set(ids.map(id=>g.DGDEF[id].bits)).size===9&&ids.every(id=>g.DGDEF[id].bits>2),'boss snapshot bits are unique');
+    const ids=['meadow','forest','ember','crystal','storm','void','snow','desert','sky','abyss'],D=g.DG;
+    T(ids.every(id=>g.DGP.some(p=>p.dg===id))&&new Set(ids.map(id=>g.DGDEF[id].zid)).size===10,'one portal per region');
+    T(new Set(ids.map(id=>g.DGDEF[id].bits)).size===10&&ids.every(id=>g.DGDEF[id].bits>2),'boss snapshot bits are unique');
     T(g.DGP.filter(p=>p.dg).every(p=>g.zoneAt(p.x,p.z).id===g.DGDEF[p.dg].zid),'portals sit in their own region');
     for(const id of ids){
       const def=g.DGDEF[id];g.UI.close();g.dgEnter(id);g.P.iframes=1e9;g.P.dead=false;step(260);
@@ -794,7 +794,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       T(solo==='LOW_LEVEL'&&pty==='','dungeon level limit: solo only ('+solo+'/'+pty+')');
       {const at=l=>{edit(a=>{a.level=l});try{g.LocalAPI.dgBegin(me,tk,'sky');return''}catch(e){return e.message}};const lv0=g.SES.pf.level;g.SES.pf.level=50;const w=g.dgWarn(g.DGDEF.sky),none=g.dgWarn(g.DGDEF.meadow);g.SES.pf.level=lv0;
         T(at(49)==='LOW_LEVEL'&&at(50)===''&&w.includes('경고')&&none==='','Lv.50 may enter any dungeon, with a warning');}edit(a=>{a.level=99}) }
-    for(const id of ids){g.LocalAPI.dgBegin(me,tk,id);edit(a=>{a.dgRun.ts-=60000});const r=g.LocalAPI.dgEnd(me,tk,id,1);T(r.rewards.every(x=>x.t!=='weapon'||g.wTier(x.base)===g.DGDEF[id].zid),id+' weapon reward is the region grade');T(r.rewards.every(x=>x.t!=='rune'||x.g<2||x.base===id),id+' area rune');T(r.rewards.length>=2&&r.rewards.every(x=>x.t!=='rune'||g.RUNES[x.base]),id+' reward '+JSON.stringify(r.rewards))}
+    for(const id of ids){g.LocalAPI.dgBegin(me,tk,id);edit(a=>{a.dgRun.ts-=60000});const r=g.LocalAPI.dgEnd(me,tk,id,1);T(r.rewards.every(x=>x.t!=='weapon'||g.wTier(x.base)===Math.min(9,g.DGDEF[id].zid)),id+' weapon reward is the region grade');T(r.rewards.every(x=>x.t!=='rune'||x.g<2||x.base===id),id+' area rune');T(r.rewards.length>=2&&r.rewards.every(x=>x.t!=='rune'||g.RUNES[x.base]),id+' reward '+JSON.stringify(r.rewards))}
+    T(!g.REGION_RUNE.includes('abyss')&&g.REGION_RUNE.length===9&&!JSON.stringify(g.RECIPES.find(r=>r.id==='rune_all')).includes('abyss'),'abyss rune is not part of the omni rune');
+    {edit(a=>{a.tokens=80;a.ts=Date.now()});const c=g.LocalAPI.claim(me,tk,[{z:10,ml:105,n:40,e:true}]);T(c.drops.some(d=>d.base==='m10')&&!c.drops.some(d=>d.kind==='weapon'&&g.wTier(d.base)>9),'abyss monsters drop their material, never unique weapons');}
     edit(a=>{a.level=lv});
   }
   { // weapon grade = region, region rune bonus
