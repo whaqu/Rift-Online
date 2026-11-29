@@ -37,7 +37,7 @@ const DGSRV={
 const LocalAPI=(()=>{
   const KEY='rw_local_db_v1';
   let db={acc:{},items:[],auc:[],nid:1,aid:1};
-  const rd=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)db=s}catch(e){}};
+  const rd=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){db=s;if(!db.tier11){for(const i of db.items||[])i.base=String(i.base).replace(/^(sword|archer|wand|lancer|monk|gunner|helm)_10(?![0-9])/,'$1_11');db.tier11=1}}}catch(e){}};
   const wr=()=>{if(GUARD.tripped)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
   const E=c=>{throw new Error(c)};
   const jobOK=id=>JOBS[id];
@@ -122,6 +122,7 @@ const LocalAPI=(()=>{
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
         for(let i=0;i<nn;i++){if(el){mc[mz]+=2+Math.floor(rnd01()*3);if(rnd01()<.25)cores++}else if(rnd01()<.25)mc[mz]++}
         for(let i=0;i<nn;i++){
+          if(z===10&&ml>=99&&rnd01()<(el?.3:.035)*(night?1.4:1)/300){const cls=rnd01()<.6?a.cls:CLASSES[Math.floor(rnd01()*CLASSES.length)],wt=Math.floor(rnd01()*3),b=cls+'_10'+(wt?'_'+wt:'');give(n,'weapon',b,1);drops.push({kind:'weapon',base:b,qty:1})}
           const rr=rnd01(),wc=(el?.3:.035)*(night?1.4:1),ac=(el?.22:.03)*(night?1.4:1),tier=clamp(Math.round(ml/9+rnd01()*1.6-.6),1,8);
           const wz=Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length),wr=wc/((wz>=6?10:1)*(wz===7||wz===8?3:1)),ar=ac/(tier>=6?10:1);   /* tier 6+ drops 10x rarer */
           if(rr<wr){const cls=rnd01()<.6?a.cls:CLASSES[Math.floor(rnd01()*CLASSES.length)],wt=Math.floor(rnd01()*3),b=cls+'_'+wz+(wt?'_'+wt:'');give(n,'weapon',b,1);drops.push({kind:'weapon',base:b,qty:1})}
@@ -205,7 +206,7 @@ const LocalAPI=(()=>{
       const rk=clamp(rank|0||5,1,5),[,base,zid,els,pot]=DGSRV[dg],zr=dg;
       const gd=Math.floor(base*[1,.6,.5,.4,.35][rk-1]);a.gold+=gd;const rw=[{t:'gold',n:gd}];
       if(rk===1){
-        if(rnd01()<(DGSRV[dg][2]===7||DGSRV[dg][2]===8?.07:.2)){const wt=rnd01()<.5?0:rnd01()<.5?1:2,pb=a.cls+'_'+Math.min(9,zid)+(wt?'_'+wt:'');give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
+        if(rnd01()<(zid===10?.01:zid===7||zid===8?.07:.2)){const wt=rnd01()<.5?0:rnd01()<.5?1:2,pb=a.cls+'_'+zid+(wt?'_'+wt:'');give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
         else{const g=rnd01()<.85?2:3,er=els[Math.floor(rnd01()*2)];give(n,'rune',zr,1,g);give(n,'rune',er,2,1);rw.push({t:'rune',base:zr,g,n:1},{t:'rune',base:er,g:1,n:2})}
       }else{
         give(n,'potion',pot,3);rw.push({t:'potion',base:pot,n:3});

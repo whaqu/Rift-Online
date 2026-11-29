@@ -1,6 +1,6 @@
 /* ---------------- weapon looks: shape by class x kind (3), material/glow/size by tier (1-8) ---------------- */
-const WACC=[0x9aa0aa,0xc0c8d4,0x8fb8ff,0x6ad0ff,0x6affd0,0xff9a5a,0xffe27a,0xff7ae8,0x8affef];
-const WBLD=[0x8a8f98,0xaab0bc,0xd8dee8,0xc4e4ff,0xc4fff0,0xffdcc8,0xfff2b8,0xffd4f6,0xd4fffa];
+const WACC=[0x9aa0aa,0xc0c8d4,0x8fb8ff,0x6ad0ff,0x6affd0,0xff9a5a,0xffe27a,0xff7ae8,0x8affef,0xff3a6a];
+const WBLD=[0x8a8f98,0xaab0bc,0xd8dee8,0xc4e4ff,0xc4fff0,0xffdcc8,0xfff2b8,0xffd4f6,0xd4fffa,0x4a1830];
 function wmats(t){
   const c=WACC[t-1],em=t>=4;
   return{t,c,
@@ -170,7 +170,7 @@ const WLOOK={
 };
 
 /* body aura for the top weapon grades: 7 storm (lightning), 8 eternity (gyro rings + clock), 9 celestial (halo + wings) */
-const AUKIND={7:'storm',8:'eternity',9:'celestial',10:'omni'};
+const AUKIND={7:'storm',8:'eternity',9:'celestial',10:'abyss',11:'omni'};
 const AUMAT={};
 const aumat=(c,op)=>AUMAT[c+'_'+op]||(AUMAT[c+'_'+op]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
 let WINDTEX=null;
@@ -238,6 +238,14 @@ function auraBuild(kind,form){
     const hands=[.68,.46].map(l=>{const h=new THREE.Group();clock.add(h);add(new THREE.BoxGeometry(.09,l,.04),pale,0,l/2,0,h);return h});
     halo(0xb04cff,1.2,3.2,.45);
     anim=t=>{rings[0].rotation.y=t*1.5;rings[1].rotation.y=-t*1.1;hands[0].rotation.z=-t*2.4;hands[1].rotation.z=-t*.35;clock.position.y=1.85+Math.sin(t*1.3)*.07};
+  }else if(kind==='abyss'){
+    /* 심연: crimson shards orbiting over a dark seal */
+    const red=aumat(0xff3a6a,.92),black=aumat(0x1c0612,.9),shard=new THREE.ConeGeometry(.13,.6,4);
+    add(new THREE.TorusGeometry(1.25,.05,4,40),red,0,.1,0).rotation.x=Math.PI/2;
+    add(new THREE.TorusGeometry(.95,.02,4,36),black,0,.1,0).rotation.x=Math.PI/2;
+    const sh=[0,1,2,3,4,5].map(i=>add(shard,i%2?red:black,0,0,0));
+    halo(0xc0103a,1.2,3.4,.5);
+    anim=t=>{sh.forEach((m,i)=>{const a=i*TAU/6+t*1.4;m.position.set(Math.cos(a)*1.15,1.1+Math.sin(t*2+i)*.35,Math.sin(a)*1.15);m.rotation.set(Math.PI,-a,.2)})};
   }else if(kind==='omni'){
     /* 만물의 검: seven spectral blades fanned out behind the back, a rune halo, a ground seal and rising motes */
     const mag=aumat(0xff4fd8,.9),pale=aumat(0xffe9fb,.95),gold=aumat(0xffd24a,.9),cols=OMNI_COL.map(c=>parseInt(c.slice(1),16));
@@ -422,7 +430,7 @@ function hoodApply(o,on){
   if(o.hood){o.g.remove(o.hood.g);o.hood=null;return}
   try{o.hood=hoodBuild();o.g.add(o.hood.g)}catch(e){console.error('hood aura',e)}
 }
-const myHood=()=>SES.pf&&SES.pf.items.some(i=>i.kind==='armor'&&i.eq&&i.base==='helm_10_cloth')?1:0;
+const myHood=()=>SES.pf&&SES.pf.items.some(i=>i.kind==='armor'&&i.eq&&i.base==='helm_11_cloth')?1:0;
 /* which rune aura the equipped weapon shows: 0 none, 1 만물의 룬, 2 대천사 */
 const myOmni=()=>{const w=SES.pf&&SES.pf.items.find(i=>i.kind==='weapon'&&i.eq),k=String(w&&w.rune||'').split(':')[0];return k==='all'?1:k==='angel'?2:0};
 
@@ -570,7 +578,7 @@ function wSandWand(o,k){
 function wOmniLook(o,b){
   const c=wCls(b),one=(fn,s)=>{const k=grp(0,0,0,o.weapon);k.scale.setScalar(s||1);fn(o,k)};
   if(o.shield&&c!=='wand')o.shield.visible=false;
-  if(c==='sword'){if(o.shield)o.shield.visible=true;one(b==='sword_10_3'?wChromaSword:wOmniSword,{warrior:1,rogue:.85,darknight:1.14}[o.cls]||1)}
+  if(c==='sword'){if(o.shield)o.shield.visible=true;one(b==='sword_11_3'?wChromaSword:wOmniSword,{warrior:1,rogue:.85,darknight:1.14}[o.cls]||1)}
   else if(c==='archer')one(wOmniBow);
   else if(c==='wand')one(wOmniWand);
   else if(c==='lancer')one(wOmniSpear);
@@ -580,17 +588,17 @@ function wOmniLook(o,b){
 function applyWeaponLook0(o,base){
   if(!o||!o.weapon||!o.cls||o.hid)return;   // hidden classes carry no weapon
   const fn=WLOOK[o.cls];if(!fn)return;
-  let b=typeof base==='string'&&/^[a-z]+_([1-9]|10)(_\d+)?$/.test(base)&&wCan(base,o.cls)?base:o.cls+'_1';
+  let b=typeof base==='string'&&/^[a-z]+_([1-9]|1[01])(_\d+)?$/.test(base)&&wCan(base,o.cls)?base:o.cls+'_1';
   const ty=wType(b),t=wTier(b);
   wclear(o.weapon);if(o.weapon2){wclear(o.weapon2);o.weapon2.visible=false}
   if(o.shield)o.shield.visible=true;
   o.orb=null;o.orbGlow=null;o.wfx=[];WCUR=o;
   try{
-    if(t===10)wOmniLook(o,b);
+    if(t===11)wOmniLook(o,b);
     else if(b==='wand_8'){if(o.shield)o.shield.visible=false;wSandWand(o,grp(0,0,0,o.weapon))}
     else fn(o,ty,t,wmats(t))
   }catch(e){console.error('weapon look',o.cls,b,e)}
   WCUR=null;
-  try{auraApply(o,b==='wand_8'?0:t,b==='sword_10_3'?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
+  try{auraApply(o,b==='wand_8'?0:t,b==='sword_11_3'?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
   o.wbase=b;
 }

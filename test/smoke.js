@@ -254,13 +254,13 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     localStorage.setItem(K,JSON.stringify(d));await g.API.resume(me,g.SES.token);
     T(g.craftable(R)&&/data-a="crec"/.test(g.craftHtml(cells.slice(),null,'')),'recipe is listed once every material is owned');
     await g.API.call('craft','omni_weapon');
-    T(g.SES.pf.items.some(i=>i.base==='sword_10')&&g.wName('sword_10')==='만물의 검','crafting gives the unique sword');
-    T(['warrior','rogue','darknight'].every(c=>g.wCan('sword_10',c))&&!g.wCan('sword_10','mage'),'only sword classes can use it');
-    for(const c of['warrior','rogue','darknight']){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,'sword_10');T(o.wbase==='sword_10'&&o.wau&&o.wau.kind==='omni'&&o.weapon.children.length>0,'unique model and aura for '+c);o.wau.anim(1.3)}
+    T(g.SES.pf.items.some(i=>i.base==='sword_11')&&g.wName('sword_11')==='만물의 검','crafting gives the unique sword');
+    T(['warrior','rogue','darknight'].every(c=>g.wCan('sword_11',c))&&!g.wCan('sword_11','mage'),'only sword classes can use it');
+    for(const c of['warrior','rogue','darknight']){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,'sword_11');T(o.wbase==='sword_11'&&o.wau&&o.wau.kind==='omni'&&o.weapon.children.length>0,'unique model and aura for '+c);o.wau.anim(1.3)}
     {let ok2=true;try{g.openSmith();g.UI.handlers.mtab('craft');g.UI.handlers.crec('omni_weapon');g.UI.handlers.cclear();g.UI.handlers.cpick('mat:wood');g.UI.handlers.ccell('0');g.UI.close()}catch(e){ok2=false;console.log(e.message)}T(ok2,'crafting tab works')}
-    const U=[['omni_bow','archer_10','만물의 활',['archer']],['omni_wand','wand_10','만물의 완드',['cleric','summoner','mage']],['omni_spear','lancer_10','만물의 창',['lancer']],['omni_gauntlet','monk_10','만물의 건틀렛',['monk']],['omni_sheriff','gunner_10','만물의 셰리프',['gunner']]];
+    const U=[['omni_bow','archer_11','만물의 활',['archer']],['omni_wand','wand_11','만물의 완드',['cleric','summoner','mage']],['omni_spear','lancer_11','만물의 창',['lancer']],['omni_gauntlet','monk_11','만물의 건틀렛',['monk']],['omni_sheriff','gunner_11','만물의 셰리프',['gunner']]];
     T(g.RECIPES.every(r=>g.craftMatch(g.recipeCells(r))===r),'every recipe matches only itself');
-    T(g.wName('wand_8')==='모래바람 완드'&&g.weaponAtk('wand_8',0)===600&&g.noShop({kind:'weapon',base:'wand_8'})&&g.noShop({kind:'weapon',base:'sword_10'})&&!g.noShop({kind:'weapon',base:'mage_8'}),'sandwind wand name, attack; crafted weapons are not for the shop');
+    T(g.wName('wand_8')==='모래바람 완드'&&g.weaponAtk('wand_8',0)===600&&g.noShop({kind:'weapon',base:'wand_8'})&&g.noShop({kind:'weapon',base:'sword_11'})&&!g.noShop({kind:'weapon',base:'mage_8'}),'sandwind wand name, attack; crafted weapons are not for the shop');
     {const o=g.makeHeroFor&&g.makeHeroFor('mage');if(o&&g.applyWeaponLook){g.applyWeaponLook(o,'wand_8');T(o.wbase==='wand_8'&&!o.wau,'sandwind wand model without aura')}}
     for(const[id,base,name,cls]of U){
       const r=g.RECIPES.find(r=>r.id===id),d2=JSON.parse(localStorage.getItem(K));
@@ -278,8 +278,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       localStorage.setItem(K,JSON.stringify(d3));await g.API.resume(me,g.SES.token);
       T(g.craftHtml(g.recipeCells(r),null,'').includes('data-v="rune:void"'),'region runes can be placed by hand');
       await g.API.call('craft','chromaice');
-      T(g.SES.pf.items.some(i=>i.base==='sword_10_3')&&g.wName('sword_10_3')==='크로마이스','chromaice is crafted');
-      for(const c of['warrior','rogue','darknight']){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,'sword_10_3');T(g.wCan('sword_10_3',c)&&o.wbase==='sword_10_3'&&o.wau&&o.wau.kind==='dark','dark model and aura for '+c);o.wau.anim(1.3);g.applyWeaponLook(o,'sword_10');T(o.wau.kind==='omni','back to the omni aura for '+c)}
+      T(g.SES.pf.items.some(i=>i.base==='sword_11_3')&&g.wName('sword_11_3')==='크로마이스','chromaice is crafted');
+      for(const c of['warrior','rogue','darknight']){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,'sword_11_3');T(g.wCan('sword_11_3',c)&&o.wbase==='sword_11_3'&&o.wau&&o.wau.kind==='dark','dark model and aura for '+c);o.wau.anim(1.3);g.applyWeaponLook(o,'sword_11');T(o.wau.kind==='omni','back to the omni aura for '+c)}
     }
     {
       const r=g.RECIPES.find(r=>r.id==='angel_hood'),d5=JSON.parse(localStorage.getItem(K));
@@ -287,7 +287,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       localStorage.setItem(K,JSON.stringify(d5));await g.API.resume(me,g.SES.token);
       const t=g.craftHtml(g.recipeCells(r),null,'');T(t.includes('천사의 깃털 두건')&&t.includes('333')&&t.includes('777'),'angel hood shows its stats on the table');
       await g.API.call('craft','angel_hood');
-      const h=g.SES.pf.items.find(i=>i.base==='helm_10_cloth');T(h&&h.kind==='armor','angel hood is crafted as armor');
+      const h=g.SES.pf.items.find(i=>i.base==='helm_11_cloth');T(h&&h.kind==='armor','angel hood is crafted as armor');
       await g.API.call('equip',h.id);T(g.SES.pf.items.find(i=>i.id===h.id).eq,'angel hood equips');
       step(60);T(g.myHood()===1&&g.PM.hood&&g.aIcon(h.base)==='featherhood'&&g.aMatName(h.base)==='깃털','angel hood has feather aura, icon and material');
       let sv=true;try{g.openSmith();g.UI.handlers.wsel(String(h.id));g.UI.close()}catch(e){sv=false}T(sv,'angel hood opens in the smithy');
@@ -301,13 +301,13 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       const a=g.SES.pf.items.find(i=>i.kind==='rune'&&i.base==='angel'),w=g.SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);T(!!a&&!!w,'angel rune is crafted');
       await g.API.call('runeAttach',w.id,a.id);T(g.myOmni()===2,'angel rune gives the wing aura');
       const o=g.makeHeroFor('warrior','warrior',0xffffff);g.omniApply(o,2);T(o.omni&&o.omni.kind===2&&o.omni.pieces.length>10,'angel wings are built');o.omni.anim(1.7,0,0);g.omniApply(o,1);T(o.omni.kind===1,'aura swaps');g.omniApply(o,0);T(!o.omni,'aura removed');
-      {const fx=b=>g.weaponRuneFx({base:b,rune:'angel:1'}).hp,old=g.UNAMES.sword_10;
-        T(!g.angelSyn('sword_10','angel:1')&&Math.abs(fx('sword_10')-.3)<1e-9,'no synergy without 대천사 in the name');
-        for(const n of['천사의 검','타락천사의 검']){g.UNAMES.sword_10=n;T(!g.angelSyn('sword_10','angel:1'),'no synergy for '+n)}
-        g.UNAMES.sword_10='대천사의 검';T(g.angelSyn('sword_10','angel:1')&&!g.angelSyn('sword_10','all:1')&&Math.abs(fx('sword_10')-.39)<1e-9,'대천사 weapon gets the synergy');g.UNAMES.sword_10=old}
+      {const fx=b=>g.weaponRuneFx({base:b,rune:'angel:1'}).hp,old=g.UNAMES.sword_11;
+        T(!g.angelSyn('sword_11','angel:1')&&Math.abs(fx('sword_11')-.3)<1e-9,'no synergy without 대천사 in the name');
+        for(const n of['천사의 검','타락천사의 검']){g.UNAMES.sword_11=n;T(!g.angelSyn('sword_11','angel:1'),'no synergy for '+n)}
+        g.UNAMES.sword_11='대천사의 검';T(g.angelSyn('sword_11','angel:1')&&!g.angelSyn('sword_11','all:1')&&Math.abs(fx('sword_11')-.39)<1e-9,'대천사 weapon gets the synergy');g.UNAMES.sword_11=old}
     }
     {
-      const w=g.SES.pf.items.find(i=>i.base==='sword_10_3'),d4=JSON.parse(localStorage.getItem(K));d4.acc[me].gold=150000;localStorage.setItem(K,JSON.stringify(d4));await g.API.resume(me,g.SES.token);
+      const w=g.SES.pf.items.find(i=>i.base==='sword_11_3'),d4=JSON.parse(localStorage.getItem(K));d4.acc[me].gold=150000;localStorage.setItem(K,JSON.stringify(d4));await g.API.resume(me,g.SES.token);
       let e4='';try{await g.API.call('weaponRestore',w.id)}catch(e){e4=e.message}T(e4==='NO_POTION','weapon restore needs a scroll');
       await g.API.call('buy','wr',1);T(g.SES.pf.gold===0,'weapon restore scroll costs 150000');
       const q=(k,b)=>g.SES.pf.items.filter(i=>i.kind===k&&i.base===b).reduce((s,i)=>s+i.qty,0),before=[q('mat','m3'),q('rune','all'),q('mat','m6'),q('rune','void')];
@@ -794,9 +794,12 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       T(solo==='LOW_LEVEL'&&pty==='','dungeon level limit: solo only ('+solo+'/'+pty+')');
       {const at=l=>{edit(a=>{a.level=l});try{g.LocalAPI.dgBegin(me,tk,'sky');return''}catch(e){return e.message}};const lv0=g.SES.pf.level;g.SES.pf.level=50;const w=g.dgWarn(g.DGDEF.sky),none=g.dgWarn(g.DGDEF.meadow);g.SES.pf.level=lv0;
         T(at(49)==='LOW_LEVEL'&&at(50)===''&&w.includes('경고')&&none==='','Lv.50 may enter any dungeon, with a warning');}edit(a=>{a.level=99}) }
-    for(const id of ids){g.LocalAPI.dgBegin(me,tk,id);edit(a=>{a.dgRun.ts-=60000});const r=g.LocalAPI.dgEnd(me,tk,id,1);T(r.rewards.every(x=>x.t!=='weapon'||g.wTier(x.base)===Math.min(9,g.DGDEF[id].zid)),id+' weapon reward is the region grade');T(r.rewards.every(x=>x.t!=='rune'||x.g<2||x.base===id),id+' area rune');T(r.rewards.length>=2&&r.rewards.every(x=>x.t!=='rune'||g.RUNES[x.base]),id+' reward '+JSON.stringify(r.rewards))}
+    for(const id of ids){g.LocalAPI.dgBegin(me,tk,id);edit(a=>{a.dgRun.ts-=60000});const r=g.LocalAPI.dgEnd(me,tk,id,1);T(r.rewards.every(x=>x.t!=='weapon'||g.wTier(x.base)===g.DGDEF[id].zid),id+' weapon reward is the region grade');T(r.rewards.every(x=>x.t!=='rune'||x.g<2||x.base===id),id+' area rune');T(r.rewards.length>=2&&r.rewards.every(x=>x.t!=='rune'||g.RUNES[x.base]),id+' reward '+JSON.stringify(r.rewards))}
     T(!g.REGION_RUNE.includes('abyss')&&g.REGION_RUNE.length===9&&!JSON.stringify(g.RECIPES.find(r=>r.id==='rune_all')).includes('abyss'),'abyss rune is not part of the omni rune');
-    {edit(a=>{a.tokens=80;a.ts=Date.now()});const c=g.LocalAPI.claim(me,tk,[{z:10,ml:105,n:40,e:true}]);T(c.drops.some(d=>d.base==='m10')&&!c.drops.some(d=>d.kind==='weapon'&&g.wTier(d.base)>9),'abyss monsters drop their material, never unique weapons');}
+    {edit(a=>{a.tokens=80;a.ts=Date.now()});const c=g.LocalAPI.claim(me,tk,[{z:10,ml:105,n:40,e:true}]);T(c.drops.some(d=>d.base==='m10')&&!c.drops.some(d=>d.kind==='weapon'&&g.wTier(d.base)>10),'abyss monsters drop their material, never unique weapons');}
+    T(g.weaponAtk('warrior_9',0)<g.weaponAtk('warrior_10',0)&&g.weaponAtk('warrior_10',0)<g.weaponAtk('sword_11',0)&&g.wGrade('warrior_10')==='10등급(태초의 심연)'&&g.wGrade('sword_11')==='유니크','abyss weapons sit between sky and unique');
+    T(g.runeMatch('warrior_10','abyss:1')&&!g.runeMatch('sword_11','abyss:1')&&g.wReq('sword_11')===45&&g.wReq('warrior_10')===45&&g.wName('archer_10')==='심연의 활','abyss weapon rune match, requirement and name');
+    {const o=g.makeHeroFor('warrior','warrior',0xffffff);g.applyWeaponLook(o,'warrior_10');T(o.wbase==='warrior_10'&&o.wau&&o.wau.kind==='abyss'&&o.weapon.children.length>0,'abyss weapon model and aura')}
     edit(a=>{a.level=lv});
   }
   { // weapon grade = region, region rune bonus

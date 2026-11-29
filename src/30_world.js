@@ -324,6 +324,7 @@ void gd(int z,vec2 p,float t,out vec3 m,out vec3 e){
   else if(z==7){float dr=sin(p.x*.22+p.y*.13+n*9.)*.5+.5;m=mix(vec3(.62,.74,.95),vec3(.95,.97,1.),smoothstep(.2,.8,mix(n,dr,.5)))*(.88+.14*n2);m=mix(m,vec3(.55,.68,.9),smoothstep(.62,.75,n3)*.45);float sp=step(.996,gh(floor(p*6.)));e=vec3(.6,.75,1.)*sp*(.5+.5*sin(t*4.+p.x*2.));}
   else if(z==8){float w=sin(p.x*.75+p.y*.42+n*7.)*.5+.5;m=mix(vec3(.72,.64,.52),vec3(1.08,.98,.82),w)*(.85+.3*n2);m=mix(m,vec3(.7,.55,.45),smoothstep(.62,.72,n3)*.5);}
   else if(z==9){vec2 q=p/7.;vec2 f=fract(q);vec2 id=floor(q);float line=smoothstep(.045,.0,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));float chk=gh(id);float vein=smoothstep(.9,.99,gr(p*.05+chk*9.));m=vec3(.83+.14*chk)*(.93+.1*n2)*(1.-.14*vein);m=mix(m,vec3(1.15,.95,.55),line*.85);e=vec3(.9,.7,.25)*line*.18;}
+  else if(z==10){float crack=smoothstep(.035,.0,abs(gr(p*.11+n*1.5)-.5));m=vec3(.8+.35*n2)*(.9+.2*n3);m=mix(m,vec3(2.2,.5,.7),crack*.8);e=vec3(.75,.05,.2)*crack*(.35+.15*sin(t*1.6+n*9.));}
 }`;
 function groundMat(){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0});
@@ -331,7 +332,7 @@ function groundMat(){
   m.onBeforeCompile=sh=>{sh.uniforms.uTime=GRASS_U.uTime;sh.uniforms.uR0={value:R0};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGW=(modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;uniform float uTime;uniform float uR0['+R0.length+'];\n'+(balOn()?GD_COMMON.replace('for(int i=0;i<4;i++){s+=a*gn(p)','for(int i=0;i<3;i++){s+=a*gn(p)'):GD_COMMON))
-      .replace('#include <color_fragment>','#include <color_fragment>\nvec3 gM=vec3(1.),gE=vec3(0.);{float d=length(vGW.xz);int zi=0;for(int i=1;i<'+R0.length+';i++)if(d>=uR0[i])zi=i;float tn=0.;if(zi<'+(R0.length-1)+')tn=smoothstep(uR0[zi+1]-7.,uR0[zi+1]+1.,d);vec3 m1,e1;gd(zi,vGW.xz,uTime,m1,e1);gM=m1;gE=e1;if(tn>0.){vec3 m2,e2;gd(zi+1,vGW.xz,uTime,m2,e2);gM=mix(m1,m2,tn);gE=mix(e1,e2,tn);}float fade=smoothstep(14.,40.,length(vGW.xz));gM=mix(vec3(1.),gM,fade);gE*=fade;}\ndiffuseColor.rgb*=gM;')
+      .replace('#include <color_fragment>','#include <color_fragment>\nvec3 gM=vec3(1.),gE=vec3(0.);{float d=length(vGW.xz);int zi=0;for(int i=1;i<'+R0.length+';i++)if(d>=uR0[i])zi=i;float tn=0.;if(zi<'+(R0.length-1)+')tn=smoothstep(uR0[zi+1]-7.,uR0[zi+1]+1.,d);vec3 m1,e1;gd(zi,vGW.xz,uTime,m1,e1);float ab=d+sin(vGW.x*.09+sin(vGW.z*.07)*2.)*9.+sin(vGW.z*.13-vGW.x*.05)*6.;if(zi==9||zi==10){tn=0.;gd(9,vGW.xz,uTime,m1,e1);vec3 m3,e3;gd(10,vGW.xz,uTime,m3,e3);float k=smoothstep(546.,606.,ab);m1=mix(m1,m3,k);e1=mix(e1,e3,k);}gM=m1;gE=e1;if(tn>0.){vec3 m2,e2;gd(zi+1,vGW.xz,uTime,m2,e2);gM=mix(m1,m2,tn);gE=mix(e1,e2,tn);}float fade=smoothstep(14.,40.,length(vGW.xz));gM=mix(vec3(1.),gM,fade);gE*=fade;}\ndiffuseColor.rgb*=gM;')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;');
   };
   return m;
@@ -359,7 +360,12 @@ function buildWorld(){
       let zi=0;for(let k=ZONES.length-1;k>=0;k--)if(d>=ZONES[k].r0){zi=k;break}
       const zn=ZONES[zi],nx=ZONES[Math.min(ZONES.length-1,zi+1)];
       if(zi===0)cc.set(0x6f8a56);else{const nn=Math.sin(x*.11+Math.sin(z*.13)*2)+Math.cos(z*.09+Math.sin(x*.17)*1.7)+Math.sin((x+z)*.31)*.4;cc.set(zn.ground);c2.set(zn.alt);cc.lerp(c2,clamp(nn*.5+.5,0,1))}
-      if(zi<ZONES.length-1){const e=clamp((d-(zn.r1-5))/10,0,1);if(e>0){c2.set(nx.ground);cc.lerp(c2,e)}}
+      if(zi===9||zi===10){   /* sky -> abyss: a wide wavy band instead of a ring seam (same wobble as the ground shader) */
+        const nn=Math.sin(x*.11+Math.sin(z*.13)*2)+Math.cos(z*.09+Math.sin(x*.17)*1.7)+Math.sin((x+z)*.31)*.4,m=clamp(nn*.5+.5,0,1);
+        let k=clamp((d+Math.sin(x*.09+Math.sin(z*.07)*2)*9+Math.sin(z*.13-x*.05)*6-546)/60,0,1);k=k*k*(3-2*k);
+        cc.set(ZONES[9].ground);c2.set(ZONES[9].alt);cc.lerp(c2,m);const ar=cc.r,ag=cc.g,ab=cc.b;cc.set(ZONES[10].ground);c2.set(ZONES[10].alt);cc.lerp(c2,m);
+        cc.r=ar+(cc.r-ar)*k;cc.g=ag+(cc.g-ag)*k;cc.b=ab+(cc.b-ab)*k}
+      else if(zi<ZONES.length-1){const e=clamp((d-(zn.r1-5))/10,0,1);if(e>0){c2.set(nx.ground);cc.lerp(c2,e)}}
       if(d>WORLD_R-2){c2.set(0x15182a);cc.lerp(c2,clamp((d-(WORLD_R-2))/8,0,1))}
       const n=(R()-.5)*.09;col[i*3]=clamp(cc.r+n,0,1);col[i*3+1]=clamp(cc.g+n,0,1);col[i*3+2]=clamp(cc.b+n,0,1);
     }
@@ -536,6 +542,7 @@ function buildWorld(){
   cover(7,1100,GB,grassMat(),(m,i,x,z)=>{const s=.6+R()*.9;instSet(m,i,x,0,z,s,s,s,R()*6,pick([0xeaf4ff,0xcfe0ee,0xa8c8e0]))});
   cover(8,1100,GT,grassMat(),(m,i,x,z)=>{const s=.6+R()*.9;instSet(m,i,x,0,z,s,s,s,R()*6,pick([0xc8a858,0xb89848,0xd8b868]))});
   cover(9,1000,GL,grassMat({emissive:0x3a3010,emissiveIntensity:.5}),(m,i,x,z)=>{const s=.6+R()*1.0;instSet(m,i,x,0,z,s,s,s,R()*6,pick([0xfff0b0,0xffffff,0xd8c8ff]))});
+  cover(10,320,new THREE.ConeGeometry(.18,1,4),M(0xffffff,{roughness:.35,emissive:0x50081c,emissiveIntensity:.8}),(m,i,x,z)=>{const s=.5+R()*1.1;instSet(m,i,x,.4*s,z,s,s*(.7+R()),s,R()*6,pick([0x5a1030,0x8a1a3a,0x2a0a1c]))});
   }catch(e){console.error('deco2',e)}
   /* far mountains */
   {const N=130,mt=instMesh(new THREE.ConeGeometry(1,1,6),M(0xffffff),N);mt.castShadow=false;for(let i=0;i<N;i++){const a=i/N*TAU,r=WORLD_R+9+R()*5,s=10+R()*14;instSet(mt,i,Math.cos(a)*r,s*.5,Math.sin(a)*r,s,s*(1.3+R()*1.2),s,R()*6,0x1c2036)}instDone(mt)}
