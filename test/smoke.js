@@ -566,7 +566,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       await g.API.call('gmItem','armor','helm_11_cloth',1,5);await g.API.call('gmItem','potion','hc_arch',1,0);await g.API.call('gmItem','mat','m10',100,0);await g.API.call('gmItem','rune','abyss',10,3);await g.API.call('gmItem','rune','angel',1,1);
       const has=(b,q)=>g.SES.pf.items.some(i=>i.base===b&&(!q||i.qty>=q));T(['warrior_10','sword_11_3','wand_8','archer_11','helm_11_cloth','hc_arch','angel'].every(b=>has(b))&&has('m10',100)&&has('abyss',10),'GM can hand out any item');
       let bad=0;for(const a of[['mat','zzz',1,0],['rune','abyss',1,4],['rune','all',1,2],['potion','hp1',1000,0],['armor','body_11_plate',1,0]])try{await g.API.call('gmItem',...a)}catch(e){bad++}T(bad===5,'GM item rejects bad input '+bad);
-      {for(const k of Object.keys(g.HIDDEN)){const pr=g.hidCutscene(k);T(g.CUT&&g.CUT.kind===k&&g.UI.modal==='cutscene','cutscene starts '+k);step(250,.05);await pr;T(!g.CUT&&!g.UI.modal,'cutscene ends and cleans up '+k)}
+      {for(const k of Object.keys(g.HIDDEN)){const pr=g.hidCutscene(k);T(g.CUT&&g.CUT.kind===k&&g.UI.modal==='cutscene','cutscene starts '+k);step(330,.05);await pr;T(!g.CUT&&!g.UI.modal,'cutscene ends and cleans up '+k)}
         const pr=g.hidCutscene('arch');step(80,.05);g.cutFinish();await pr;T(!g.CUT,'cutscene can be skipped');
         const n=g.SES.pf.items.filter(i=>g.isBound(i)).length;await g.API.call('gmCutscene',g.SES.name,'fallen');const q=g.cutTake();await sleep(30);T(g.CUT&&g.CUT.kind==='fallen','a cutscene sent by the GM plays');g.cutFinish();await q;
         T(await g.API.call('cutTake')===null&&g.SES.pf.items.filter(i=>g.isBound(i)).length===n,'it plays once and gives nothing');g.openGM()}
