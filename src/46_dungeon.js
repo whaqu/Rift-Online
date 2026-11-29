@@ -313,16 +313,18 @@ function dgRespawn(){
 async function openPortal(p){
   const def=DGDEF[p.dg];if(!def||DG.on)return;
   const party=dgInParty();
-  if(!party&&SES.pf.level<def.need){UI.toast('Lv.'+def.need+' 이상부터 입장할 수 있습니다');return}
+  if(!party&&SES.pf.level<def.need&&SES.pf.level<DG_FREE_LV){UI.toast('Lv.'+def.need+' 이상부터 입장할 수 있습니다 (Lv.'+DG_FREE_LV+'부터는 제한 없음)');return}
   if(party&&!isAuth()){
     if(NET.party.dgId!==p.dg){UI.toast('파티장이 먼저 입장해야 합니다');return}
-    if(await UI.confirm(def.name+'에 합류할까요?'))dgJoin(p.dg);
+    if(await UI.confirm(dgWarn(def)+def.name+'에 합류할까요?'))dgJoin(p.dg);
     return;
   }
-  const txt=def.name+'\n'+(party?'파티 입장: 레벨 제한 없음':'입장 Lv.'+def.need+' 이상 (파티는 제한 없음)')+' · 웨이브 '+def.waves.length*(def.per||1)+'회 + 보스 · 제한 10분\n피해 기여도 순위에 따라 보상이 달라집니다.\n(1위: 지역 룬 또는 지역 무기 · 2~5위: 골드/물약/룬 확률)'+(def.hit?'\n⚠ 극난이도: 성직자(버퍼) 없이는 클리어가 거의 불가능합니다.':'')+'\n사망은 3회까지 부활합니다.'+(party?'\n파티원에게 입장 알림이 전송됩니다.':'');
+  const txt=dgWarn(def)+def.name+'\n'+(party?'파티 입장: 레벨 제한 없음':'권장 Lv.'+def.need+' 이상 (Lv.'+DG_FREE_LV+'부터·파티는 제한 없음)')+' · 웨이브 '+def.waves.length*(def.per||1)+'회 + 보스 · 제한 10분\n피해 기여도 순위에 따라 보상이 달라집니다.\n(1위: 지역 룬 또는 지역 무기 · 2~5위: 골드/물약/룬 확률)'+(def.hit?'\n⚠ 극난이도: 성직자(버퍼) 없이는 클리어가 거의 불가능합니다.':'')+'\n사망은 3회까지 부활합니다.'+(party?'\n파티원에게 입장 알림이 전송됩니다.':'');
   if(!(await UI.confirm(txt)))return;
   dgStart(p.dg);
 }
+/* shown in front of every entry question when the dungeon is above my level */
+const dgWarn=def=>SES.pf.level<def.need?'⚠ 경고: 레벨에 맞지 않는 던전입니다!\n권장 Lv.'+def.need+' · 내 Lv.'+SES.pf.level+'\n몬스터가 매우 강해 쉽게 쓰러질 수 있습니다.\n\n':'';
 const dgInParty=()=>!!(NET.party&&NET.party.members.length>1);   /* parties ignore dungeon level limits */
 async function dgStart(id){
   try{await API.call('dgBegin',id,dgInParty())}catch(e){UI.toast(errKo(e.message));return}
@@ -432,7 +434,7 @@ async function onDgEv(d){
   if(d.k==='in'){
     if(NET.party.leader!==d.from||!DGDEF[d.id])return;NET.party.dgId=d.id;
     if(!Array.isArray(d.to)||!d.to.includes(SES.name)||DG.on)return;
-    if(await UI.confirm('파티장이 '+DGDEF[d.id].name+'에 입장했습니다.\n함께 입장할까요?'))dgJoin(d.id);
+    if(await UI.confirm(dgWarn(DGDEF[d.id])+'파티장이 '+DGDEF[d.id].name+'에 입장했습니다.\n함께 입장할까요?'))dgJoin(d.id);
   }else if(d.k==='st'){
     if(!DG.on||isAuth()||DG.id!==d.id)return;DG.ph=d.ph;DG.wave=d.w;DG.sub=d.s|0;DG.alive=d.al;DG.t=d.t;DG.bh=d.bh;if(d.dm&&typeof d.dm==='object')DG.dm=d.dm;
   }else if(d.k==='end'){
@@ -644,7 +646,7 @@ function drawBigMap(){
     const dist=Math.round(Math.hypot(p.x-P.x,p.z-P.z)),ang=Math.atan2(p.z,p.x),dirs=['동','남동','남','남서','서','북서','북','북동'],dn=dirs[(Math.round(ang/(Math.PI/4))+8)%8];
     const on=GUIDE.id===p.dg;
     if(on){g.strokeStyle='#ffd24a';g.lineWidth=3;g.setLineDash&&g.setLineDash([10,7]);g.beginPath();g.moveTo(px(P.x),pz(P.z));g.lineTo(x,y);g.stroke();g.setLineDash&&g.setLineDash([]);g.beginPath();g.arc(x,y,18,0,TAU);g.stroke()}
-    rows.push('<div data-a="guide" data-v="'+p.dg+'" style="cursor:pointer;margin:4px 0;padding:5px 8px;border-radius:8px;border:1px solid '+(on?'#ffd24a':'#3a3f52')+'"><b style="color:#ffe9a0">'+def.name+'</b> '+(on?'<b style="color:#6bffb0">[안내 중 · 다시 누르면 취소]</b>':'<span style="opacity:.7">[눌러서 안내]</span>')+' — '+ZONES[def.zid].name+' '+dn+'쪽 · 필요 Lv.'+def.need+' · 마을에서 약 '+Math.round(Math.hypot(p.x,p.z))+'m (현재 '+dist+'m)</div>')}
+    rows.push('<div data-a="guide" data-v="'+p.dg+'" style="cursor:pointer;margin:4px 0;padding:5px 8px;border-radius:8px;border:1px solid '+(on?'#ffd24a':'#3a3f52')+'"><b style="color:#ffe9a0">'+def.name+'</b> '+(on?'<b style="color:#6bffb0">[안내 중 · 다시 누르면 취소]</b>':'<span style="opacity:.7">[눌러서 안내]</span>')+' — '+ZONES[def.zid].name+' '+dn+'쪽 · 권장 Lv.'+def.need+(SES.pf.level<def.need?' <b style="color:#ff7a6a">⚠</b>':'')+' · 마을에서 약 '+Math.round(Math.hypot(p.x,p.z))+'m (현재 '+dist+'m)</div>')}
   g.fillStyle='#ffd24a';g.beginPath();g.arc(px(P.x),pz(P.z),7,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();lab('나',px(P.x),pz(P.z)-12,'#ffd24a');
   g.font='bold 14px sans-serif';lab('북',cx,16,'#ccc');lab('남',cx,W-6,'#ccc');lab('서',14,cx+5,'#ccc');lab('동',W-14,cx+5,'#ccc');
   c.onclick=ev=>{

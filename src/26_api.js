@@ -27,6 +27,7 @@ const LOCAL_GM='테스트';   // offline mode: only this name gets the GM panel 
    job switching only. Server: rw_semi table + rw_semi_guard trigger. */
 const LOCAL_SEMI='1테스트';
 /* offline mirror of rw_dungeon_begin/end: [need level, rank-1 gold, zone id (= weapon grade), side runes, potion] (area rune = dungeon id) */
+const DG_FREE_LV=50;   // from this level on, any dungeon may be entered (with a warning)
 const DGSRV={
   meadow:[8,800,1,['holy','ice'],'hp1'],forest:[14,2000,2,['dark','meadow'],'hp1'],ember:[22,3600,3,['fire','thunder'],'hp2'],
   crystal:[30,6000,4,['ice','dark'],'hp2'],storm:[48,18000,5,['thunder','fire'],'hp3'],void:[62,30000,6,['dark','crystal'],'hp3'],
@@ -195,7 +196,7 @@ const LocalAPI=(()=>{
       const sp=RUNE_POTION[r.base],q=sp[1]*r.enh;r.qty--;if(r.qty<=0)r.gone=true;give(n,'potion',sp[0],q);wr();return{potion:sp[0],qty:q,profile:pf(a)};
     },
     dgBegin(n,t,dg,party){
-      rd();const a=auth(n,t);const need=(DGSRV[dg]||[])[0];if(!need)E('BAD_ARGS');if(party!==true&&a.level<need)E('LOW_LEVEL');a.dgRun={dg,ts:Date.now()};wr();return{run:1};
+      rd();const a=auth(n,t);const need=(DGSRV[dg]||[])[0];if(!need)E('BAD_ARGS');if(party!==true&&a.level<need&&a.level<DG_FREE_LV)E('LOW_LEVEL');a.dgRun={dg,ts:Date.now()};wr();return{run:1};
     },
     dgEnd(n,t,dg,rank){
       rd();const a=auth(n,t);const r=a.dgRun;if(!r||r.dg!==dg)E('NO_RUN');if(Date.now()-r.ts<10000)E('TOO_FAST');a.dgRun=null;

@@ -743,7 +743,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     let lv;edit(a=>{lv=a.level;a.level=99});
     { edit(a=>{a.level=1});let solo='';try{g.LocalAPI.dgBegin(me,tk,'sky')}catch(e){solo=e.message}
       let pty='';try{g.LocalAPI.dgBegin(me,tk,'sky',true)}catch(e){pty=e.message}
-      T(solo==='LOW_LEVEL'&&pty==='','dungeon level limit: solo only ('+solo+'/'+pty+')');edit(a=>{a.level=99}) }
+      T(solo==='LOW_LEVEL'&&pty==='','dungeon level limit: solo only ('+solo+'/'+pty+')');
+      {const at=l=>{edit(a=>{a.level=l});try{g.LocalAPI.dgBegin(me,tk,'sky');return''}catch(e){return e.message}};const lv0=g.SES.pf.level;g.SES.pf.level=50;const w=g.dgWarn(g.DGDEF.sky),none=g.dgWarn(g.DGDEF.meadow);g.SES.pf.level=lv0;
+        T(at(49)==='LOW_LEVEL'&&at(50)===''&&w.includes('경고')&&none==='','Lv.50 may enter any dungeon, with a warning');}edit(a=>{a.level=99}) }
     for(const id of ids){g.LocalAPI.dgBegin(me,tk,id);edit(a=>{a.dgRun.ts-=60000});const r=g.LocalAPI.dgEnd(me,tk,id,1);T(r.rewards.every(x=>x.t!=='weapon'||g.wTier(x.base)===g.DGDEF[id].zid),id+' weapon reward is the region grade');T(r.rewards.every(x=>x.t!=='rune'||x.g<2||x.base===id),id+' area rune');T(r.rewards.length>=2&&r.rewards.every(x=>x.t!=='rune'||g.RUNES[x.base]),id+' reward '+JSON.stringify(r.rewards))}
     edit(a=>{a.level=lv});
   }
