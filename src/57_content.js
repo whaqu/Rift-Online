@@ -1,22 +1,18 @@
 /* ================= crafted gear, lucky boxes, rift tower, bounties ================= */
 /* ---- ten more crafted pieces. Server: rw_recipe / rw_crafted_bases must match these ---- */
 {
-  const add=(id,base,name,grade,ing)=>{
-    const cells=[];for(const[k,n]of Object.entries(ing))for(let i=0;i<n;i++)cells.push(k);
-    const key={},L='ABCDEFGH',ids=Object.keys(ing);ids.forEach((k,i)=>key[L[i]]=k);
-    const row=[];for(let y=0;y<CRAFT_N;y++){let s='';for(let x=0;x<CRAFT_N;x++){const k=cells[y*CRAFT_N+x];s+=k?L[ids.indexOf(k)]:'.'}row.push(s)}
-    UNAMES[base]=name;RECIPES.push({id,base,grade,key,pattern:row});
-  };
-  add('c_crystal','sword_4_4','수정 심장검','4등급 제작',{'mat:core':1,'mat:m4':4,'mat:wood':3});
-  add('c_storm','archer_5_4','폭풍깃 활','5등급 제작',{'mat:core':1,'mat:m5':5,'mat:wood':4,'rune:storm':1});
-  add('c_void','wand_6_4','공허의 눈 지팡이','6등급 제작',{'mat:core':2,'mat:m6':5,'mat:m3':3,'rune:void':1});
-  add('c_frost','lancer_7_4','빙룡의 창','7등급 제작',{'mat:core':3,'mat:m7':6,'mat:wood':4,'rune:snow':1});
-  add('c_sun','monk_8_4','태양왕의 건틀렛','8등급 제작',{'mat:core':4,'mat:m8':8,'rune:desert':1});
-  add('c_star','gunner_9_4','성좌의 총','9등급 제작',{'mat:core':5,'mat:m9':10,'rune:sky':1});
-  add('c_abyss','sword_10_4','심연 포식검','10등급 제작',{'mat:core':5,'mat:m10':12,'rune:abyss':2});
-  add('c_heart','body_6_plate_4','수정 심장 갑옷','6등급 제작',{'mat:core':2,'mat:m6':6,'rune:crystal':1});
-  add('c_king','gloves_8_leather_4','사막왕의 장갑','8등급 제작',{'mat:core':3,'mat:m8':6,'rune:desert':1});
-  add('c_robe','body_8_cloth_4','별무리 로브','8등급 제작',{'mat:core':4,'mat:m9':8,'rune:sky':1});
+  /* shaped like the thing they make; the server only checks ingredient totals */
+  const add=(id,base,name,grade,key,pattern)=>{UNAMES[base]=name;RECIPES.push({id,base,grade,key,pattern})};
+  add('c_crystal','sword_4_4','수정 심장검','4등급 제작',{'M': 'mat:m4', 'C': 'mat:core', 'W': 'mat:wood'},['..M..', '.MCM.', '..M..', '..W..', '.W.W.']);
+  add('c_storm','archer_5_4','폭풍깃 활','5등급 제작',{'M': 'mat:m5', 'W': 'mat:wood', 'C': 'mat:core', 'R': 'rune:storm'},['.MW..', 'M..W.', 'MCR.W', 'M..W.', '.M...']);
+  add('c_void','wand_6_4','공허의 눈 지팡이','6등급 제작',{'M': 'mat:m6', 'E': 'mat:m3', 'C': 'mat:core', 'R': 'rune:void'},['.EME.', 'MMCMM', '..E..', '..C..', '..R..']);
+  add('c_frost','lancer_7_4','빙룡의 창','7등급 제작',{'M': 'mat:m7', 'C': 'mat:core', 'W': 'mat:wood', 'R': 'rune:snow'},['.CMC.', '.MMM.', '..C..', 'WWRWW', '.M.M.']);
+  add('c_sun','monk_8_4','태양왕의 건틀렛','8등급 제작',{'M': 'mat:m8', 'C': 'mat:core', 'R': 'rune:desert'},['.MMM.', 'MCRCM', '.MCM.', '..M..', '..C..']);
+  add('c_star','gunner_9_4','성좌의 총','9등급 제작',{'M': 'mat:m9', 'C': 'mat:core', 'R': 'rune:sky'},['MMMMM', 'MCCCM', '.MRC.', '..MC.', '..M..']);
+  add('c_abyss','sword_10_4','심연 포식검','10등급 제작',{'M': 'mat:m10', 'C': 'mat:core', 'R': 'rune:abyss'},['.MMM.', '.MCM.', 'MMCMM', '.MCM.', 'CMRRC']);
+  add('c_heart','body_6_plate_4','수정 심장 갑옷','6등급 제작',{'M': 'mat:m6', 'C': 'mat:core', 'R': 'rune:crystal'},['M...M', 'MCRCM', '.M.M.', '.....', '.....']);
+  add('c_king','gloves_8_leather_4','사막왕의 장갑','8등급 제작',{'M': 'mat:m8', 'C': 'mat:core', 'R': 'rune:desert'},['M.M.M', 'MCMCM', '.CR..', '.....', '.....']);
+  add('c_robe','body_8_cloth_4','별무리 로브','8등급 제작',{'M': 'mat:m9', 'C': 'mat:core', 'R': 'rune:sky'},['M.C.M', 'MMRMM', '.CMC.', '..CM.', '.....']);
   /* attack sits between the dropped weapon of its tier and the next tier */
   Object.assign(UATK,{sword_4_4:95,archer_5_4:150,wand_6_4:235,lancer_7_4:355,monk_8_4:520,gunner_9_4:700,sword_10_4:830});
   /* crafted armour: 30% above the ordinary piece of the same tier and set */
