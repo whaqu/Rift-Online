@@ -1826,6 +1826,7 @@ const LocalAPI=(()=>{
     },
     login(name,pass){rd();seedMarket();const a=db.acc[name];if(!a||a.pass!==pass)E('BAD_LOGIN');a.token='t'+Math.random().toString(36).slice(2);wr();return{token:a.token,profile:pf(a)}},
     load(n,t){rd();return pf(auth(n,t))},
+    ping(n,t){rd();const a=db.acc[n];return !!a&&a.token===t},
     claim(n,t,kills){
       rd();const a=auth(n,t);const night=isNightL(),nm=night?1.3:1;const mc=[0,0,0,0,0,0,0,0,0,0];let cores=0;let tk=Math.min(80,(a.tokens==null?60:a.tokens)+(Date.now()-(a.ts||Date.now()))/1000*2.5);let gx=0,xx=0,got=0;const drops=[];
       if(!a.gq_ts||Date.now()-a.gq_ts>30*60e3){a.gq_n=0;a.gq_ts=Date.now()}
@@ -2124,9 +2125,14 @@ const API={
   },
   // the server replaces the session on a password change, so keep the new token (also for auto-resume)
   async changePassword(old,nw){
-    const r=SES.mode==='online'?await rpc('rw_gm_password',{p_name:SES.name,p_token:SES.token,p_old:old,p_new:nw}):LocalAPI.gmPassword(SES.name,SES.token,old,nw);
-    SES.token=r.token;try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
+    SES.changing=true;
+    try{
+      const r=SES.mode==='online'?await rpc('rw_gm_password',{p_name:SES.name,p_token:SES.token,p_old:old,p_new:nw}):LocalAPI.gmPassword(SES.name,SES.token,old,nw);
+      SES.token=r.token;try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
+    }finally{SES.changing=false}
   },
+  /* is my login still the newest one? */
+  async ping(){return SES.mode==='online'?rpc('rw_ping',{p_name:SES.name,p_token:SES.token}):LocalAPI.ping(SES.name,SES.token)},
   async resume(name,token){
     const r=SES.mode==='online'?await rpc('rw_load',{p_name:name,p_token:token}):LocalAPI.load(name,token);
     SES.name=name;SES.token=token;SES.pf=r;return r;
@@ -8452,22 +8458,55 @@ function guardProbe(){
   debugger;
   if(performance.now()-t>GUARD_MS)guardTrip(snap);
 }
-function guardTrip(snap){
-  if(GUARD.tripped)return;
-  try{guardLastSave(snap||guardSnap())}catch(e){}
+const quiet=f=>{try{f()}catch(e){}};
+/* stop everything: no more input, saving or field presence */
+function haltGame(){
   GUARD.tripped=true;
   clearInterval(guardTimer);
-  const quiet=f=>{try{f()}catch(e){}};
   quiet(()=>{for(const k in KB)delete KB[k];KBn=0;GAT.pend.weed=GAT.pend.wood=0});   // already sent above
   quiet(()=>clearInterval(UI.tradeTimer));
   quiet(()=>NET.sb&&NET.sb.removeAllChannels());NET.on=false;NET.ch=null;   // leave the field so others are not stuck
   quiet(()=>{clearInterval(AU.tick);AU.ctx&&AU.ctx.suspend()});
   quiet(()=>{mouse.down=false;for(const k in keys)keys[k]=false;document.activeElement&&document.activeElement.blur()});
+}
+function guardTrip(snap){
+  if(GUARD.tripped)return;
+  try{guardLastSave(snap||guardSnap())}catch(e){}
+  haltGame();
   const d=document.createElement('div');d.id='guard';
   d.innerHTML='<b>개발자 도구가 감지되었습니다</b><p>지금까지 모은 것은 저장하고, 게임을 멈췄습니다.<br>이후의 내용은 저장되지 않습니다.<br>개발자 도구를 닫은 뒤 새로고침해주세요.</p><p id="guardmsg"></p><button class="btn" id="guardgo">새로고침</button>';
   document.body.appendChild(d);
   quiet(()=>{$('guardgo').onclick=()=>location.reload()});
 }
+/* one live session per account: the newest one wins, the older one stops here.
+   A login elsewhere replaces the token (seen by rw_ping); two tabs of one browser share it, so they tell each other through storage. */
+const LIVE={tab:Math.random().toString(36).slice(2),timer:0,name:'',busy:false};
+function sessionStart(){
+  LIVE.name=SES.name;
+  try{localStorage.setItem('rw_live',JSON.stringify({n:SES.name,t:LIVE.tab,at:Date.now()}))}catch(e){}
+  if(!LIVE.timer&&!window.__RW_TEST)LIVE.timer=setInterval(sessionCheck,10000);
+}
+async function sessionCheck(){
+  if(GUARD.tripped||!LIVE.name||LIVE.busy||SES.changing)return;
+  LIVE.busy=true;
+  try{const tk=SES.token,ok=await API.ping();if(ok===false&&tk===SES.token&&!SES.changing)sessionKick(true)}catch(e){}   // network errors never log out
+  LIVE.busy=false;
+}
+function sessionKick(stale){
+  if(GUARD.tripped)return;
+  try{guardLastSave(guardSnap())}catch(e){}
+  haltGame();clearInterval(LIVE.timer);
+  /* forget the saved login only if it is my own dead token (a newer login in this browser keeps its token) */
+  if(stale)try{const s=JSON.parse(localStorage.getItem('rw_sess')||'null');if(s&&s.token===SES.token)localStorage.removeItem('rw_sess')}catch(e){}
+  const d=document.createElement('div');d.id='guard';
+  d.innerHTML='<b>다른 곳에서 접속해 로그아웃되었습니다</b><p>같은 계정은 가장 나중에 접속한 곳에서만 플레이할 수 있습니다.</p><button class="btn" id="kickgo">처음 화면으로</button>';
+  document.body.appendChild(d);
+  try{$('kickgo').onclick=()=>location.reload()}catch(e){}
+}
+addEventListener('storage',e=>{
+  if(e.key!=='rw_live'||!e.newValue||!LIVE.name)return;
+  try{const v=JSON.parse(e.newValue);if(v.n===LIVE.name&&v.t!==LIVE.tab)sessionKick(false)}catch(x){}
+});
 function guardStart(){if(guardTimer||GUARD.tripped)return;guardTimer=setInterval(guardProbe,GUARD_EVERY);guardProbe()}
 if(!window.__RW_TEST)guardStart();
 
@@ -8498,7 +8537,7 @@ function enterGame(){
   loginEnd();
   $('start').classList.add('hidden');hideLoading();
   $('login').classList.add('hidden');$('hud').classList.remove('hidden');
-  buildHud();gmMenuButton();initTouch();
+  buildHud();gmMenuButton();initTouch();sessionStart();
   newPlayer();UI.refreshHud();UI.zone=-1;
   cam.x=P.x;cam.z=P.z;
   resetMobs();netClearModels();
@@ -8597,7 +8636,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={dgWarn,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={dgWarn,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

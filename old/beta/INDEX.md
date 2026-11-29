@@ -18,3 +18,4 @@
 - b17_mode-key-O : 조작 모드 전환은 O, 파티는 P 유지
 - b18_kb-glide-smooth : 키보드 모드 암살자 활공 방향 전환을 부드럽게
 - b19_trade-quantity : 거래할 때 묶음 아이템(물약·재료·룬)은 개수를 정해서 올림
+- b20_single-session : 같은 계정 중복 접속 시 먼저 접속한 쪽 로그아웃

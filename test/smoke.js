@@ -943,6 +943,15 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     g.save.balance=false;g.balEntities();T(m.omni.pieces.every(p=>p.visible)&&m.omni.glows.every(x=>x.visible),'turning balance mode off restores them');
     g.save.balance=near;delete N.peers['원거리'];
   }
+  { // one session per account: a newer login logs this one out (must stay last: the game stops)
+    g.UI.close();const me=g.SES.name,K='rw_local_db_v1';
+    await g.sessionCheck();T(await g.API.ping()===true,'same session stays');
+    const stored=()=>JSON.parse(localStorage.getItem(K)).acc[me].token;
+    T(stored()===g.SES.token,'my token is the current one');
+    const db=JSON.parse(localStorage.getItem(K));db.acc[me].token='other-login';localStorage.setItem(K,JSON.stringify(db));
+    await g.sessionCheck();let stopped=false;try{await g.API.call('wbSync',0)}catch(e){stopped=e.message==='DEVTOOLS'}
+    T(stopped,'an older session is stopped after a newer login');
+  }
   console.log('errors:',errs,'ok:',ok,'bad:',bad);
   process.exit(bad||errs?1:0);
 })().catch(e=>{console.log('CRASH',e.stack||e);process.exit(2)});

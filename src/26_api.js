@@ -108,6 +108,7 @@ const LocalAPI=(()=>{
     },
     login(name,pass){rd();seedMarket();const a=db.acc[name];if(!a||a.pass!==pass)E('BAD_LOGIN');a.token='t'+Math.random().toString(36).slice(2);wr();return{token:a.token,profile:pf(a)}},
     load(n,t){rd();return pf(auth(n,t))},
+    ping(n,t){rd();const a=db.acc[n];return !!a&&a.token===t},
     claim(n,t,kills){
       rd();const a=auth(n,t);const night=isNightL(),nm=night?1.3:1;const mc=[0,0,0,0,0,0,0,0,0,0];let cores=0;let tk=Math.min(80,(a.tokens==null?60:a.tokens)+(Date.now()-(a.ts||Date.now()))/1000*2.5);let gx=0,xx=0,got=0;const drops=[];
       if(!a.gq_ts||Date.now()-a.gq_ts>30*60e3){a.gq_n=0;a.gq_ts=Date.now()}
@@ -406,9 +407,14 @@ const API={
   },
   // the server replaces the session on a password change, so keep the new token (also for auto-resume)
   async changePassword(old,nw){
-    const r=SES.mode==='online'?await rpc('rw_gm_password',{p_name:SES.name,p_token:SES.token,p_old:old,p_new:nw}):LocalAPI.gmPassword(SES.name,SES.token,old,nw);
-    SES.token=r.token;try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
+    SES.changing=true;
+    try{
+      const r=SES.mode==='online'?await rpc('rw_gm_password',{p_name:SES.name,p_token:SES.token,p_old:old,p_new:nw}):LocalAPI.gmPassword(SES.name,SES.token,old,nw);
+      SES.token=r.token;try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
+    }finally{SES.changing=false}
   },
+  /* is my login still the newest one? */
+  async ping(){return SES.mode==='online'?rpc('rw_ping',{p_name:SES.name,p_token:SES.token}):LocalAPI.ping(SES.name,SES.token)},
   async resume(name,token){
     const r=SES.mode==='online'?await rpc('rw_load',{p_name:name,p_token:token}):LocalAPI.load(name,token);
     SES.name=name;SES.token=token;SES.pf=r;return r;
