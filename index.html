@@ -1932,7 +1932,7 @@ const LocalAPI=(()=>{
         give(n,'potion',pot,3);rw.push({t:'potion',base:pot,n:3});
         if(rnd01()<.15+(rk===2?.1:0)){const er=rnd01()<.4?zr:els[Math.floor(rnd01()*2)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
       }
-      if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&n!==LOCAL_SEMI&&rnd01()<HIDDEN_DROP&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),b=HIDDEN[ks[Math.floor(rnd01()*ks.length)]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}
+      if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
       wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
     },
@@ -4732,7 +4732,7 @@ for(const pid in RDEF){
   for(const id of[pid,...Object.keys(JOBS).filter(k=>JOBS[k].parent===pid&&JOBS[k].tier===2)]){
     const j=JOBS[id],el=j.el||null,pre=el?j.name.split(' ')[0]+' ':'';
     j.r={id:id+'_r',fx:pid,type:'x',name:pre+name,cd,col:j.r.col,icon,desc,el};
-    if(el&&(pid==='priest'||pid==='crusader'))j.r=Object.assign(j.r,{fx:'moly',name:'홀리 몰리',cd:42,icon:'star',desc:'파티원 모두(자신 포함)에게 강력한 축복. 이동·공격 속도, 쿨타임 회복, 자연 치유가 크게 오르고 성광 효과가 함께 깃듭니다. 지속 중에는 빛기둥이 주변 적 3명을 계속 공격합니다.'});
+    if(el&&(pid==='priest'||pid==='crusader'))j.r=Object.assign(j.r,{fx:'moly',name:'홀리 몰리',cd:35,icon:'star',desc:'파티원 모두(자신 포함)에게 강력한 축복. 이동·공격 속도, 쿨타임 회복, 자연 치유가 크게 오르고 성광 효과가 함께 깃듭니다. 지속 중에는 빛기둥이 주변 적 3명을 계속 공격합니다.'});
     if(!el)j.desc=j.desc.split('. ')[0].replace(/\.$/,'')+'. R: '+desc;
   }
 }
@@ -5579,7 +5579,7 @@ function castFx(sk){
    An account keeps its base class and 2nd job; one hidden class can be learned on top and swapped on and off anywhere.
    To add one: add an entry to HIDDEN (skills = [Q,E,R,F] with SK functions) and a row to the server table rw_hidden_class.
    Story: 천사 is the messenger of heaven; 대천사 and 타락천사 were once brothers in arms and are now rivals (equal strength). */
-const HIDDEN_LV=99,HIDDEN_DROP=.0005,HIDDEN_DG='sky',ARCH_SYN={atk:1.3,cd:.85,ult:4};
+const HIDDEN_LV=99,HIDDEN_DROP=.01,HIDDEN_DG='sky',ARCH_SYN={atk:1.3,cd:.85,ult:4};
 /* a hidden class has its own base hp (gear, runes and perks add on top), stronger skills and shorter cooldowns */
 const HIDDEN_HP=30000,HID_SKILL=2,HID_CD=.75,HID_APS=3,HID_F_CD=5;
 /* super armor: no knockback / stun / dungeon hit floor; fixed (armor-ignoring) hits are cut down (duels use no class corrections) */
