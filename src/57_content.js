@@ -37,6 +37,37 @@ function boxName(g){
     (g.kind==='mat'?(MATS[g.base]||{}).name:(POTIONS[g.base]||{}).name)+' x'+g.qty;
 }
 let boxLast=[],boxBusy=false;
+/* 2 = jackpot, 1 = good, 0 = ordinary */
+function boxRank(g){
+  if((g.kind==='rune'&&g.base==='all')||(g.kind==='weapon'&&wTier(g.base)>=8)||(g.kind==='gold'&&g.qty>=400000))return 2;
+  return (g.kind==='weapon'||g.kind==='armor')&&wTier(g.base)>=5||(g.kind==='rune'&&g.grade>=3)||g.base==='core'||g.kind==='gold'?1:0;
+}
+const BOX_RC=['#6a9ad8','#b86bff','#ffc23a'];
+function boxEffect(kind,got){
+  const old=$('boxfx');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  const b=BOXES[kind],best=Math.max(0,...got.map(boxRank)),d=document.createElement('div');d.id='boxfx';
+  d.style.cssText='--c:'+b.col;
+  const ray=document.createElement('div');ray.className='ray';
+  const chest=document.createElement('div');chest.className='chest';chest.innerHTML='<i class="base"></i><i class="lid"></i><i class="lock"></i>';
+  const loot=document.createElement('div');loot.className='loot';
+  const ok=document.createElement('button');ok.className='btn';ok.textContent='건너뛰기';
+  for(const el of[ray,chest,loot,ok])d.appendChild(el);
+  document.body.appendChild(d);
+  let opened=false;
+  const close=()=>{clearTimeout(timer);try{document.body.removeChild(d)}catch(e){}};
+  const open=()=>{
+    if(opened)return;opened=true;clearTimeout(timer);
+    d.className='open';d.style.cssText='--c:'+BOX_RC[best];ok.textContent='확인';
+    sfx('boom');sfx('level');if(best===2)sfx('sparkle');
+    const n=balOn()?10:best===2?40:22;
+    for(let i=0;i<n;i++){const s=document.createElement('div'),a=Math.random()*TAU,r=80+Math.random()*170;s.className='spark';s.style.cssText='--x:'+(Math.cos(a)*r|0)+'px;--y:'+(Math.sin(a)*r|0)+'px';d.appendChild(s)}
+    loot.innerHTML=got.map((g,i)=>{const k=boxRank(g);return'<div class="drop'+(k===2?' big':'')+'" style="--r:'+BOX_RC[k]+';animation-delay:'+(.15+i*.11).toFixed(2)+'s">'+esc(boxName(g))+'</div>'}).join('');
+  };
+  ok.onclick=()=>{if(opened)close();else open()};chest.onclick=open;
+  sfx('tele');
+  const timer=setTimeout(open,1100);
+  return{open,close,el:d,loot};
+}
 function boxHtml(){
   let h='<div class="dim" style="margin-bottom:6px">골드로 여는 상자입니다. 확률은 아래에 적힌 그대로입니다.</div><div class="list" style="max-height:52vh">';
   for(const[k,b]of Object.entries(BOXES)){
@@ -52,8 +83,8 @@ UI.handlers.boxopen=async v=>{
   if(SES.pf.gold<b.price*q){UI.toast('골드가 부족합니다');return}
   if(q>1&&!(await UI.confirm(b.name+' '+q+'개를 '+fmtG(b.price*q)+'에 열까요?')))return;
   boxBusy=true;
-  try{const r=await API.call('box',k,q);boxLast=r.got;sfx('level');derive();UI.refreshHud();
-    for(const g of r.got)if((g.kind==='rune'&&g.base==='all')||(g.kind==='weapon'&&wTier(g.base)>=8))UI.toast('대박! '+boxName(g),3200);
+  try{const r=await API.call('box',k,q);boxLast=r.got;derive();UI.refreshHud();
+    boxEffect(k,r.got);
   }catch(e){UI.toast(errKo(e.message))}
   boxBusy=false;if(UI.rerender)UI.rerender();
 };
@@ -138,7 +169,7 @@ function towerEnter(f){
   towerArena().visible=true;TW.fx.stair.visible=false;resetMobs();
   P.x=0;P.z=TW_R-6;P.vx=P.vz=0;P.recall=0;cam.x=P.x;cam.z=P.z;P.hp=S.maxHp;
   if(!TW.box){
-    const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:15;background:rgba(20,10,40,.8);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;display:flex;gap:8px;align-items:center;white-space:nowrap';
+    const d=document.createElement('div');d.className='twhud';
     const s=document.createElement('span'),b=document.createElement('button');b.className='btn sm sec';b.textContent='포기';b.onclick=async()=>{if(await UI.confirm('리프트 탑에서 나갈까요?'))towerExit()};
     d.appendChild(s);d.appendChild(b);document.body.appendChild(d);TW.box=d;TW.txt=s;
     const v=document.createElement('div');v.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:14;background:#05020c;opacity:0;pointer-events:none';document.body.appendChild(v);TW.fade=v;
@@ -193,6 +224,17 @@ async function towerReport(){
   }catch(e){if(/TOO_FAST/.test(e.message)){TW.ph='clear';TW.wait=1}else towerExit(errKo(e.message))}
 }
 
+/* the tower's own window: banner, record plaques, a rule scroll, floor gates and the hall of fame */
+function towerWindowHtml(tw,lv){
+  let h='<div class="twr"><h3>리프트 탑</h3><div class="orn"></div><div class="plq"><div><b>'+tw.best+'</b><span>최고 기록(층)</span></div><div><b>'+tw.paid+'</b><span>오늘 보상 받은 층</span></div></div>'+
+    '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 층 보상은 하루 한 번, 60층까지<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
+  if(lv<TOWER_LV)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 문을 열 수 있습니다.</div>';
+  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
+    h+='<div class="gates">'+show.map(f=>'<button class="gate" data-a="twgo" data-v="'+f+'"><b>'+f+'</b>층 입장</button>').join('')+'</div>'}
+  h+='<h3 style="font-size:15px;margin-top:14px">명예의 전당</h3><div class="orn"></div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rank'+(i?'':' top')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div style="text-align:center;color:#b9a9d0">아직 이름을 새긴 이가 없습니다.</div>');
+  return h+'</div>';
+}
+
 /* ---- challenge window: tower + today's bounties ---- */
 let chalBusy=false;
 async function openChallenge(tab0){
@@ -204,11 +246,7 @@ async function openChallenge(tab0){
     const lock=SES.pf.level<TOWER_LV?'<div class="red" style="margin:8px 0">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>':'';
     if(!tw||!bt)return h+'<div class="dim" style="margin-top:10px">불러오는 중…</div></div>';
     if(tab==='tower'){
-      h+='<div class="dim" style="margin:8px 0">혼자 올라갑니다. 층마다 '+TOWER_TIME+'초 안에 모두 처치하세요. 층 보상은 하루에 한 번씩, 60층까지 받습니다.<br>5층마다 핵·룬, 10층마다 심연의 정수, 25층마다 만물의 룬.</div>'+lock+
-        '<div>최고 기록 <b>'+tw.best+'층</b> · 오늘 보상 받은 층 <b>'+tw.paid+'</b></div>';
-      if(!lock){const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);
-        h+='<div class="row wrap" style="gap:6px;margin-top:8px">'+s.slice(-4).concat(s.length>4?[1]:[]).sort((a,b)=>a-b).map(f=>'<button class="btn sm '+(f===1?'':'sec')+'" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>'}
-      h+='<div style="font-weight:700;margin-top:10px">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div>'+(i+1)+'. '+esc(r.name)+' — '+r.best+'층</div>').join(''):'<div class="dim">아직 기록이 없습니다.</div>');
+      return towerWindowHtml(tw,SES.pf.level);
     }else{
       h+='<div class="dim" style="margin:8px 0">매일 자정에 바뀝니다. 필드에서 잡은 몬스터가 셉니다. 셋 다 받으면 룬 Ⅲ 3개를 더 줍니다.</div>'+lock;
       bt.list.forEach((q,i)=>{

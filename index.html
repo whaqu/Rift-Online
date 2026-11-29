@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#14161c">
 <title>리프트 온라인</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10121a;--pn:#1c2030;--pn2:#262c3f;--bd:#383f57;--ac:#d9b05a;--ac2:#f0d283;--tx:#e8eaf0;--dim:#8f96ab;--red:#d9534f;--blu:#4a8fd9;--grn:#5fb878;--ft:'Gothic A1','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;--fh:'Do Hyeon','Gothic A1','Malgun Gothic','Noto Sans CJK KR',sans-serif;
 --pg:linear-gradient(180deg,#272d42 0%,#1a1e2d 100%);--gold:linear-gradient(180deg,#f3d98a 0%,#d4a843 52%,#a97a28 100%)}
@@ -223,6 +223,63 @@ body.touch #combo{top:34%;right:170px}body.touch #combo b{font-size:32px}
 #guard{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b0d12;color:#e8e4d8}
 #guard b{font-size:20px;color:#ffcf6a}
 #guard p{margin:0;line-height:1.6}
+
+/* ---- rift tower window (always in this look) ---- */
+.twr{--g:#e6c36a;font-family:'Gowun Batang',serif;color:#f1e6cc;background:radial-gradient(ellipse at 50% 0,#3a2458 0,#1b1228 55%,#100b18 100%);border:2px solid #8a6a2c;box-shadow:inset 0 0 0 3px #17101f,inset 0 0 0 4px #b8934a;border-radius:6px;padding:14px 12px;max-height:62vh;overflow:auto}
+.twr h3{text-align:center;font-size:21px;letter-spacing:.25em;color:var(--g);text-shadow:0 0 12px rgba(190,130,255,.8),0 2px 0 #000}
+.twr .orn{height:10px;margin:6px 0 10px;background:linear-gradient(90deg,transparent,var(--g),transparent) center/100% 1px no-repeat;position:relative}
+.twr .orn::after{content:'';position:absolute;left:50%;top:1px;width:8px;height:8px;margin-left:-4px;background:var(--g);transform:rotate(45deg)}
+.twr .plq{display:flex;gap:8px}.twr .plq>div{flex:1;text-align:center;padding:7px 4px;background:linear-gradient(180deg,#2c2140,#1a1326);border:1px solid #8a6a2c;border-radius:4px}
+.twr .plq b{display:block;font-size:24px;color:var(--g)}.twr .plq span{font-size:11px;color:#b9a9d0}
+.twr .scroll{margin:10px 0;padding:9px 12px;font-size:12px;line-height:1.7;color:#3a2a12;background:linear-gradient(180deg,#e9d7a8,#d6bd85);border-radius:3px;box-shadow:inset 0 0 14px rgba(110,75,20,.55)}
+.twr .gates{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.twr .gate{cursor:pointer;width:68px;padding:16px 0 9px;font-family:inherit;font-weight:700;color:#fff4d4;text-align:center;border:2px solid #b8934a;border-bottom-width:5px;border-radius:38px 38px 4px 4px;background:radial-gradient(ellipse at 50% 35%,#9a5ae8 0,#4a2486 55%,#1e1034 100%)}
+.twr .gate b{display:block;font-size:22px}.twr .gate:active{transform:translateY(2px)}
+.twr .rank{display:flex;gap:8px;align-items:center;padding:4px 8px;border-bottom:1px solid rgba(184,147,74,.3)}
+.twr .rank i{width:22px;height:22px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;border-radius:50%;background:#2c2140;border:1px solid #8a6a2c}
+.twr .rank.top i{background:#e6c36a;color:#2a1d06}.twr .rank em{margin-left:auto;font-style:normal;color:var(--g)}
+.twr .lock{text-align:center;color:#ff8a8a;margin:8px 0}
+.twhud{position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:15;display:flex;gap:10px;align-items:center;white-space:nowrap;padding:5px 8px 5px 14px;font:700 13px 'Gowun Batang',serif;color:#f6e6bc;background:linear-gradient(180deg,#37224f,#170e26);border:2px solid #b8934a;border-radius:4px;box-shadow:inset 0 0 0 2px #140b22,0 3px 10px rgba(0,0,0,.6)}
+.twhud::before,.twhud::after{content:'';position:absolute;top:50%;width:11px;height:11px;margin-top:-6px;background:#b86bff;border:2px solid #e6c36a;transform:rotate(45deg)}
+.twhud::before{left:-8px}.twhud::after{right:-8px}
+/* ---- RPG screen style (setting, off by default): dark wood, brass and parchment ---- */
+body.rpg{--bg:#120d08;--pn:#241a10;--pn2:#32241a;--bd:#6e5328;--ac:#e0b858;--ac2:#f6dc92;--tx:#f0e4c8;--dim:#b3a17c;--pg:linear-gradient(180deg,#3a2a1a 0%,#22170e 100%);--gold:linear-gradient(180deg,#f6e0a0 0%,#cfa044 50%,#8e6420 100%);--ft:'Gowun Batang','Malgun Gothic',serif;--fh:'Gowun Batang','Malgun Gothic',serif}
+body.rpg .fr,body.rpg .win,body.rpg .mbtn,body.rpg .sk{background:var(--pg);border:2px solid #9a7a36;box-shadow:inset 0 0 0 2px #140d07,inset 0 0 0 3px rgba(224,184,88,.45),0 6px 16px rgba(0,0,0,.6);border-radius:4px}
+body.rpg .fr::before,body.rpg .win::before{border-color:rgba(224,184,88,.3);border-radius:2px}
+body.rpg #modalbg{backdrop-filter:none;background:rgba(10,6,3,.7)}
+body.rpg .win>.hd{background:linear-gradient(180deg,#5a2318,#34130d);color:#f6dc92;justify-content:space-between;letter-spacing:.1em;border-bottom:1px solid #9a7a36}
+body.rpg .win>.hd .x{border-radius:3px;border:1px solid #9a7a36}
+body.rpg .tab{border-radius:3px 3px 0 0;background:#2a1d11;border-color:#6e5328;color:var(--dim)}
+body.rpg .tab.on{background:linear-gradient(180deg,#e9d7a8,#c9ab6c);color:#2e1f08;border-color:#f6dc92}
+body.rpg .btn{border-radius:3px;border:1px solid #f0d283;box-shadow:inset 0 0 0 1px rgba(80,50,10,.6),0 2px 0 #4a3210}
+body.rpg .btn.sec{background:linear-gradient(180deg,#4a3622,#2c1f12);border-color:#8a6a2c;color:var(--tx);text-shadow:0 1px 1px #000}
+body.rpg .card,body.rpg .item{background:linear-gradient(90deg,#34261a,#271c12);border-color:#6e5328;border-radius:3px}
+body.rpg .item{border-left-color:var(--tc,#9a7a36)}body.rpg .item:hover,body.rpg .item.sel{background:linear-gradient(90deg,#46331f,#30230f);border-color:#e0b858}
+body.rpg .ico{border-radius:3px;box-shadow:inset 0 0 0 1px #9a7a36}
+body.rpg .bar{border-radius:2px;box-shadow:0 0 0 1px #9a7a36,inset 0 2px 4px rgba(0,0,0,.7)}body.rpg .bar i{border-radius:0}
+body.rpg .nl{background:rgba(30,18,8,.82);border:1px solid #9a7a36;border-radius:2px}
+body.rpg input.tx,body.rpg #chatin{background:#e9d7a8;color:#2e1f08;border:1px solid #9a7a36;border-radius:2px}
+body.rpg #chatlog div{background:linear-gradient(90deg,rgba(45,28,12,.75),rgba(45,28,12,0))}
+body.rpg ::-webkit-scrollbar-thumb{background:#7a5a28;border-radius:0}
+/* ---- opening a lucky box (transform and opacity only, so weak PCs keep up) ---- */
+#boxfx{position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,4,12,.88);overflow:hidden;padding:12px}
+#boxfx .chest{position:relative;width:132px;height:92px;flex:none;animation:bxshake .28s linear infinite}
+#boxfx .chest i{position:absolute;left:0;right:0;border:3px solid #f0d283;background:linear-gradient(180deg,var(--c),#241a2e 130%)}
+#boxfx .chest .base{bottom:0;height:58px;border-radius:4px 4px 10px 10px}
+#boxfx .chest .lid{top:0;height:38px;border-radius:40px 40px 3px 3px;transform-origin:50% 0;transition:transform .35s cubic-bezier(.2,1.6,.5,1)}
+#boxfx .chest .lock{left:56px;right:56px;top:30px;height:26px;background:#f0d283;border-radius:4px}
+#boxfx .ray{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--c) 0 7deg,transparent 7deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%)}
+#boxfx.open .chest{animation:none}#boxfx.open .lid{transform:translateY(-46px) rotate(-18deg)}#boxfx.open .lock{opacity:0}
+#boxfx.open .ray{opacity:.5;animation:bxspin 9s linear infinite;transition:opacity .4s}
+#boxfx .spark{position:absolute;left:50%;top:42%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px var(--c);animation:bxfly .9s ease-out forwards;pointer-events:none}
+#boxfx .loot{position:relative;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:520px;max-height:48vh;overflow:auto;touch-action:pan-y}
+#boxfx .drop{width:92px;min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;padding:6px;border:2px solid var(--r);border-radius:8px;background:linear-gradient(180deg,#201a30,#120e1c);color:#fff;box-shadow:0 0 10px var(--r);opacity:0;animation:bxpop .38s cubic-bezier(.2,1.7,.5,1) forwards}
+#boxfx .drop.big{box-shadow:0 0 22px 5px var(--r);color:#fff3b0}
+#boxfx .btn{position:relative}
+@keyframes bxshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateX(-3px)}75%{transform:rotate(6deg) translateX(3px)}}
+@keyframes bxspin{to{transform:rotate(360deg)}}
+@keyframes bxfly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@keyframes bxpop{0%{opacity:0;transform:translateY(30px) scale(.3)}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -7895,12 +7952,15 @@ function toggleKbMode(){
 }
 
 /* ---------- settings ---------- */
+/* the optional RPG look is only a class on the page; all of it is in the style sheet */
+function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;if(save.rpgUI)c.add('rpg');else c.remove('rpg')}
 function openSettings(){
   UI.page('설정',()=>{
     return '<div class="grid"><div class="card"><div class="row sp"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="'+Math.round(save.vol*100)+'" style="width:60%"></div>'
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면 (나무·황동 테두리, 명조 글꼴)</span><input type="checkbox" id="rpgui" '+(save.rpgUI?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -7908,6 +7968,7 @@ function openSettings(){
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
+  const rp=$('rpgui');if(rp)rp.onchange=()=>{save.rpgUI=rp.checked;writeSave();applyUiSkin()};
   const s=$('shd');if(s)s.onchange=()=>{save.custom=true;save.shadows=s.checked;writeSave();applyShadows()};
   const fx=$('pfx');if(fx)fx.onchange=()=>{save.custom=true;save.fx=fx.checked;writeSave()};
   const ol=$('oln');if(ol)ol.onchange=()=>{save.custom=true;save.outline=ol.checked;writeSave()};
@@ -8320,6 +8381,37 @@ function boxName(g){
     (g.kind==='mat'?(MATS[g.base]||{}).name:(POTIONS[g.base]||{}).name)+' x'+g.qty;
 }
 let boxLast=[],boxBusy=false;
+/* 2 = jackpot, 1 = good, 0 = ordinary */
+function boxRank(g){
+  if((g.kind==='rune'&&g.base==='all')||(g.kind==='weapon'&&wTier(g.base)>=8)||(g.kind==='gold'&&g.qty>=400000))return 2;
+  return (g.kind==='weapon'||g.kind==='armor')&&wTier(g.base)>=5||(g.kind==='rune'&&g.grade>=3)||g.base==='core'||g.kind==='gold'?1:0;
+}
+const BOX_RC=['#6a9ad8','#b86bff','#ffc23a'];
+function boxEffect(kind,got){
+  const old=$('boxfx');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  const b=BOXES[kind],best=Math.max(0,...got.map(boxRank)),d=document.createElement('div');d.id='boxfx';
+  d.style.cssText='--c:'+b.col;
+  const ray=document.createElement('div');ray.className='ray';
+  const chest=document.createElement('div');chest.className='chest';chest.innerHTML='<i class="base"></i><i class="lid"></i><i class="lock"></i>';
+  const loot=document.createElement('div');loot.className='loot';
+  const ok=document.createElement('button');ok.className='btn';ok.textContent='건너뛰기';
+  for(const el of[ray,chest,loot,ok])d.appendChild(el);
+  document.body.appendChild(d);
+  let opened=false;
+  const close=()=>{clearTimeout(timer);try{document.body.removeChild(d)}catch(e){}};
+  const open=()=>{
+    if(opened)return;opened=true;clearTimeout(timer);
+    d.className='open';d.style.cssText='--c:'+BOX_RC[best];ok.textContent='확인';
+    sfx('boom');sfx('level');if(best===2)sfx('sparkle');
+    const n=balOn()?10:best===2?40:22;
+    for(let i=0;i<n;i++){const s=document.createElement('div'),a=Math.random()*TAU,r=80+Math.random()*170;s.className='spark';s.style.cssText='--x:'+(Math.cos(a)*r|0)+'px;--y:'+(Math.sin(a)*r|0)+'px';d.appendChild(s)}
+    loot.innerHTML=got.map((g,i)=>{const k=boxRank(g);return'<div class="drop'+(k===2?' big':'')+'" style="--r:'+BOX_RC[k]+';animation-delay:'+(.15+i*.11).toFixed(2)+'s">'+esc(boxName(g))+'</div>'}).join('');
+  };
+  ok.onclick=()=>{if(opened)close();else open()};chest.onclick=open;
+  sfx('tele');
+  const timer=setTimeout(open,1100);
+  return{open,close,el:d,loot};
+}
 function boxHtml(){
   let h='<div class="dim" style="margin-bottom:6px">골드로 여는 상자입니다. 확률은 아래에 적힌 그대로입니다.</div><div class="list" style="max-height:52vh">';
   for(const[k,b]of Object.entries(BOXES)){
@@ -8335,8 +8427,8 @@ UI.handlers.boxopen=async v=>{
   if(SES.pf.gold<b.price*q){UI.toast('골드가 부족합니다');return}
   if(q>1&&!(await UI.confirm(b.name+' '+q+'개를 '+fmtG(b.price*q)+'에 열까요?')))return;
   boxBusy=true;
-  try{const r=await API.call('box',k,q);boxLast=r.got;sfx('level');derive();UI.refreshHud();
-    for(const g of r.got)if((g.kind==='rune'&&g.base==='all')||(g.kind==='weapon'&&wTier(g.base)>=8))UI.toast('대박! '+boxName(g),3200);
+  try{const r=await API.call('box',k,q);boxLast=r.got;derive();UI.refreshHud();
+    boxEffect(k,r.got);
   }catch(e){UI.toast(errKo(e.message))}
   boxBusy=false;if(UI.rerender)UI.rerender();
 };
@@ -8421,7 +8513,7 @@ function towerEnter(f){
   towerArena().visible=true;TW.fx.stair.visible=false;resetMobs();
   P.x=0;P.z=TW_R-6;P.vx=P.vz=0;P.recall=0;cam.x=P.x;cam.z=P.z;P.hp=S.maxHp;
   if(!TW.box){
-    const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:15;background:rgba(20,10,40,.8);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;display:flex;gap:8px;align-items:center;white-space:nowrap';
+    const d=document.createElement('div');d.className='twhud';
     const s=document.createElement('span'),b=document.createElement('button');b.className='btn sm sec';b.textContent='포기';b.onclick=async()=>{if(await UI.confirm('리프트 탑에서 나갈까요?'))towerExit()};
     d.appendChild(s);d.appendChild(b);document.body.appendChild(d);TW.box=d;TW.txt=s;
     const v=document.createElement('div');v.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:14;background:#05020c;opacity:0;pointer-events:none';document.body.appendChild(v);TW.fade=v;
@@ -8476,6 +8568,17 @@ async function towerReport(){
   }catch(e){if(/TOO_FAST/.test(e.message)){TW.ph='clear';TW.wait=1}else towerExit(errKo(e.message))}
 }
 
+/* the tower's own window: banner, record plaques, a rule scroll, floor gates and the hall of fame */
+function towerWindowHtml(tw,lv){
+  let h='<div class="twr"><h3>리프트 탑</h3><div class="orn"></div><div class="plq"><div><b>'+tw.best+'</b><span>최고 기록(층)</span></div><div><b>'+tw.paid+'</b><span>오늘 보상 받은 층</span></div></div>'+
+    '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 층 보상은 하루 한 번, 60층까지<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
+  if(lv<TOWER_LV)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 문을 열 수 있습니다.</div>';
+  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
+    h+='<div class="gates">'+show.map(f=>'<button class="gate" data-a="twgo" data-v="'+f+'"><b>'+f+'</b>층 입장</button>').join('')+'</div>'}
+  h+='<h3 style="font-size:15px;margin-top:14px">명예의 전당</h3><div class="orn"></div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rank'+(i?'':' top')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div style="text-align:center;color:#b9a9d0">아직 이름을 새긴 이가 없습니다.</div>');
+  return h+'</div>';
+}
+
 /* ---- challenge window: tower + today's bounties ---- */
 let chalBusy=false;
 async function openChallenge(tab0){
@@ -8487,11 +8590,7 @@ async function openChallenge(tab0){
     const lock=SES.pf.level<TOWER_LV?'<div class="red" style="margin:8px 0">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>':'';
     if(!tw||!bt)return h+'<div class="dim" style="margin-top:10px">불러오는 중…</div></div>';
     if(tab==='tower'){
-      h+='<div class="dim" style="margin:8px 0">혼자 올라갑니다. 층마다 '+TOWER_TIME+'초 안에 모두 처치하세요. 층 보상은 하루에 한 번씩, 60층까지 받습니다.<br>5층마다 핵·룬, 10층마다 심연의 정수, 25층마다 만물의 룬.</div>'+lock+
-        '<div>최고 기록 <b>'+tw.best+'층</b> · 오늘 보상 받은 층 <b>'+tw.paid+'</b></div>';
-      if(!lock){const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);
-        h+='<div class="row wrap" style="gap:6px;margin-top:8px">'+s.slice(-4).concat(s.length>4?[1]:[]).sort((a,b)=>a-b).map(f=>'<button class="btn sm '+(f===1?'':'sec')+'" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>'}
-      h+='<div style="font-weight:700;margin-top:10px">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div>'+(i+1)+'. '+esc(r.name)+' — '+r.best+'층</div>').join(''):'<div class="dim">아직 기록이 없습니다.</div>');
+      return towerWindowHtml(tw,SES.pf.level);
     }else{
       h+='<div class="dim" style="margin:8px 0">매일 자정에 바뀝니다. 필드에서 잡은 몬스터가 셉니다. 셋 다 받으면 룬 Ⅲ 3개를 더 줍니다.</div>'+lock;
       bt.list.forEach((q,i)=>{
@@ -9387,7 +9486,7 @@ function loop(now){
 
 async function boot(){
   showLoading('세계를 만드는 중…');await wait(60);   // let the loading screen paint before the heavy build
-  loadSave();setVol(save.vol);applyGfxMode();
+  loadSave();applyUiSkin();setVol(save.vol);applyGfxMode();
   scene.fog=new THREE.FogExp2(0x8fb4d8,.0052);
   sun.castShadow=!!save.shadows;renderer.shadowMap.enabled=!!save.shadows;
   buildWorld();try{buildLoginScene()}catch(e){console.error('login scene',e);LOGIN.g=null}initLogin();
@@ -9399,7 +9498,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>
