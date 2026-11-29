@@ -219,7 +219,7 @@ function onSnap(d){
 function netSnapshot(){
   if(!NET.on||!NET.party||NET.party.members.length<2||!isAuth())return;
   const A=allPos(),l=[];
-  for(const m of MOBS){if(m.dead||m.ghost||m.spawning)continue;let near=false;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<75*75){near=true;break}if(!near)continue;
+  for(const m of MOBS){if(m.dead||m.ghost||m.spawning||m.wb)continue;let near=false;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<75*75){near=true;break}if(!near)continue;
     l.push([m.id,MTYPES.indexOf(m.type),+m.x.toFixed(1),+m.z.toFixed(1),+m.face.toFixed(2),Math.max(1,Math.round(m.hp/m.maxHp*100)),m.ml,(m.elite?1:0)|(m.warn?2:0)|(m.bk?DGDEF[m.bk].bits:0)]);if(l.length>=44)break}
   netSend('es',{n:SES.name,l});
 }

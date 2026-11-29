@@ -459,7 +459,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
-      +'<div class="card"><b>조작</b><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>이동</span><span>W A S D</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>Q · E · R</span><span>대시</span><span>Space</span><span>물약</span><span>1 ~ 6</span><span>NPC</span><span>E 또는 F</span><span>가방 / 파티</span><span>I / P</span><span>채팅</span><span>Enter</span>')+'</div></div>'
+      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
@@ -471,6 +471,7 @@ function openSettings(){
   UI.handlers.tq=v=>{v=+v;if(save.treeQ===v)return;save.custom=true;save.treeQ=v;writeSave();UI.toast('나무·풀 모델을 바꾸는 중…');UI.rerender&&UI.rerender();setTimeout(()=>{try{buildWorld()}catch(e){console.error('rebuild',e)}UI.toast(v?'나무·풀: 정교하게':'나무·풀: 가볍게');UI.rerender&&UI.rerender()},60)};
   UI.handlers.logout=()=>{try{localStorage.removeItem('rw_sess')}catch(e){}location.reload()};
   UI.handlers.closeS=UI.close;
+  UI.handlers.keycfg=()=>openKeys();
 }
 function applyShadows(){renderer.shadowMap.enabled=!!save.shadows;sun.castShadow=!!save.shadows;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
 
@@ -488,16 +489,34 @@ function interact(){
   ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,quest:()=>openQuest(n.line)})[n.kind]();
 }
 
+/* ---------- key settings ---------- */
+function keyHud(){
+  const set=(el,t)=>{if(el)el.textContent=t},q=(e,s)=>e&&e.querySelector?e.querySelector(s):null;
+  for(const k of['dash','q','e','r','f']){set(q($('sk-'+k),'.kk'),keyLabel(k==='dash'?' ':k));if(k!=='dash')set(q($('tb-'+k),'.kk'),keyLabel(k))}
+  const qs=$('quick'),mn=$('menu');
+  if(qs&&qs.children)for(let i=0;i<qs.children.length;i++)set(q(qs.children[i],'.kk'),keyLabel(String(i+1)));
+  if(mn&&mn.children)MENU.forEach((b,i)=>{if(b[4])set(q(mn.children[i+1],'small'),keyLabel(b[4]))});
+}
+function openKeys(){
+  KEYB.wait=null;
+  UI.page('키 설정',()=>'<div class="dim" style="margin-bottom:8px">바꿀 항목을 누른 뒤 새 키를 누르세요. 이미 쓰는 키는 서로 맞바뀝니다. (Esc 취소 · 키보드 전용)</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">'
+    +KEY_ACTS.map(([a,n],i)=>'<div class="row sp card" style="padding:6px 10px"><span>'+n+'</span><button class="btn sm '+(KEYB.wait===a?'':'sec')+'" data-a="kbset" data-v="'+i+'">'+(KEYB.wait===a?'키 입력…':keyLabel(a))+'</button></div>').join('')
+    +'</div><div class="row" style="margin-top:10px"><button class="btn sec" data-a="kbreset">기본값으로</button><button class="btn" data-a="kbback" style="margin-left:auto">뒤로</button></div>');
+  UI.handlers.kbset=v=>{KEYB.wait=KEY_ACTS[+v][0];UI.rerender()};
+  UI.handlers.kbreset=()=>{KEYB.wait=null;save.binds={};writeSave();keyHud();UI.rerender()};
+  UI.handlers.kbback=()=>{KEYB.wait=null;openSettings()};
+}
+
 /* ---------- HUD ---------- */
-const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory],['people','파티','P',openParty],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily()]];
+const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','P',openParty,'p'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
 function buildHud(){
-  const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+b[2]+'</small></div>').join('');
+  const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+(b[4]?keyLabel(b[4]):b[2])+'</small></div>').join('');
   // desktop auto attack switch: leftmost icon, mouse only (no shortcut key)
   $('mauto').onclick=e=>{e.stopPropagation();if(UI.modal)return;save.auto=!save.auto;save.custom=true;writeSave();updateAutoBtn();UI.toast(save.auto?'자동 공격 켜짐':'자동 공격 꺼짐')};
   m.onclick=e=>{const t=e.target.closest('.mbtn');if(t&&t.dataset.i!=null&&!UI.modal)MENU[+t.dataset.i][3]()};
-  $('quick').innerHTML=POTION_ORDER.map((b,i)=>'<div class="qs" data-b="'+b+'" style="border-color:'+POTIONS[b].col+'55">'+ic('potion',POTIONS[b].col,26)+'<span class="kk">'+(i+1)+'</span><span class="ct"></span><div class="cdm"></div></div>').join('');
+  $('quick').innerHTML=POTION_ORDER.map((b,i)=>'<div class="qs" data-b="'+b+'" style="border-color:'+POTIONS[b].col+'55">'+ic('potion',POTIONS[b].col,26)+'<span class="kk">'+keyLabel(String(i+1))+'</span><span class="ct"></span><div class="cdm"></div></div>').join('');
   $('quick').onclick=e=>{const t=e.target.closest('.qs');if(t)usePotionKey(t.dataset.b)};
-  $('skills').innerHTML=['dash','q','e','r','f'].map(k=>'<div class="sk rdy" data-k="'+k+'" id="sk-'+k+'"><span class="ic0"></span><span class="kk">'+({dash:'Space',q:'Q',e:'E',r:'R',f:'F'})[k]+'</span><span class="nm"></span><div class="cdm"></div><div class="cdt"></div></div>').join('');
+  $('skills').innerHTML=['dash','q','e','r','f'].map(k=>'<div class="sk rdy" data-k="'+k+'" id="sk-'+k+'"><span class="ic0"></span><span class="kk">'+keyLabel(k==='dash'?' ':k)+'</span><span class="nm"></span><div class="cdm"></div><div class="cdt"></div></div>').join('');
   $('skills').onclick=e=>{const t=e.target.closest('.sk');if(!t)return;const k=t.dataset.k;if(k==='dash')doDash();else if(k!=='q')trySkill(k)};
   /* Q reacts to holding, so it fires on press instead of on click */
   $('skills').onpointerdown=e=>{const t=e.target.closest('.sk');if(t&&t.dataset.k==='q'){mv.q=true;mv.qp=e.pointerId;trySkill('q')}};
@@ -570,7 +589,7 @@ UI.hudTick=function(dt){
   {const zb=$('zone');const hide=!!(DG.on||DU.on);if(zb&&UI._zh!==hide){UI._zh=hide;zb.style.display=hide?'none':''}}
   const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+z.lo+'~'+z.hi:'안전 지대'}
   const n=nearNpc(),pr=$('prompt'),use=$('tb-use');
-  if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>E</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
+  if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>'+keyLabel('e')+'</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
   else{pr.classList.remove('show');if(use)use.classList.add('hidden')}
   UI.lastMini+=dt;if(UI.lastMini>(typeof balOn==='function'&&balOn()?.2:.12)){UI.lastMini=0;drawMini();updatePartyBars()}
 };
@@ -588,6 +607,8 @@ function drawMini(){
   const px=x=>ox+x*sc,pz=z=>oz+z*sc;
   g.fillStyle='#d9534f';for(const m of MOBS){if(m.dead)continue;if(m.golden){g.fillStyle='#ffd24a';g.fillRect(px(m.x)-4,pz(m.z)-4,8,8);g.fillStyle='#d9534f';continue}if(d2(m.x,m.z,P.x,P.z)<45*45){g.fillRect(px(m.x)-2,pz(m.z)-2,4,4)}}
   g.fillStyle='#6bd4ff';for(const k in NET.peers){const p=NET.peers[k];if(p.got){g.beginPath();g.arc(px(p.x),pz(p.z),4,0,TAU);g.fill()}}
+  if(WB.st&&WB.st.active&&wbSec()<WB_LEN&&wbSec()>=-5&&!DG.on){const D=WBDEF[WB.st.tier];let dx=(D.x-P.x)*sc,dz=(D.z-P.z)*sc;const l=Math.hypot(dx,dz),rm=cx-11;if(l>rm){dx*=rm/l;dz*=rm/l}
+    g.fillStyle='#000';g.beginPath();g.arc(cx+dx,cx+dz,11,0,TAU);g.fill();g.fillStyle=Math.sin(G.t*6)>0?'#ff3a3a':'#ffd24a';g.beginPath();g.arc(cx+dx,cx+dz,8,0,TAU);g.fill()}
   // dungeon entrances: ringed icon when in range, small dot on the rim toward far ones
   const rim=cx-11;
   for(const p of DGP){if(p.kind!=='portal')continue;

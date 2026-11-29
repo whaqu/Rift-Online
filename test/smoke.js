@@ -10,6 +10,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
 (async()=>{
   await g.boot();
+  g.WB.skew=(-3600*5-g.wbSec())*1000;   // keep the world boss window away from the other tests
   T(g.SES.mode==='local','falls back to local mode without network');
   g.initLogin();
   // register
@@ -714,6 +715,30 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       const n24=await lvNeed(24),n25=await lvNeed(25),n50=await lvNeed(50);T(n24===30+7*576&&n25===(30+7*625)*3&&n50===(30+7*2500)*6,'harder xp from lv25 '+[n24,n25,n50]);}
   }
   // developer tools guard (last: once tripped the game stays stopped)
+  { // world boss: 12:10 KST, shared hp, reward once
+    const W=g.WB,skewTo=s=>{W.skew=0;W.skew=(s-g.wbSec())*1000},lv=g.SES.pf.level,wait=async()=>{for(let i=0;i<6;i++){step(30,.1);await sleep(3)}};
+    g.UI.close();g.P.dead=false;skewTo(-3600);step(5);T(!W.mob,'no world boss outside the window');
+    if(lv>=10){
+      skewTo(5);W.poll=0;await wait();g.P.iframes=1e9;
+      T(W.mob&&W.st.active&&g.MOBS.includes(W.mob),'world boss appears at 12:10');
+      if(W.mob){
+        g.P.x=W.mob.x+5;g.P.z=W.mob.z;const hp0=W.st.hp;g.applyMobDmg2(W.mob,90000);W.poll=0;step(2);await sleep(5);
+        T(W.st.hp<hp0&&W.st.mine>0,'world boss damage is shared through the server');
+        g.P.iframes=0;for(let i=0;i<200;i++){g.P.iframes=1e9;g.frame(.05)}
+        const k='rw_local_db_v1',db=JSON.parse(localStorage.getItem(k)),gd=g.SES.pf.gold;db.wb.t[W.st.tier].hp=1;localStorage.setItem(k,JSON.stringify(db));
+        W.pend=50;W.poll=0;g.UI.close();await wait();
+        T(W.st.killed&&W.st.claimed&&g.SES.pf.gold>gd&&!W.mob,'world boss kill pays out once');g.UI.close();
+      }
+    }else console.log('world boss test skipped, lv',lv);
+    skewTo(-3600*5);W.st=null;g.UI.close();g.P.dead=false;g.P.hp=g.S.maxHp;
+  }
+  { // key settings: swap, dead default key, reset
+    g.UI.close();g.openSettings();g.UI.handlers.keycfg();T(g.UI.modal==='키 설정','key settings page opens');g.UI.close();
+    g.bindKey('q','z');T(g.keyMap('z')==='q'&&g.keyMap('q')===''&&g.keyLabel('q')==='Z','a skill key can be changed');
+    g.bindKey('e','z');T(g.keyMap('z')==='e'&&g.keyMap('e')==='q','a used key trades places');
+    T(!g.bindKey('q','escape'),'reserved keys are refused');
+    g.save.binds={};T(g.keyMap('q')==='q'&&g.keyMap('x')==='x','default keys');
+  }
   { // every region has its own dungeon: entry, scenery, waves, boss, offline rewards
     const ids=['meadow','forest','ember','crystal','storm','void','snow','desert','sky'],D=g.DG;
     T(ids.every(id=>g.DGP.some(p=>p.dg===id))&&new Set(ids.map(id=>g.DGDEF[id].zid)).size===9,'one portal per region');

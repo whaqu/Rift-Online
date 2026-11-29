@@ -20,7 +20,8 @@ const MDEF={
   mummy:{n:'미라',hpM:1.9,spd:2.4,r:.85,dmgM:1.4,mk:makeMummy,scale:1.1,col:0xd8c9a0,mat:'cloth',snd:'moan'},
   sentinel:{n:'성역 수호병',hpM:2.2,spd:3,r:.95,dmgM:1.4,mk:makeSentinel,scale:1.12,col:0xffe27a,mat:'metal',snd:'clank'},
   seraph:{n:'타락 세라핌',hpM:1,spd:3.2,r:.8,dmgM:1.2,mk:makeSeraph,fly:.9,scale:1.1,col:0xffe27a,mat:'holy',snd:'chime',cast:{kind:'rain',lo:8,hi:14,col:0xffe27a,cd:[3,4],wind:.9}},
-  dgboss:{n:'던전 보스',hpM:1,spd:4,r:1.8,dmgM:1.3,mk:()=>dgBossModel(),contact:true,col:0xffd24a,mat:'flesh',snd:'growl'}
+  dgboss:{n:'던전 보스',hpM:1,spd:4,r:1.8,dmgM:1.3,mk:()=>dgBossModel(),contact:true,col:0xffd24a,mat:'flesh',snd:'growl'},
+  wboss:{n:'월드 보스',hpM:1,spd:0,r:2.4,dmgM:1,mk:()=>makeSlime(0xffd24a),col:0xff7a3a,mat:'flesh',snd:'growl'}
 };
 const DYING=[];
 const MTYPES=Object.keys(MDEF);
@@ -55,7 +56,7 @@ function updateDying(dt){
   }
 }
 function resetMobs(){for(const m of MOBS)entG.remove(m.m.g);for(const q of DYING)entG.remove(q.g);DYING.length=0;MOBS.length=0;clearProjectiles()}
-function clearMobsNearTown(){for(const m of MOBS)if(Math.hypot(m.x,m.z)<38)removeMob(m,false);compactMobs()}
+function clearMobsNearTown(){for(const m of MOBS)if(!m.wb&&Math.hypot(m.x,m.z)<38)removeMob(m,false);compactMobs()}
 function compactMobs(){for(let i=MOBS.length-1;i>=0;i--)if(MOBS[i].dead)MOBS.splice(i,1)}
 
 /* ---------- authority helpers ---------- */
@@ -74,7 +75,7 @@ function spawnPack(A){
   for(let tries=0;tries<14;tries++){
     const a=rnd(0,TAU),r=rnd(22,40),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r,dist=Math.hypot(x,z);
     if(dist<24||dist>WORLD_R-4||blocked(x,z,1.6))continue;
-    const zn=zoneAt(x,z);if(!zn.id)continue;
+    const zn=zoneAt(x,z);if(!zn.id||(WB.mob&&!WB.mob.dead&&d2(x,z,WB.mob.x,WB.mob.z)<30*30))continue;
     let tooClose=false;for(const q of A)if(d2(x,z,q.x,q.z)<15*15)tooClose=true;if(tooClose)continue;
     const hw=huntInfo().on,gold=!hw&&zn.id>=1&&Math.random()<.014&&!MOBS.some(q=>q.golden&&!q.dead),elite=!gold&&Math.random()<(hw?.14:isNight()?.05:.035),type=gold?'slime':pick(zn.types),n=(elite||gold)?1:(MDEF[type].pack?rndi(MDEF[type].pack[0],MDEF[type].pack[1]):zn.id>=4?rndi(1,2):rndi(1,3));
     for(let i=0;i<n;i++){const px=x+rnd(-3,3),pz=z+rnd(-3,3);if(blocked(px,pz,1)||Math.hypot(px,pz)<22)continue;makeMobObj(mobSeq++,type,px,pz,Math.max(1,mobLevel(px,pz)),elite,false,gold)}
@@ -83,7 +84,7 @@ function spawnPack(A){
 }
 function updateSpawns(dt,A){
   spawnT-=dt;
-  for(const m of MOBS){if(m.dead||m.ghost)continue;let far=true;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<80*80){far=false;break}if(far)removeMob(m,false)}
+  for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;let far=true;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<80*80){far=false;break}if(far)removeMob(m,false)}
   if(!A.some(q=>Math.hypot(q.x,q.z)>=22))return;
   const cap=Math.min(50,18*A.length);let n=0;for(const m of MOBS)if(!m.dead)n++;
   if(n<cap&&spawnT<=0){spawnPack(A);spawnT=.12}
@@ -92,6 +93,7 @@ function updateSpawns(dt,A){
 /* ---------- damage application (authority) ---------- */
 function applyMobDmg(m,d,kk,by){
   if(m.dead||m.spawning)return;
+  if(m.wb){wbHit(d);m.flash=.09;return}
   if(m.dg){const w=by||SES.name;DG.dmg[w]=(DG.dmg[w]||0)+Math.max(0,Math.min(d,m.hp))}
   m.hp-=d;m.flash=.09;m.aggro=by||null;
   if(kk&&(kk.kx||kk.kz)){const l=Math.hypot(kk.kx,kk.kz)||1;m.lx=kk.kx/l;m.lz=kk.kz/l}
@@ -99,7 +101,7 @@ function applyMobDmg(m,d,kk,by){
   if(m.hp<=0)killMob(m);
 }
 function killMob(m){
-  if(m.dead)return;m.dead=true;retire(m,m.elite?.5:.28);
+  if(m.dead||m.wb)return;m.dead=true;retire(m,m.elite?.5:.28);
   sfxAt(m.elite?'die_big':(m.def.mat==='slime'||m.type==='bomber')?'pop':'die',m.x,m.z);if(m.elite)hitStop(.09);
   burst(m.x,1.2,m.z,m.elite?44:14,m.def.col,8,.7,8);burst(m.x,1.2,m.z,6,0xffffff,5,.4,6);flashDisc(m.x,m.z,m.r*1.6,m.def.col,.3);shockRing(m.x,m.z,m.r*2.4,m.def.col,.3);
   if(m.elite){shockRing(m.x,m.z,6,0xffd24a,.6);cam.shake=Math.max(cam.shake,.5);sfx('boom')}
@@ -311,10 +313,10 @@ function updateMobs(dt){
   if(auth){
     const A=allPos(),T=targets();
     if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A);
-    for(const m of MOBS){if(m.dead||m.ghost)continue;updateMobAuth(m,dt,T)}
+    for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;updateMobAuth(m,dt,T)}
     // soft separation
-    for(let i=0;i<MOBS.length;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost)continue;
-      for(let j=i+1;j<MOBS.length;j++){const b=MOBS[j];if(b.dead||b.fly||b.ghost)continue;const dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>3||Math.abs(dz)>3)continue;
+    for(let i=0;i<MOBS.length;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
+      for(let j=i+1;j<MOBS.length;j++){const b=MOBS[j];if(b.dead||b.fly||b.ghost||b.wb)continue;const dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>3||Math.abs(dz)>3)continue;
         const rr=(a.r+b.r)*.85,dd=dx*dx+dz*dz;if(dd<rr*rr&&dd>1e-5){const d=Math.sqrt(dd),k=(rr-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}}
   }else{
     for(const m of MOBS){if(!m.ghost||m.dead)continue;

@@ -675,12 +675,30 @@ const keys={},mouse={x:innerWidth/2,y:innerHeight/2,down:false,gx:0,gz:1},mv={x:
 const downAs={};
 /* letters and digits are named by the physical key, so WASD / QERF also work while the IME is in Korean */
 const keyName=e=>/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():/^Digit[0-9]$/.test(e.code)?e.code[5]:String(e.key).toLowerCase();
+/* key settings: the game keeps using the default names; a physical key is translated to the action's default name */
+const KEY_ACTS=[['w','위로 이동'],['s','아래로 이동'],['a','왼쪽 이동'],['d','오른쪽 이동'],['q','스킬 Q'],['e','스킬 E · NPC'],['r','스킬 R'],['f','스킬 F · NPC'],[' ','대시'],['c','마을 귀환'],['i','가방'],['p','파티'],['j','일일'],['1','물약 칸 1'],['2','물약 칸 2'],['3','물약 칸 3'],['4','물약 칸 4'],['5','물약 칸 5'],['6','물약 칸 6']];
+const KEY_BAN=['escape','enter','alt','meta','tab','process','unidentified','dead','capslock','hangulmode','hanjamode'];
+const KEYB={wait:null};
+const keyOf=a=>save.binds&&save.binds[a]||a;
+function keyMap(raw){for(const[a]of KEY_ACTS)if(keyOf(a)===raw)return a;return KEY_ACTS.some(x=>x[0]===raw)?'':raw}
+const keyLabel=a=>{const k=keyOf(a);return k===' '?'Space':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1)};
+/* a key already in use trades places with the one being changed */
+function bindKey(a,k){
+  if(KEY_BAN.includes(k))return false;
+  const old=keyOf(a),b=Object.assign({},save.binds),other=KEY_ACTS.find(x=>x[0]!==a&&keyOf(x[0])===k);
+  b[a]=k;if(other)b[other[0]]=old;for(const x in b)if(b[x]===x)delete b[x];
+  save.binds=b;writeSave();return true;
+}
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
-  const k=keyName(e);if(e.code)downAs[e.code]=k;if(k===' '||k==='tab'||k.startsWith('arrow'))e.preventDefault();
-  if(!keys[k]){keys[k]=true;if(window.onKeyPress)window.onKeyPress(k,e)}
+  if(KEYB.wait){
+    if(UI.modal==='키 설정'){e.preventDefault();const k=keyName(e),a=KEYB.wait;if(k==='escape'||bindKey(a,k)){KEYB.wait=null;keyHud();UI.rerender&&UI.rerender()}return}
+    KEYB.wait=null;
+  }
+  const raw=keyName(e),k=keyMap(raw);if(e.code)downAs[e.code]=k;if(k===' '||k==='tab'||k.startsWith('arrow'))e.preventDefault();
+  if(k&&!keys[k]){keys[k]=true;if(window.onKeyPress)window.onKeyPress(k,e)}
 });
-function keyReleased(e){keys[String(e.key).toLowerCase()]=false;const k=downAs[e.code];if(k){keys[k]=false;delete downAs[e.code]}if(e.code==='KeyQ')keys.q=false}
+function keyReleased(e){keys[keyMap(String(e.key).toLowerCase())]=false;const k=downAs[e.code];if(k!=null){keys[k]=false;delete downAs[e.code]}if(keyMap(keyName(e))==='q')keys.q=false}
 addEventListener('keyup',keyReleased);
 /* drop everything held when the release may never arrive */
 function releaseAll(){for(const k in keys)keys[k]=false;mouse.down=false;mv.q=false;mv.qp=null;mv.qt=null}
@@ -1911,6 +1929,32 @@ const LocalAPI=(()=>{
       wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
     },
+    wbSync(n,t,dmg){
+      rd();const a=auth(n,t);if(a.level<WB_MIN)E('LOW_LEVEL');
+      const d=today(),sec=Math.floor(wbSec()),act=sec>=0&&sec<WB_LEN;if(!db.wb||db.wb.d!==d)db.wb={d,t:{},m:{}};
+      let me=db.wb.m[n];const tr=me?me.tier:a.level>=WB_HI?2:1,unit=tr===2?6000000:250*a.level*a.level;
+      if(act&&!db.wb.t[tr])db.wb.t[tr]={hp:unit,max:unit,n:0};
+      const b=db.wb.t[tr];let add=Math.max(0,Math.floor(dmg||0));const cap=tr===2?200000:8000;
+      if(b&&act&&add>0&&b.hp>0){
+        if(!me){const own=tr===2?(b.n?4000000:6000000):b.n?Math.round(unit*.7):unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
+        add=Math.min(add,me.ts?Math.floor(cap*Math.min(10,(Date.now()-me.ts)/1000)):cap*3,b.hp);me.dmg+=add;me.ts=Date.now();b.hp-=add;
+      }
+      wr();
+      const list=Object.entries(db.wb.m).filter(([,x])=>x.tier===tr).sort((p,q)=>q[1].dmg-p[1].dmg);
+      return{tier:tr,active:act&&(!b||b.hp>0),left:act?WB_LEN-sec:0,hp:b?b.hp:unit,max:b?b.max:unit,killed:!!b&&b.hp<=0,mine:me?me.dmg:0,rank:me?list.findIndex(x=>x[0]===n)+1:0,claimed:!!(me&&me.claimed),top:list.slice(0,5).map(([k,x])=>[k,x.dmg])};
+    },
+    wbClaim(n,t){
+      rd();const a=auth(n,t),w=db.wb,me=w&&w.d===today()&&w.m[n];if(!me)E('NO_RUN');if(me.claimed)E('BAD_ARGS');
+      const b=w.t[me.tier];if(b.hp>0||me.dmg<Math.floor(b.max/100))E('NO_RUN');me.claimed=true;
+      const rk=1+Object.values(w.m).filter(x=>x.tier===me.tier&&x.dmg>me.dmg).length,hi=me.tier===2,rw=[];
+      const gd=(hi?[120000,80000,60000,50000,40000]:[15000,10000,8000,6000,5000])[Math.min(rk,5)-1];a.gold+=gd;rw.push({t:'gold',n:gd});
+      if(n!==LOCAL_SEMI){
+        const pot=hi?'hp3':'hp2',pn=hi?10:5;give(n,'potion',pot,pn);rw.push({t:'potion',base:pot,n:pn});
+        if(hi)for(let i=0;i<2;i++){const er=REGION_RUNE[Math.floor(rnd01()*9)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
+        if(rk===1){const cn=hi?2:1,rb=hi?'sky':'meadow';give(n,'mat','core',cn);give(n,'rune',rb,1,2);rw.push({t:'mat',base:'core',n:cn},{t:'rune',base:rb,g:2,n:1})}
+      }
+      wr();return{rewards:rw,rank:rk,profile:pf(a)};
+    },
     gather(n,t,weed,wood){
       rd();const a=auth(n,t);const lv0=gatLvOf(a.gat_xp||0),ch=gatDouble(lv0);
       let tk=Math.min(40,(a.gat_tk==null?40:a.gat_tk)+(Date.now()-(a.gat_ts||Date.now()))/1000*4);
@@ -2052,11 +2096,11 @@ const LocalAPI=(()=>{
 
 /* ---------- unified client wrapper ---------- */
 const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
-  aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',dgEnd:'rw_dungeon_end'};
+  aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
 const ARGS={
   duelLose:a=>({p_winner:a[0],p_id:a[1]}),
   claim:(a)=>({p_kills:a[0]}),buy:a=>({p_base:a[0],p_qty:a[1]}),sell:a=>({p_item:a[0],p_qty:a[1]}),gather:a=>({p_weed:a[0],p_wood:a[1]}),equip:a=>({p_item:a[0]}),usePotion:a=>({p_base:a[0]}),
-  enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
+  enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
   aucCancel:a=>({p_id:a[0]}),aucBuy:a=>({p_id:a[0]}),tradeOpen:a=>({p_target:a[0]}),tradeGet:a=>({p_id:a[0]}),tradeSet:a=>({p_id:a[0],p_gold:a[1],p_items:a[2]}),
   tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
   hiddenLearn:a=>({p_item:a[0]}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})
@@ -4098,7 +4142,7 @@ function runEnemyEvent(ev){
       addFx(ev.w,k=>{g.position.y=26*(1-k*k)+.6;g.rotation.x=k*7},()=>entG.remove(g))}
     telegraph(ev.x,ev.z,ev.r,ev.w,()=>{
       shockRing(ev.x,ev.z,ev.r+.8,ev.c||0xff7a3a,.4);flashDisc(ev.x,ev.z,ev.r,ev.c||0xff5a1a,.35);burst(ev.x,1,ev.z,26,ev.c||0xff8a3a,10,.6,8);sfx('boom');cam.shake=Math.max(cam.shake,.4);
-      if(d2(ev.x,ev.z,P.x,P.z)<(ev.r+P.r)*(ev.r+P.r))hurtPlayer(ev.d,ev.x,ev.z,!!ev.met);
+      if(d2(ev.x,ev.z,P.x,P.z)<(ev.r+P.r)*(ev.r+P.r))hurtPlayer(ev.d,ev.x,ev.z,!!(ev.met||ev.pure));
     },ev.c||0xff3a4a);
   }
 }
@@ -4166,7 +4210,8 @@ const MDEF={
   mummy:{n:'미라',hpM:1.9,spd:2.4,r:.85,dmgM:1.4,mk:makeMummy,scale:1.1,col:0xd8c9a0,mat:'cloth',snd:'moan'},
   sentinel:{n:'성역 수호병',hpM:2.2,spd:3,r:.95,dmgM:1.4,mk:makeSentinel,scale:1.12,col:0xffe27a,mat:'metal',snd:'clank'},
   seraph:{n:'타락 세라핌',hpM:1,spd:3.2,r:.8,dmgM:1.2,mk:makeSeraph,fly:.9,scale:1.1,col:0xffe27a,mat:'holy',snd:'chime',cast:{kind:'rain',lo:8,hi:14,col:0xffe27a,cd:[3,4],wind:.9}},
-  dgboss:{n:'던전 보스',hpM:1,spd:4,r:1.8,dmgM:1.3,mk:()=>dgBossModel(),contact:true,col:0xffd24a,mat:'flesh',snd:'growl'}
+  dgboss:{n:'던전 보스',hpM:1,spd:4,r:1.8,dmgM:1.3,mk:()=>dgBossModel(),contact:true,col:0xffd24a,mat:'flesh',snd:'growl'},
+  wboss:{n:'월드 보스',hpM:1,spd:0,r:2.4,dmgM:1,mk:()=>makeSlime(0xffd24a),col:0xff7a3a,mat:'flesh',snd:'growl'}
 };
 const DYING=[];
 const MTYPES=Object.keys(MDEF);
@@ -4201,7 +4246,7 @@ function updateDying(dt){
   }
 }
 function resetMobs(){for(const m of MOBS)entG.remove(m.m.g);for(const q of DYING)entG.remove(q.g);DYING.length=0;MOBS.length=0;clearProjectiles()}
-function clearMobsNearTown(){for(const m of MOBS)if(Math.hypot(m.x,m.z)<38)removeMob(m,false);compactMobs()}
+function clearMobsNearTown(){for(const m of MOBS)if(!m.wb&&Math.hypot(m.x,m.z)<38)removeMob(m,false);compactMobs()}
 function compactMobs(){for(let i=MOBS.length-1;i>=0;i--)if(MOBS[i].dead)MOBS.splice(i,1)}
 
 /* ---------- authority helpers ---------- */
@@ -4220,7 +4265,7 @@ function spawnPack(A){
   for(let tries=0;tries<14;tries++){
     const a=rnd(0,TAU),r=rnd(22,40),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r,dist=Math.hypot(x,z);
     if(dist<24||dist>WORLD_R-4||blocked(x,z,1.6))continue;
-    const zn=zoneAt(x,z);if(!zn.id)continue;
+    const zn=zoneAt(x,z);if(!zn.id||(WB.mob&&!WB.mob.dead&&d2(x,z,WB.mob.x,WB.mob.z)<30*30))continue;
     let tooClose=false;for(const q of A)if(d2(x,z,q.x,q.z)<15*15)tooClose=true;if(tooClose)continue;
     const hw=huntInfo().on,gold=!hw&&zn.id>=1&&Math.random()<.014&&!MOBS.some(q=>q.golden&&!q.dead),elite=!gold&&Math.random()<(hw?.14:isNight()?.05:.035),type=gold?'slime':pick(zn.types),n=(elite||gold)?1:(MDEF[type].pack?rndi(MDEF[type].pack[0],MDEF[type].pack[1]):zn.id>=4?rndi(1,2):rndi(1,3));
     for(let i=0;i<n;i++){const px=x+rnd(-3,3),pz=z+rnd(-3,3);if(blocked(px,pz,1)||Math.hypot(px,pz)<22)continue;makeMobObj(mobSeq++,type,px,pz,Math.max(1,mobLevel(px,pz)),elite,false,gold)}
@@ -4229,7 +4274,7 @@ function spawnPack(A){
 }
 function updateSpawns(dt,A){
   spawnT-=dt;
-  for(const m of MOBS){if(m.dead||m.ghost)continue;let far=true;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<80*80){far=false;break}if(far)removeMob(m,false)}
+  for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;let far=true;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<80*80){far=false;break}if(far)removeMob(m,false)}
   if(!A.some(q=>Math.hypot(q.x,q.z)>=22))return;
   const cap=Math.min(50,18*A.length);let n=0;for(const m of MOBS)if(!m.dead)n++;
   if(n<cap&&spawnT<=0){spawnPack(A);spawnT=.12}
@@ -4238,6 +4283,7 @@ function updateSpawns(dt,A){
 /* ---------- damage application (authority) ---------- */
 function applyMobDmg(m,d,kk,by){
   if(m.dead||m.spawning)return;
+  if(m.wb){wbHit(d);m.flash=.09;return}
   if(m.dg){const w=by||SES.name;DG.dmg[w]=(DG.dmg[w]||0)+Math.max(0,Math.min(d,m.hp))}
   m.hp-=d;m.flash=.09;m.aggro=by||null;
   if(kk&&(kk.kx||kk.kz)){const l=Math.hypot(kk.kx,kk.kz)||1;m.lx=kk.kx/l;m.lz=kk.kz/l}
@@ -4245,7 +4291,7 @@ function applyMobDmg(m,d,kk,by){
   if(m.hp<=0)killMob(m);
 }
 function killMob(m){
-  if(m.dead)return;m.dead=true;retire(m,m.elite?.5:.28);
+  if(m.dead||m.wb)return;m.dead=true;retire(m,m.elite?.5:.28);
   sfxAt(m.elite?'die_big':(m.def.mat==='slime'||m.type==='bomber')?'pop':'die',m.x,m.z);if(m.elite)hitStop(.09);
   burst(m.x,1.2,m.z,m.elite?44:14,m.def.col,8,.7,8);burst(m.x,1.2,m.z,6,0xffffff,5,.4,6);flashDisc(m.x,m.z,m.r*1.6,m.def.col,.3);shockRing(m.x,m.z,m.r*2.4,m.def.col,.3);
   if(m.elite){shockRing(m.x,m.z,6,0xffd24a,.6);cam.shake=Math.max(cam.shake,.5);sfx('boom')}
@@ -4457,10 +4503,10 @@ function updateMobs(dt){
   if(auth){
     const A=allPos(),T=targets();
     if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A);
-    for(const m of MOBS){if(m.dead||m.ghost)continue;updateMobAuth(m,dt,T)}
+    for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;updateMobAuth(m,dt,T)}
     // soft separation
-    for(let i=0;i<MOBS.length;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost)continue;
-      for(let j=i+1;j<MOBS.length;j++){const b=MOBS[j];if(b.dead||b.fly||b.ghost)continue;const dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>3||Math.abs(dz)>3)continue;
+    for(let i=0;i<MOBS.length;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
+      for(let j=i+1;j<MOBS.length;j++){const b=MOBS[j];if(b.dead||b.fly||b.ghost||b.wb)continue;const dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>3||Math.abs(dz)>3)continue;
         const rr=(a.r+b.r)*.85,dd=dx*dx+dz*dz;if(dd<rr*rr&&dd>1e-5){const d=Math.sqrt(dd),k=(rr-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}}
   }else{
     for(const m of MOBS){if(!m.ghost||m.dead)continue;
@@ -6341,6 +6387,7 @@ function dgRwText(r){
   if(r.t==='weapon')return '무기 · '+wName(r.base);
   if(r.t==='potion')return (POTIONS[r.base]?POTIONS[r.base].name:r.base)+' x'+r.n;
   if(r.t==='rune')return (RUNES[r.base]?RUNES[r.base].name:r.base)+(r.base==='all'?'':' '+(RUNE_G[r.g]||''))+' x'+r.n;
+  if(r.t==='mat')return (MATS[r.base]?MATS[r.base].name:r.base)+' x'+r.n;
   return '';
 }
 function dgRwCard(r){
@@ -6350,6 +6397,7 @@ function dgRwCard(r){
   else if(r.t==='weapon'){col=gcol(r.base);ico=ic(WICON[wCls(r.base)],col,26);nm=wName(r.base);sub='무기'}
   else if(r.t==='potion'){const p=POTIONS[r.base]||{};col=p.col||'#ff5a6a';ico=ic('potion',col,26);nm=(p.name||r.base)+' x'+r.n;sub='물약'}
   else if(r.t==='rune'){const q=RUNES[r.base]||{};col=q.col||'#fff';ico=ic('gem',col,26);nm=(q.name||r.base)+(r.base==='all'?'':' '+(RUNE_G[r.g]||''))+' x'+r.n;sub='룬'}
+  else if(r.t==='mat'){const q=MATS[r.base]||{};col=q.col||'#fff';ico=ic(q.icon||'leaf',col,26);nm=(q.name||r.base)+' x'+r.n;sub='재료'}
   return '<div class="rc" style="--cc:'+col+'">'+ico+'<div style="color:'+col+';font-weight:800;margin-top:4px">'+esc(nm)+'</div><small>'+sub+'</small></div>';
 }
 function dgResults(){
@@ -6982,6 +7030,106 @@ function duelFocus(){
   return a&&b&&a.got&&b.got?{x:(a.x+b.x)/2,z:(a.z+b.z)/2}:DU;
 }
 
+/* ---------------- world boss: every day 12:10~12:20 (KST). Lv.10~49 and Lv.50+ each have their own boss with a server-shared hp.
+   Each client draws a standing boss and its own attacks; damage is reported every 2 s and the server decides hp / ranking / rewards. ---------------- */
+const WB_MIN=10,WB_HI=50,WB_LEN=600;
+const WBDEF={
+  1:{name:'초원의 폭군',lv:25,x:0,z:-45,where:'마을 북쪽 길',model:'forest',at:'skel',sc:3.2,r:2.2,col:0x7fe0d0,cd:3.4,tel:1.25,n:4,nova:12,hit:{slam:.22,rain:.14,shot:.1}},
+  2:{name:'멸망의 거신',lv:99,x:0,z:45,where:'마을 남쪽 길',model:'void',at:'phantom',sc:4,r:2.6,col:0xff3a5a,cd:1.7,tel:.9,n:9,nova:28,hit:{slam:.75,rain:.6,shot:.35,met:.92},met:11}
+};
+const WB={st:null,mob:null,pend:0,sent:0,poll:0,busy:false,atk:2,met:6,pi:0,day:'',said:{},first:false,claiming:false,noClaim:false,skew:0,el:null,hud:'',seen:false};
+const wbNow=()=>Date.now()+WB.skew+9*3600e3;
+const wbSec=()=>(wbNow()%864e5)/1000-43800;   /* seconds since 12:10 KST */
+const wbHp=()=>WB.st?Math.max(0,WB.st.hp-WB.pend-WB.sent):0;
+function wbHit(d){if(WB.st&&WB.st.active)WB.pend+=Math.max(0,d)}
+function wbRemove(fx){const m=WB.mob;WB.mob=null;if(!m||m.dead||!MOBS.includes(m))return;removeMob(m,false);if(fx){pillar(m.x,m.z,0xffd24a,26,1.2);boom(m.x,m.z,10,m.def.col,1);sfx('level')}}
+function wbSpawn(){
+  const tier=WB.st.tier,D=WBDEF[tier];
+  for(const m of MOBS)if(!m.dead&&d2(m.x,m.z,D.x,D.z)<28*28)removeMob(m,false);
+  const mk=MDEF.wboss.mk;MDEF.wboss.mk=DGDEF[D.model].model;
+  let m;try{m=makeMobObj(mobSeq++,'wboss',D.x,D.z,D.lv,false,false,false)}finally{MDEF.wboss.mk=mk}
+  m.wb=tier;m.bn=D.name;m.at=D.at;m.scale=D.sc;m.r=D.r;m.spd=0;m.dmg=0;m.fly=0;m.maxHp=WB.st.max;m.hp=wbHp();
+  const gl=glow(D.col,tier===2?7:5,.45);gl.position.set(0,1.4,0);m.m.g.add(gl);
+  WB.mob=m;WB.atk=2.5;WB.met=7;shockRing(D.x,D.z,12,D.col,.8);
+}
+async function wbSync(){
+  if(WB.busy)return;WB.busy=true;
+  const send=Math.floor(WB.pend);WB.pend-=send;WB.sent=send;
+  try{
+    const r=await API.call('wbSync',send);WB.sent=0;
+    WB.st=r;if(!r.active)WB.pend=0;
+  }catch(e){WB.pend+=send;WB.sent=0}
+  finally{WB.busy=false}
+}
+async function wbClaim(){
+  WB.claiming=true;
+  try{
+    const r=await API.call('wbClaim');
+    if(WB.st)WB.st.claimed=true;
+    derive();UI.refreshHud();sfx('level');
+    const st=WB.st||{top:[]};
+    UI.page('월드 보스 처치!',()=>'<div id="dgres" style="--mc:#ffd24a"><div class="rk"><b>'+r.rank+'</b><div>'+(r.rank===1?'기여도 1위! 최고의 활약':r.rank+'위 · 수고하셨습니다')+'</div></div><div class="rw">'+(r.rewards||[]).map(dgRwCard).join('')+'</div><div class="dim" style="margin:12px 0 4px;text-align:center">기여도 순위</div>'+(st.top||[]).map(x=>'<div class="sr'+(x[0]===SES.name?' me':'')+'"><span>'+esc(x[0])+'</span><span>'+fmtN(x[1])+'</span></div>').join('')+'</div>');
+    if(!DGH.el){dgHud(true);dgHud(false)}   /* the result cards use the dungeon style sheet */
+  }catch(e){WB.noClaim=true}
+  finally{WB.claiming=false}
+}
+/* the boss never moves; it only turns, and attacks whoever is near (this client's player) */
+function wbAttack(m,dt){
+  const D=WBDEF[m.wb],h=D.hit,dist=Math.hypot(P.x-m.x,P.z-m.z);
+  if(P.dead||dist>40)return;
+  const rage=m.hp<m.maxHp*.35?.7:1,hp=S.maxHp,col=D.col;
+  const circle=(x,z,r,w,f,met)=>runEnemyEvent({t:'x',x,z,r,w,d:Math.round(hp*f),c:met?0xff5a1a:col,pure:1,met:met?1:0});
+  if(D.met){WB.met-=dt;if(WB.met<=0){WB.met=D.met*rage;circle(P.x,P.z,4.5,1.5,h.met,true);for(let i=0;i<6;i++){const a=rnd(0,TAU),r=rnd(5,11);circle(P.x+Math.cos(a)*r,P.z+Math.sin(a)*r,4.5,1.6+i*.12,h.met,true)}runEnemyEvent({t:'v',x:m.x,z:m.z,n:'howl'})}}
+  WB.atk-=dt;if(WB.atk>0)return;WB.atk=D.cd*rage;m.warn=true;m.st=D.tel;m.state='wind';
+  const pat=['slam','rain','nova'][WB.pi++%3];runEnemyEvent({t:'v',x:m.x,z:m.z,n:'growl'});
+  if(pat==='slam'){circle(m.x,m.z,m.wb===2?10:7.5,D.tel,h.slam);if(dist>8)circle(P.x,P.z,3.4,D.tel+.2,h.rain)}
+  else if(pat==='rain'){circle(P.x,P.z,3.2,D.tel,h.rain);for(let i=1;i<D.n;i++)circle(P.x+rnd(-8,8),P.z+rnd(-8,8),3,D.tel+i*.12,h.rain)}
+  else{const o=rnd(0,TAU);for(let i=0;i<D.nova;i++){const a=o+i/D.nova*TAU;spawnEB(m.x+Math.sin(a)*(m.r+.5),m.z+Math.cos(a)*(m.r+.5),a,m.wb===2?11:8,Math.round(hp*h.shot/Math.max(.2,1-S.armor)),col,3.5,true)}}
+}
+function wbHud(show){
+  if(!WB.el){if(!show)return;const e=document.createElement('div');e.id='wbh';e.style.cssText='position:fixed;top:92px;left:50%;transform:translateX(-50%);width:min(360px,70vw);z-index:18;pointer-events:none;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;display:none';document.body.appendChild(e);WB.el=e}
+  WB.el.style.display=show?'block':'none';if(!show)return;
+  const st=WB.st,D=WBDEF[st.tier],hp=wbHp(),pct=Math.max(0,hp/st.max*100),left=Math.max(0,WB_LEN-Math.floor(wbSec()));
+  const h='<b style="font-size:14px;color:'+hex6(D.col)+'">월드 보스 · '+D.name+'</b> <span>'+D.where+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</span>'
+    +'<div style="height:9px;margin:3px 0;background:rgba(0,0,0,.7);border:1px solid #cbb27a;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+pct.toFixed(1)+'%;background:#e0301a"></div></div>'
+    +'<div>'+fmtN(hp)+' / '+fmtN(st.max)+(st.mine?' · 내 순위 '+st.rank+'위':'')+'</div>';
+  if(h!==WB.hud){WB.hud=h;WB.el.innerHTML=h}
+}
+function wbUpdate(dt){
+  if(!SES.pf||SES.pf.level<WB_MIN){if(WB.mob)wbRemove(false);wbHud(false);return}
+  const sec=wbSec(),day=new Date(wbNow()).toISOString().slice(0,10),who=SES.name+day;
+  if(WB.day!==who){WB.day=who;WB.st=null;WB.said={};WB.first=false;WB.noClaim=false;WB.seen=false;WB.pend=WB.sent=0}
+  const D=WBDEF[SES.pf.level>=WB_HI?2:1];
+  if(sec>=-60&&sec<0&&!WB.said.soon){WB.said.soon=true;UI.toast('1분 뒤 '+D.where+'에 월드 보스가 나타납니다!',4000)}
+  const near=sec>=-5&&sec<WB_LEN+30;
+  WB.poll-=dt;
+  /* while the event runs: every 2 s (sooner for the last blow). Afterwards: once, to collect an unclaimed reward */
+  if(near||(sec>0&&!WB.first)){
+    if(WB.poll<=0||(WB.mob&&wbHp()<=0&&WB.poll<=1.4)){WB.poll=2;WB.first=true;wbSync()}
+  }
+  const st=WB.st,away=DG.on||DU.on;
+  const on=!!(st&&st.active&&sec>=-5&&sec<WB_LEN);
+  if(on){
+    if(!WB.said.on){WB.said.on=true;WB.seen=true;UI.toast('월드 보스 '+WBDEF[st.tier].name+' 출현! ('+WBDEF[st.tier].where+')',5000);sfx('boom')}
+    if(!away&&(!WB.mob||WB.mob.dead||!MOBS.includes(WB.mob)))wbSpawn();
+  }else{
+    if(WB.mob)wbRemove(!!(st&&st.killed));
+    if(WB.seen&&st&&sec>=WB_LEN&&!st.killed){WB.seen=false;UI.toast('월드 보스가 사라졌습니다',4000)}
+  }
+  if(st&&st.killed&&st.mine>=st.max/100&&!st.claimed&&!WB.noClaim&&!WB.claiming&&!away&&!UI.modal&&P&&!P.dead)wbClaim();
+  const m=WB.mob;
+  if(m&&!m.dead&&!away){
+    if(m.spawning){m.sp-=dt;if(m.sp<=0)m.spawning=false}
+    m.age+=dt;m.x=m.tx=WBDEF[m.wb].x;m.z=m.tz=WBDEF[m.wb].z;m.kx=m.kz=0;m.freeze=0;if(m.flash>0)m.flash-=dt;
+    if(m.burnT>0){m.burnT-=dt;wbHit(m.burnD*dt)}
+    m.maxHp=st.max;m.hp=Math.max(1,wbHp());
+    if(m.warn){m.st-=dt;if(m.st<=0){m.warn=false;m.state='chase'}}
+    if(!P.dead)faceM(m,P.x-m.x,P.z-m.z,dt,4);
+    if(!m.spawning)wbAttack(m,dt);
+  }
+  wbHud(on&&!away);
+}
+
 /* ---------------- UI ---------------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const UI={modal:null,rerender:null,sel:null,toastT:0,vgT:0,lastHud:0,lastMini:0,chatLines:[],trade:null,tradeTimer:0};
@@ -7443,7 +7591,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
-      +'<div class="card"><b>조작</b><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>이동</span><span>W A S D</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>Q · E · R</span><span>대시</span><span>Space</span><span>물약</span><span>1 ~ 6</span><span>NPC</span><span>E 또는 F</span><span>가방 / 파티</span><span>I / P</span><span>채팅</span><span>Enter</span>')+'</div></div>'
+      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
@@ -7455,6 +7603,7 @@ function openSettings(){
   UI.handlers.tq=v=>{v=+v;if(save.treeQ===v)return;save.custom=true;save.treeQ=v;writeSave();UI.toast('나무·풀 모델을 바꾸는 중…');UI.rerender&&UI.rerender();setTimeout(()=>{try{buildWorld()}catch(e){console.error('rebuild',e)}UI.toast(v?'나무·풀: 정교하게':'나무·풀: 가볍게');UI.rerender&&UI.rerender()},60)};
   UI.handlers.logout=()=>{try{localStorage.removeItem('rw_sess')}catch(e){}location.reload()};
   UI.handlers.closeS=UI.close;
+  UI.handlers.keycfg=()=>openKeys();
 }
 function applyShadows(){renderer.shadowMap.enabled=!!save.shadows;sun.castShadow=!!save.shadows;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
 
@@ -7472,16 +7621,34 @@ function interact(){
   ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,quest:()=>openQuest(n.line)})[n.kind]();
 }
 
+/* ---------- key settings ---------- */
+function keyHud(){
+  const set=(el,t)=>{if(el)el.textContent=t},q=(e,s)=>e&&e.querySelector?e.querySelector(s):null;
+  for(const k of['dash','q','e','r','f']){set(q($('sk-'+k),'.kk'),keyLabel(k==='dash'?' ':k));if(k!=='dash')set(q($('tb-'+k),'.kk'),keyLabel(k))}
+  const qs=$('quick'),mn=$('menu');
+  if(qs&&qs.children)for(let i=0;i<qs.children.length;i++)set(q(qs.children[i],'.kk'),keyLabel(String(i+1)));
+  if(mn&&mn.children)MENU.forEach((b,i)=>{if(b[4])set(q(mn.children[i+1],'small'),keyLabel(b[4]))});
+}
+function openKeys(){
+  KEYB.wait=null;
+  UI.page('키 설정',()=>'<div class="dim" style="margin-bottom:8px">바꿀 항목을 누른 뒤 새 키를 누르세요. 이미 쓰는 키는 서로 맞바뀝니다. (Esc 취소 · 키보드 전용)</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">'
+    +KEY_ACTS.map(([a,n],i)=>'<div class="row sp card" style="padding:6px 10px"><span>'+n+'</span><button class="btn sm '+(KEYB.wait===a?'':'sec')+'" data-a="kbset" data-v="'+i+'">'+(KEYB.wait===a?'키 입력…':keyLabel(a))+'</button></div>').join('')
+    +'</div><div class="row" style="margin-top:10px"><button class="btn sec" data-a="kbreset">기본값으로</button><button class="btn" data-a="kbback" style="margin-left:auto">뒤로</button></div>');
+  UI.handlers.kbset=v=>{KEYB.wait=KEY_ACTS[+v][0];UI.rerender()};
+  UI.handlers.kbreset=()=>{KEYB.wait=null;save.binds={};writeSave();keyHud();UI.rerender()};
+  UI.handlers.kbback=()=>{KEYB.wait=null;openSettings()};
+}
+
 /* ---------- HUD ---------- */
-const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory],['people','파티','P',openParty],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily()]];
+const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','P',openParty,'p'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
 function buildHud(){
-  const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+b[2]+'</small></div>').join('');
+  const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+(b[4]?keyLabel(b[4]):b[2])+'</small></div>').join('');
   // desktop auto attack switch: leftmost icon, mouse only (no shortcut key)
   $('mauto').onclick=e=>{e.stopPropagation();if(UI.modal)return;save.auto=!save.auto;save.custom=true;writeSave();updateAutoBtn();UI.toast(save.auto?'자동 공격 켜짐':'자동 공격 꺼짐')};
   m.onclick=e=>{const t=e.target.closest('.mbtn');if(t&&t.dataset.i!=null&&!UI.modal)MENU[+t.dataset.i][3]()};
-  $('quick').innerHTML=POTION_ORDER.map((b,i)=>'<div class="qs" data-b="'+b+'" style="border-color:'+POTIONS[b].col+'55">'+ic('potion',POTIONS[b].col,26)+'<span class="kk">'+(i+1)+'</span><span class="ct"></span><div class="cdm"></div></div>').join('');
+  $('quick').innerHTML=POTION_ORDER.map((b,i)=>'<div class="qs" data-b="'+b+'" style="border-color:'+POTIONS[b].col+'55">'+ic('potion',POTIONS[b].col,26)+'<span class="kk">'+keyLabel(String(i+1))+'</span><span class="ct"></span><div class="cdm"></div></div>').join('');
   $('quick').onclick=e=>{const t=e.target.closest('.qs');if(t)usePotionKey(t.dataset.b)};
-  $('skills').innerHTML=['dash','q','e','r','f'].map(k=>'<div class="sk rdy" data-k="'+k+'" id="sk-'+k+'"><span class="ic0"></span><span class="kk">'+({dash:'Space',q:'Q',e:'E',r:'R',f:'F'})[k]+'</span><span class="nm"></span><div class="cdm"></div><div class="cdt"></div></div>').join('');
+  $('skills').innerHTML=['dash','q','e','r','f'].map(k=>'<div class="sk rdy" data-k="'+k+'" id="sk-'+k+'"><span class="ic0"></span><span class="kk">'+keyLabel(k==='dash'?' ':k)+'</span><span class="nm"></span><div class="cdm"></div><div class="cdt"></div></div>').join('');
   $('skills').onclick=e=>{const t=e.target.closest('.sk');if(!t)return;const k=t.dataset.k;if(k==='dash')doDash();else if(k!=='q')trySkill(k)};
   /* Q reacts to holding, so it fires on press instead of on click */
   $('skills').onpointerdown=e=>{const t=e.target.closest('.sk');if(t&&t.dataset.k==='q'){mv.q=true;mv.qp=e.pointerId;trySkill('q')}};
@@ -7554,7 +7721,7 @@ UI.hudTick=function(dt){
   {const zb=$('zone');const hide=!!(DG.on||DU.on);if(zb&&UI._zh!==hide){UI._zh=hide;zb.style.display=hide?'none':''}}
   const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+z.lo+'~'+z.hi:'안전 지대'}
   const n=nearNpc(),pr=$('prompt'),use=$('tb-use');
-  if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>E</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
+  if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>'+keyLabel('e')+'</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
   else{pr.classList.remove('show');if(use)use.classList.add('hidden')}
   UI.lastMini+=dt;if(UI.lastMini>(typeof balOn==='function'&&balOn()?.2:.12)){UI.lastMini=0;drawMini();updatePartyBars()}
 };
@@ -7572,6 +7739,8 @@ function drawMini(){
   const px=x=>ox+x*sc,pz=z=>oz+z*sc;
   g.fillStyle='#d9534f';for(const m of MOBS){if(m.dead)continue;if(m.golden){g.fillStyle='#ffd24a';g.fillRect(px(m.x)-4,pz(m.z)-4,8,8);g.fillStyle='#d9534f';continue}if(d2(m.x,m.z,P.x,P.z)<45*45){g.fillRect(px(m.x)-2,pz(m.z)-2,4,4)}}
   g.fillStyle='#6bd4ff';for(const k in NET.peers){const p=NET.peers[k];if(p.got){g.beginPath();g.arc(px(p.x),pz(p.z),4,0,TAU);g.fill()}}
+  if(WB.st&&WB.st.active&&wbSec()<WB_LEN&&wbSec()>=-5&&!DG.on){const D=WBDEF[WB.st.tier];let dx=(D.x-P.x)*sc,dz=(D.z-P.z)*sc;const l=Math.hypot(dx,dz),rm=cx-11;if(l>rm){dx*=rm/l;dz*=rm/l}
+    g.fillStyle='#000';g.beginPath();g.arc(cx+dx,cx+dz,11,0,TAU);g.fill();g.fillStyle=Math.sin(G.t*6)>0?'#ff3a3a':'#ffd24a';g.beginPath();g.arc(cx+dx,cx+dz,8,0,TAU);g.fill()}
   // dungeon entrances: ringed icon when in range, small dot on the rim toward far ones
   const rim=cx-11;
   for(const p of DGP){if(p.kind!=='portal')continue;
@@ -8118,7 +8287,7 @@ function onSnap(d){
 function netSnapshot(){
   if(!NET.on||!NET.party||NET.party.members.length<2||!isAuth())return;
   const A=allPos(),l=[];
-  for(const m of MOBS){if(m.dead||m.ghost||m.spawning)continue;let near=false;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<75*75){near=true;break}if(!near)continue;
+  for(const m of MOBS){if(m.dead||m.ghost||m.spawning||m.wb)continue;let near=false;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<75*75){near=true;break}if(!near)continue;
     l.push([m.id,MTYPES.indexOf(m.type),+m.x.toFixed(1),+m.z.toFixed(1),+m.face.toFixed(2),Math.max(1,Math.round(m.hp/m.maxHp*100)),m.ml,(m.elite?1:0)|(m.warn?2:0)|(m.bk?DGDEF[m.bk].bits:0)]);if(l.length>=44)break}
   netSend('es',{n:SES.name,l});
 }
@@ -8345,7 +8514,7 @@ function frame(dt){
     tickPlayer(dt);tickGather(dt);
     if(!modal&&!watch&&!(DU.on&&DU.ph!=='fight'))tryAttackInput();
     updatePB(dt);updateEB(dt);updateMobs(dt);updatePlayerModel(dt);
-    netUpdate(dt);dgUpdate(dt);duelUpdate(dt);if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
+    netUpdate(dt);dgUpdate(dt);wbUpdate(dt);duelUpdate(dt);if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
     const z=zoneAt(P.x,P.z);updateAtmo(dt,z.id);
     if(z.id!==lastZoneAudio){lastZoneAudio=z.id;musicMode(z.id?'field':'town');AU.mode=z.id?'field':'town';ambZone(z.id)}
     KBt+=dt;if(KBn&&KBt>4)flushKills();
@@ -8388,7 +8557,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={dgWarn,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={dgWarn,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

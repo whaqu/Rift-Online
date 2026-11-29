@@ -120,7 +120,7 @@ function runEnemyEvent(ev){
       addFx(ev.w,k=>{g.position.y=26*(1-k*k)+.6;g.rotation.x=k*7},()=>entG.remove(g))}
     telegraph(ev.x,ev.z,ev.r,ev.w,()=>{
       shockRing(ev.x,ev.z,ev.r+.8,ev.c||0xff7a3a,.4);flashDisc(ev.x,ev.z,ev.r,ev.c||0xff5a1a,.35);burst(ev.x,1,ev.z,26,ev.c||0xff8a3a,10,.6,8);sfx('boom');cam.shake=Math.max(cam.shake,.4);
-      if(d2(ev.x,ev.z,P.x,P.z)<(ev.r+P.r)*(ev.r+P.r))hurtPlayer(ev.d,ev.x,ev.z,!!ev.met);
+      if(d2(ev.x,ev.z,P.x,P.z)<(ev.r+P.r)*(ev.r+P.r))hurtPlayer(ev.d,ev.x,ev.z,!!(ev.met||ev.pure));
     },ev.c||0xff3a4a);
   }
 }

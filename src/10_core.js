@@ -369,12 +369,30 @@ const keys={},mouse={x:innerWidth/2,y:innerHeight/2,down:false,gx:0,gz:1},mv={x:
 const downAs={};
 /* letters and digits are named by the physical key, so WASD / QERF also work while the IME is in Korean */
 const keyName=e=>/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():/^Digit[0-9]$/.test(e.code)?e.code[5]:String(e.key).toLowerCase();
+/* key settings: the game keeps using the default names; a physical key is translated to the action's default name */
+const KEY_ACTS=[['w','위로 이동'],['s','아래로 이동'],['a','왼쪽 이동'],['d','오른쪽 이동'],['q','스킬 Q'],['e','스킬 E · NPC'],['r','스킬 R'],['f','스킬 F · NPC'],[' ','대시'],['c','마을 귀환'],['i','가방'],['p','파티'],['j','일일'],['1','물약 칸 1'],['2','물약 칸 2'],['3','물약 칸 3'],['4','물약 칸 4'],['5','물약 칸 5'],['6','물약 칸 6']];
+const KEY_BAN=['escape','enter','alt','meta','tab','process','unidentified','dead','capslock','hangulmode','hanjamode'];
+const KEYB={wait:null};
+const keyOf=a=>save.binds&&save.binds[a]||a;
+function keyMap(raw){for(const[a]of KEY_ACTS)if(keyOf(a)===raw)return a;return KEY_ACTS.some(x=>x[0]===raw)?'':raw}
+const keyLabel=a=>{const k=keyOf(a);return k===' '?'Space':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1)};
+/* a key already in use trades places with the one being changed */
+function bindKey(a,k){
+  if(KEY_BAN.includes(k))return false;
+  const old=keyOf(a),b=Object.assign({},save.binds),other=KEY_ACTS.find(x=>x[0]!==a&&keyOf(x[0])===k);
+  b[a]=k;if(other)b[other[0]]=old;for(const x in b)if(b[x]===x)delete b[x];
+  save.binds=b;writeSave();return true;
+}
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
-  const k=keyName(e);if(e.code)downAs[e.code]=k;if(k===' '||k==='tab'||k.startsWith('arrow'))e.preventDefault();
-  if(!keys[k]){keys[k]=true;if(window.onKeyPress)window.onKeyPress(k,e)}
+  if(KEYB.wait){
+    if(UI.modal==='키 설정'){e.preventDefault();const k=keyName(e),a=KEYB.wait;if(k==='escape'||bindKey(a,k)){KEYB.wait=null;keyHud();UI.rerender&&UI.rerender()}return}
+    KEYB.wait=null;
+  }
+  const raw=keyName(e),k=keyMap(raw);if(e.code)downAs[e.code]=k;if(k===' '||k==='tab'||k.startsWith('arrow'))e.preventDefault();
+  if(k&&!keys[k]){keys[k]=true;if(window.onKeyPress)window.onKeyPress(k,e)}
 });
-function keyReleased(e){keys[String(e.key).toLowerCase()]=false;const k=downAs[e.code];if(k){keys[k]=false;delete downAs[e.code]}if(e.code==='KeyQ')keys.q=false}
+function keyReleased(e){keys[keyMap(String(e.key).toLowerCase())]=false;const k=downAs[e.code];if(k!=null){keys[k]=false;delete downAs[e.code]}if(keyMap(keyName(e))==='q')keys.q=false}
 addEventListener('keyup',keyReleased);
 /* drop everything held when the release may never arrive */
 function releaseAll(){for(const k in keys)keys[k]=false;mouse.down=false;mv.q=false;mv.qp=null;mv.qt=null}

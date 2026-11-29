@@ -403,6 +403,7 @@ function dgRwText(r){
   if(r.t==='weapon')return '무기 · '+wName(r.base);
   if(r.t==='potion')return (POTIONS[r.base]?POTIONS[r.base].name:r.base)+' x'+r.n;
   if(r.t==='rune')return (RUNES[r.base]?RUNES[r.base].name:r.base)+(r.base==='all'?'':' '+(RUNE_G[r.g]||''))+' x'+r.n;
+  if(r.t==='mat')return (MATS[r.base]?MATS[r.base].name:r.base)+' x'+r.n;
   return '';
 }
 function dgRwCard(r){
@@ -412,6 +413,7 @@ function dgRwCard(r){
   else if(r.t==='weapon'){col=gcol(r.base);ico=ic(WICON[wCls(r.base)],col,26);nm=wName(r.base);sub='무기'}
   else if(r.t==='potion'){const p=POTIONS[r.base]||{};col=p.col||'#ff5a6a';ico=ic('potion',col,26);nm=(p.name||r.base)+' x'+r.n;sub='물약'}
   else if(r.t==='rune'){const q=RUNES[r.base]||{};col=q.col||'#fff';ico=ic('gem',col,26);nm=(q.name||r.base)+(r.base==='all'?'':' '+(RUNE_G[r.g]||''))+' x'+r.n;sub='룬'}
+  else if(r.t==='mat'){const q=MATS[r.base]||{};col=q.col||'#fff';ico=ic(q.icon||'leaf',col,26);nm=(q.name||r.base)+' x'+r.n;sub='재료'}
   return '<div class="rc" style="--cc:'+col+'">'+ico+'<div style="color:'+col+';font-weight:800;margin-top:4px">'+esc(nm)+'</div><small>'+sub+'</small></div>';
 }
 function dgResults(){
