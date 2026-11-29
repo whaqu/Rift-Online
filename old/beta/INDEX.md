@@ -16,3 +16,4 @@
 - b15_world-boss-50only-allrune : Lv.50 미만 월드 보스 삭제, 1위 30% 확률로 만물의 룬
 - b16_trade-tabs-kb-mode : 거래 창 가방 탭, P키 마우스&키보드/키보드 모드 전환(파티 키는 O)
 - b17_mode-key-O : 조작 모드 전환은 O, 파티는 P 유지
+- b18_kb-glide-smooth : 키보드 모드 암살자 활공 방향 전환을 부드럽게

@@ -5473,7 +5473,7 @@ function capeDrop(){if(!P.cape)return;capeFree(P.cape);P.cape=null}
 const qAloft=()=>!!(P&&P.glide);
 const GLIDE_H=3.2,GLIDE_UP=.45,GLIDE_DOWN=.45;
 function qGlideStart(){
-  P.leap=null;P.glide={t:0,h:0,land:0,from:0,rise:0,base:0};sfx('dash');
+  P.leap=null;P.glide={t:0,h:0,land:0,from:0,rise:0,base:0,dir:P.face};sfx('dash');
   capeDrop();P.cape=capeBuild();capeWave(P.cape,0,0);P.cape.position.set(P.x,0,P.z);P.cape.rotation.y=P.face;entG.add(P.cape);
 }
 function qGlideStep(dt){
@@ -5487,7 +5487,12 @@ function qGlideStep(dt){
   }else{   // ease up, then bob gently
     G.rise+=dt;const r=Math.min(1,G.rise/GLIDE_UP),k=r*r*(3-2*r);G.h=G.base+(GLIDE_H-G.base)*k+Math.sin(G.t*5)*.15*k;open=Math.max(k,G.base/GLIDE_H);
   }
-  const d=qDir();if(d){const step=effSpd()*2*dt*(.5+.5*open);blinkTo(P.x+d.x*step,P.z+d.z*step,true);P.face=Math.atan2(d.x,d.z)}
+  let d=qDir();
+  if(save.kbMode&&!IS_TOUCH&&!mv.on){   // movement keys give only 8 directions: turn toward them smoothly instead of snapping
+    if(P.ix||P.iz)G.dir=lerpAng(G.dir,Math.atan2(P.ix,P.iz),1-Math.exp(-dt*9));
+    d={x:Math.sin(G.dir),z:Math.cos(G.dir)};
+  }
+  if(d){const step=effSpd()*2*dt*(.5+.5*open);blinkTo(P.x+d.x*step,P.z+d.z*step,true);P.face=Math.atan2(d.x,d.z)}
   if(G.land){   // coming down over a pond or rock: drift to its edge instead of popping out
     const e={x:P.x,z:P.z};pushOut(e,P.r);const l=Math.hypot(e.x-P.x,e.z-P.z);
     if(l>.05){const m=Math.min(l,dt*24);P.x+=(e.x-P.x)/l*m;P.z+=(e.z-P.z)/l*m}
