@@ -556,7 +556,7 @@ UI.hudTick=function(dt){
       const ch=qCharge(),deg=Math.round(ch*360),full=ch>=1,
         bg='conic-gradient(rgba(255,74,122,.28) '+deg+'deg, rgba(4,5,10,.62) '+deg+'deg)';
       for(const b of[el,tb]){if(!b)continue;const m=domQ(b,'.cdm');if(!m)continue;if(m._bg!==bg){m._bg=bg;m.style.background=bg}domX(m,full?'scaleY(0)':'scaleY(1)')}
-      domT(domQ(el,'.cdt'),full?'':Math.floor(ch*100)+'%');continue;
+      {const k=Math.floor(ch*3+1e-3);domT(domQ(el,'.cdt'),full?'':'●'.repeat(k)+'○'.repeat(3-k))}continue;
     }
     for(const b of[el,tb]){const m=b&&domQ(b,'.cdm');if(m&&m._bg){m._bg='';m.style.background=''}}
     domX(domQ(el,'.cdm'),sy);domT(domQ(el,'.cdt'),cd>0?String(Math.ceil(cd)):'');

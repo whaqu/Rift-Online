@@ -807,23 +807,19 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     { const lv=g.SES.pf.level,n0=g.DECOYS.length;g.SES.pf.level=35;g.P.golemGuard=0;g.SK.s_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{}});
       T(g.DECOYS.length===n0+4&&g.P.golemGuard>0,'Lv35 summons 4 armored golems');for(let i=0;i<130;i++)g.tickSkills(.1);T(g.DECOYS.length===n0,'golems expire');g.SES.pf.level=lv;g.P.golemGuard=0; }
     { const keep=g.MOBS.splice(0);const mm=g.makeMobObj(99001,'slime',g.P.x+2,g.P.z,1,false,false,false);if(!g.MOBS.includes(mm))g.MOBS.push(mm);mm.spawning=false;mm.hp=mm.maxHp=1e12;
-      g.skReset();g.P.qNext=0;g.P.cd.q=0;g.P.dashT=0;g.P.stunT=0;g.P.dead=false;g.SK.r_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{cd:3,col:0}});{const tx=g.P.x,tz=g.P.z,ox=mm.x,oz=mm.z;g.P.x=60;g.P.z=0;mm.x=61;mm.z=0;g.P.qRun.dx=1;g.P.qRun.dz=0;g.movePlayer(.02);g.P.leap=null;g.P.x=tx;g.P.z=tz;mm.x=ox;mm.z=oz}g.P.cd.q=4;g.tickSkills(.1);const before=g.P.cd.q;T(g.P.qGuard>0,'assassin Q gives damage reduction');mm.dead=true;g.tickSkills(.1);T(before===4&&g.P.cd.q===0,'assassin Q resets on a kill confirmed late');
+      g.skReset();g.P.qNext=0;g.P.cd.q=0;g.P.stunT=0;g.P.dead=false;g.SK.r_q({atk:1,a:{x:0,z:1},col:0,m:1,sk:{cd:3}});g.P.leap=null;g.P.cd.q=4;g.tickSkills(.1);const before=g.P.cd.q;T(g.P.qGuard>0,'assassin Q gives damage reduction');mm.dead=true;g.tickSkills(.1);T(before===4&&g.P.cd.q===0,'assassin Q resets on a kill confirmed late');
       g.P.leap=null;mm.dead=false;mm.executed=false;mm.hp=1e12;
       {g.keys.q=false;const x0=g.P.x,z0=g.P.z,c0=g.SES.pf.cls,j0=g.SES.pf.job;g.SES.pf.cls=g.SES.pf.job='rogue';g.derive();
         const frames=n=>{for(let i=0;i<n;i++){g.movePlayer(.02);g.tickSkills(.02)}};
-        const reset=()=>{g.skReset();g.P.qLast=null;g.P.cd.q=0;g.P.iframes=0;g.P.dashT=0;g.P.stunT=0;g.P.dead=false;g.UI.modal=null;g.P.x=60;g.P.z=0;g.P.ix=0;g.P.iz=0;g.P.vx=g.P.vz=0};
-        const press=()=>{g.P.qNext=0;g.trySkill('q')};
-        reset();g.MOBS.splice(0);press();T(!!g.P.qRun,'Q starts a run');const sx=g.P.x,sz=g.P.z;frames(30);T(!!g.P.qRun&&Math.hypot(g.P.x-sx,g.P.z-sz)>3,'the run cannot stand still');T(g.P.cd.q>0,'running drains the gauge');frames(200);T(!g.P.qRun,'the run ends when the gauge is empty');
-        reset();g.MOBS.splice(0);g.P.cdMax.q=3;g.P.cd.q=1.5;press();let secs=0;while(g.P.qRun&&secs<500){frames(1);secs++}T(secs>60&&secs<90,'half a gauge runs half as long '+secs);reset();press();
-        g.P.qLast=null;press();const px=g.P.x,pz=g.P.z;frames(10);T(!g.P.qRun&&Math.hypot(g.P.x-px,g.P.z-pz)<.5,'pressing Q again cancels the run');
+        const reset=()=>{g.skReset();g.P.qLast=null;g.P.qClock=100;g.P.cd.q=0;g.P.iframes=0;g.P.dashT=0;g.P.stunT=0;g.P.dead=false;g.UI.modal=null;g.P.x=60;g.P.z=0;g.P.ix=0;g.P.iz=0;g.P.vx=g.P.vz=0;g.mouse.gx=70;g.mouse.gz=0};
+        const press=()=>{g.P.qNext=0;g.P.qLast=null;g.trySkill('q')};
         const spawn=(id,x,z)=>{const v=g.makeMobObj(id,'slime',x,z,1,false,false,false);if(!g.MOBS.includes(v))g.MOBS.push(v);v.spawning=false;v.hp=v.maxHp=1e12;v.freeze=99;return v};
-        reset();g.MOBS.splice(0);const solo=spawn(99010,66,0);g.mouse.gx=70;g.mouse.gz=0;press();let hits=0,last=solo.hp,at=null,moved=0;
-        for(let i=0;i<60;i++){frames(1);if(solo.hp<last){hits++;last=solo.hp;if(!at)at=[g.P.x,g.P.z];else moved=Math.max(moved,Math.hypot(g.P.x-at[0],g.P.z-at[1]))}}
-        T(hits===3&&moved<.6&&g.P.cd.q>0&&!g.P.qRun&&!g.P.leap,'a lone enemy is cut three times on the spot '+hits+' '+moved.toFixed(2));
-        reset();g.MOBS.splice(0);const a=spawn(99011,66,0),b=spawn(99012,70,2),d=spawn(99013,72,-3);g.mouse.gx=70;g.mouse.gz=0;press();frames(90);
-        T([a,b,d].every(v=>v.hp<1e12)&&!g.P.leap&&!g.P.qRun,'several enemies are cut one after another');
-        {const q0=[g.P.x,g.P.z];g.P.qHold=.5;g.keys.d=true;frames(10);T(Math.hypot(g.P.x-q0[0],g.P.z-q0[1])<.01,'stands still after the three cuts');g.keys.d=false}
-        reset();g.MOBS.splice(0);const e1=spawn(99014,66,0),e2=spawn(99015,70,0);g.mouse.gx=70;g.mouse.gz=0;press();let cuts=0,p1=e1.hp,p2=e2.hp;for(let i=0;i<90;i++){frames(1);if(e1.hp<p1){cuts++;p1=e1.hp}if(e2.hp<p2){cuts++;p2=e2.hp}}T(cuts===3&&!g.P.qRun,'exactly three cuts with two enemies '+cuts);
+        reset();g.MOBS.splice(0);const a=spawn(99010,65,0);press();T(a.hp<1e12&&g.P.leap&&g.P.leap.x1>a.x&&g.qCharge()<.7,'Q dashes through the enemy and spends one charge');
+        const first=1e12-a.hp;frames(20);const h1=a.hp;frames(60);T(a.hp<h1&&(!g.P.qIai||g.P.qIai.done),'after a pause the cut line bursts');
+        reset();g.MOBS.splice(0);const b=spawn(99011,65,0);for(let i=0;i<3;i++){g.mouse.gx=b.x+(b.x-g.P.x);press();frames(20)}const dash=1e12-b.hp;frames(40);T(g.qCharge()<.5&&1e12-b.hp>first*6&&g.P.qIai.done&&g.P.qIai.lines.length===3,'three cuts across one enemy burst together '+Math.round((1e12-b.hp)/first));
+        press();const left=b.hp;press();T(g.P.qIai.lines.length<=1||b.hp<=left,'charges limit the chain');
+        reset();g.MOBS.splice(0);g.P.cdMax.q=3;g.P.cd.q=3;press();T(!g.P.leap,'no charge, no dash');
+        reset();g.MOBS.splice(0);press();T(g.P.leap&&Math.abs(Math.hypot(g.P.leap.x1-60,g.P.leap.z1)-10)<.1,'with no enemy Q still dashes 10m');frames(80);
         reset();g.MOBS.splice(0);g.SES.pf.cls=c0;g.SES.pf.job=j0;g.derive();g.P.x=x0;g.P.z=z0;g.MOBS.push(mm);mm.hp=1e12;mm.dead=false}
       {g.MOBS.splice(0);const bx=g.P.x,bz=g.P.z;g.P.x=0;g.P.z=0;g.P.leap=null;g.P.glide=null;g.P.stunT=0;g.P.spinT=0;g.P.dead=false;g.UI.modal=null;g.P.qNext=0;g.keys.q=true;const c0=g.SES.pf.cls,j0=g.SES.pf.job;g.SES.pf.cls=g.SES.pf.job='rogue';
         g.trySkill('q');for(let i=0;i<4;i++)g.movePlayer(.05);const one=!g.P.glide;g.trySkill('q');for(let i=0;i<10;i++)g.movePlayer(.05);
