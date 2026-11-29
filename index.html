@@ -8636,7 +8636,8 @@ function towerEnter(f){
   towerArena().visible=true;TW.fx.stair.visible=false;resetMobs();
   P.x=0;P.z=TW_R-6;P.vx=P.vz=0;P.recall=0;cam.x=P.x;cam.z=P.z;P.hp=S.maxHp;
   if(!TW.box){
-    const d=document.createElement('div');d.className='twhud';
+    const d=document.createElement('div');if(uiSkin())d.className='twhud';
+    else d.style.cssText='position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:15;background:rgba(20,10,40,.8);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;display:flex;gap:8px;align-items:center;white-space:nowrap';
     const s=document.createElement('span'),b=document.createElement('button');b.className='btn sm sec';b.textContent='포기';b.onclick=async()=>{if(await UI.confirm('리프트 탑에서 나갈까요?'))towerExit()};
     d.appendChild(s);d.appendChild(b);document.body.appendChild(d);TW.box=d;TW.txt=s;
     const v=document.createElement('div');v.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:14;background:#05020c;opacity:0;pointer-events:none';document.body.appendChild(v);TW.fade=v;
@@ -8691,8 +8692,19 @@ async function towerReport(){
   }catch(e){if(/TOO_FAST/.test(e.message)){TW.ph='clear';TW.wait=1}else towerExit(errKo(e.message))}
 }
 
+/* with the RPG screen off the tower looks like every other window */
+function towerPlainHtml(tw,lv){
+  const lock=lv<TOWER_LV;
+  let h='<div style="max-height:62vh;overflow:auto"><div class="dim" style="margin:8px 0">혼자 올라갑니다. 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단으로 올라가세요. 층 보상은 하루에 한 번씩, 60층까지 받습니다.<br>5층마다 핵·룬, 10층마다 심연의 정수, 25층마다 만물의 룬.</div>'+
+    (lock?'<div class="red" style="margin:8px 0">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>':'')+'<div>최고 기록 <b>'+tw.best+'층</b> · 오늘 보상 받은 층 <b>'+tw.paid+'</b></div>';
+  if(!lock){const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
+    h+='<div class="row wrap" style="gap:6px;margin-top:8px">'+show.map(f=>'<button class="btn sm '+(f===1?'':'sec')+'" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>'}
+  h+='<div style="font-weight:700;margin-top:10px">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div>'+(i+1)+'. '+esc(r.name)+' — '+r.best+'층</div>').join(''):'<div class="dim">아직 기록이 없습니다.</div>');
+  return h+'</div>';
+}
 /* the tower's own window: banner, record plaques, a rule scroll, floor gates and the hall of fame */
 function towerWindowHtml(tw,lv){
+  if(!uiSkin())return towerPlainHtml(tw,lv);
   let h='<div class="twr"><h3>리프트 탑</h3><div class="orn"></div><div class="plq"><div><b>'+tw.best+'</b><span>최고 기록(층)</span></div><div><b>'+tw.paid+'</b><span>오늘 보상 받은 층</span></div></div>'+
     '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 층 보상은 하루 한 번, 60층까지<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
   if(lv<TOWER_LV)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 문을 열 수 있습니다.</div>';
