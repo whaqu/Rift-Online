@@ -724,6 +724,12 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       const b=g.MOBS.find(m=>m.type==='dgboss');T(b&&b.bn===def.bn&&b.bk===id,id+' boss spawns');
       g.dgLeave('x');step(2);
     }
+    { // a leap still running when leaving must not fly back to arena coords (-> world edge, sky region)
+      g.UI.close();g.dgEnter('forest');g.P.dead=false;step(5);
+      g.P.leap={t:0,dur:.5,x0:g.P.x,z0:g.P.z,x1:D.cx+3,z1:0,h:3};g.P.dashT=.1;
+      g.dgLeave('x');step(60);
+      T(!g.P.leap&&g.zoneAt(g.P.x,g.P.z).id===g.DGDEF.forest.zid,'leaving mid-leap stays at the portal');
+    }
     { // sky temple: two waves in every room before the gate opens
       g.UI.close();g.dgEnter('sky');g.P.dead=false;let n=0,prev='';
       for(let i=0;i<200&&D.ph!=='boss';i++){g.P.iframes=1e9;for(const m of g.MOBS.slice())if(m.dg&&!m.dead&&m.type!=='dgboss')g.applyMobDmg(m,1e9,null,g.SES.name);if(D.ph==='advance'){g.P.x=D.cx;g.P.z=D.cz-300}step(60);if(D.ph==='wave'&&prev!=='wave')n++;prev=D.ph}

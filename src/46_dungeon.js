@@ -276,7 +276,7 @@ function dgEnter(id){
   dgTheme(A,id);for(const k in A.th)A.th[k].visible=(k===id);for(const gt of A.gates){gt.bar.material.color.setHex(def.ring);gt.g.visible=true}A.arrows.visible=false;
   A.g.visible=true;worldG.visible=false;
   if(THREE.PointLight&&!(typeof balOn==='function'&&balOn())){if(!DG.lamp){DG.lamp=new THREE.PointLight(0xffb878,1.5,36,1.5)}DG.lamp.position.set(P.x,6,P.z);scene.add(DG.lamp)}
-  resetMobs();
+  resetMobs();skReset();P.dashT=0;P.dashHit=null;
   P.recall=0;P.x=DG.cx+rnd(-2,2);P.z=DG.cz+1;P.vx=P.vz=0;P.iframes=2;P.hp=S.maxHp;P.dead=false;cam.x=P.x;cam.z=P.z;
   const mini=$('mini');if(mini&&mini.style)mini.style.display='none';
   UI.zone=-1;DG.dm=null;dgHud(true);sfx('level');
@@ -286,7 +286,7 @@ function dgLeave(msg){
   if(!DG.on)return;
   const id=DG.id;DG.on=false;DG.ph='idle';DG.boss=null;
   if(DG.arena)DG.arena.g.visible=false;worldG.visible=true;DG.atmo=null;if(DG.lamp&&DG.lamp.parent)scene.remove(DG.lamp);
-  resetMobs();
+  resetMobs();skReset();P.dashT=0;P.dashHit=null;   /* a leap / skill still running (frozen by the result page) would fly back to arena coords -> clamped to the world edge */
   const pt=DGP.find(p=>p.dg===id);
   if(pt){const l=Math.hypot(pt.x,pt.z)||1;P.x=pt.x-pt.x/l*4.5;P.z=pt.z-pt.z/l*4.5}else{P.x=SPAWN.x;P.z=SPAWN.z}
   P.vx=P.vz=0;P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);cam.x=P.x;cam.z=P.z;
