@@ -497,14 +497,26 @@ function toggleKbMode(){
 /* ---------- settings ---------- */
 /* the optional RPG looks are only a class on the page (all in the style sheet). 0 off · 1 dark iron · 2 bright */
 const uiSkin=()=>save.rpgUI===2?2:save.rpgUI?1:0;
-function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;c.remove('rpg');c.remove('rpg2');const s=uiSkin();if(s)c.add(s===2?'rpg2':'rpg')}
+function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;c.remove('rpg');c.remove('rpg2');c.remove('lite');const s=uiSkin();if(s)c.add(s===2?'rpg2':'rpg');if(save.balance)c.add('lite');if(s)warmFonts()}
+/* Korean web fonts arrive in many small pieces; fetch every piece the game can show before play needs it */
+let fontChars='';
+function warmFonts(){
+  try{
+    const f=document.fonts;if(!f||!f.load)return Promise.resolve();
+    if(!fontChars){const src=Array.from(document.scripts||[]).map(x=>x.textContent).join('');fontChars=Array.from(new Set(src.match(/[가-힣]/g)||[])).join('')+'0123456789ABCabc+-/%.,:'}
+    const list=['16px "Do Hyeon"','400 16px "Gothic A1"','700 16px "Gothic A1"'],s=uiSkin();
+    if(s===1||s===2)list.push('400 16px "Gowun Batang"','700 16px "Gowun Batang"');
+    if(s===1)list.push('800 16px "Nanum Myeongjo"');
+    return Promise.all(list.map(x=>f.load(x,fontChars))).catch(()=>{});
+  }catch(e){return Promise.resolve()}
+}
 function openSettings(){
   UI.page('설정',()=>{
     return '<div class="grid"><div class="card"><div class="row sp"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="'+Math.round(save.vol*100)+'" style="width:60%"></div>'
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
-      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (밝고 통통)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (남색·금빛 리프트)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -516,7 +528,7 @@ function openSettings(){
   const s=$('shd');if(s)s.onchange=()=>{save.custom=true;save.shadows=s.checked;writeSave();applyShadows()};
   const fx=$('pfx');if(fx)fx.onchange=()=>{save.custom=true;save.fx=fx.checked;writeSave()};
   const ol=$('oln');if(ol)ol.onchange=()=>{save.custom=true;save.outline=ol.checked;writeSave()};
-  const bl=$('bal');if(bl)bl.onchange=()=>{save.custom=true;save.balance=bl.checked;writeSave();UI.toast('밸런스 모드를 바꾸는 중…');UI.rerender&&UI.rerender();setTimeout(()=>{try{applyGfxMode();buildWorld()}catch(e){console.error('balance',e)}UI.toast(save.balance?'밸런스 모드: 먼 곳과 꽃은 그리지 않습니다':'밸런스 모드 꺼짐');UI.rerender&&UI.rerender()},60)};
+  const bl=$('bal');if(bl)bl.onchange=()=>{save.custom=true;save.balance=bl.checked;writeSave();applyUiSkin();UI.toast('밸런스 모드를 바꾸는 중…');UI.rerender&&UI.rerender();setTimeout(()=>{try{applyGfxMode();buildWorld()}catch(e){console.error('balance',e)}UI.toast(save.balance?'밸런스 모드: 먼 곳과 꽃은 그리지 않습니다':'밸런스 모드 꺼짐');UI.rerender&&UI.rerender()},60)};
   const a=$('aut');if(a)a.onchange=()=>{save.custom=true;save.auto=a.checked;writeSave()};
   UI.handlers.tq=v=>{v=+v;if(save.treeQ===v)return;save.custom=true;save.treeQ=v;writeSave();UI.toast('나무·풀 모델을 바꾸는 중…');UI.rerender&&UI.rerender();setTimeout(()=>{try{buildWorld()}catch(e){console.error('rebuild',e)}UI.toast(v?'나무·풀: 정교하게':'나무·풀: 가볍게');UI.rerender&&UI.rerender()},60)};
   UI.handlers.logout=()=>{try{localStorage.removeItem('rw_sess')}catch(e){}location.reload()};
@@ -617,12 +629,12 @@ function openPerks(){
 UI.handlers.perk=async v=>{try{await API.call('perk',v);sfx('enhOk');const a=P;if(a){shockRing(a.x,a.z,3,parseInt(PERK[v].col.slice(1),16),.5);burst(a.x,1,a.z,16,0xffe27a,6,.6,2)}const old=S.maxHp;derive();if(P&&S.maxHp>old)P.hp+=S.maxHp-old;UI.refreshHud();UI.rerender&&UI.rerender();if(perkOf(SES.pf).pts<1)setTimeout(()=>{if(UI.modal==='능력치 강화')UI.close()},650)}catch(e){UI.toast(errKo(e.message))}};
 {const el=typeof $==='function'?$('perkrow'):null;if(el)el.onclick=()=>{if(!UI.modal)openPerks()}}
 /* DOM writes are cached on the element: a style or text is only written when its value really changed (cheap on weak CPUs) */
-const domW=(el,v)=>{if(el._w!==v){el._w=v;el.style.width=v}},domT=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v}},domH=(el,v)=>{if(el._h!==v){el._h=v;el.style.height=v}},domX=(el,v)=>{if(el._x!==v){el._x=v;el.style.transform=v}};
+const domW=(el,v)=>{if(el._w!==v){el._w=v;el.style.width=v}},domT=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v}},domX=(el,v)=>{if(el._x!==v){el._x=v;el.style.transform=v}};
 const domQ=(el,sel)=>el['_q'+sel]||(el['_q'+sel]=el.querySelector(sel));
 UI.hudTick=function(dt){
   if(!P||!SES.pf)return;
   const hp=Math.max(0,P.hp);domW($('hpfill'),(hp/S.maxHp*100).toFixed(1)+'%');const hk=DU.on&&DU.role==='fight'?DUEL_HP:1;domT($('hptxt'),Math.ceil(hp*hk)+' / '+S.maxHp*hk);
-  if(uiSkin()===1){domH($('orbhpf'),(hp/S.maxHp*100).toFixed(1)+'%');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domH($('orbxpf'),xp.toFixed(1)+'%');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
+  if(uiSkin()===1){domX($('orbhpf'),'translateY('+(100-clamp(hp/S.maxHp*100,0,100)).toFixed(1)+'%)');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domX($('orbxpf'),'translateY('+(100-xp).toFixed(1)+'%)');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
   domW($('shfill'),Math.min(100,P.shield/S.maxHp*100).toFixed(1)+'%');
   for(const k of['dash','q','e','r','f']){
     const el=$('sk-'+k);if(!el)continue;const cd=k==='dash'?P.dashCd:P.cd[k],mx=k==='dash'?2.8:P.cdMax[k]||1,sy='scaleY('+clamp(cd/mx,0,1).toFixed(3)+')';

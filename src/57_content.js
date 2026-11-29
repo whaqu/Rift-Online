@@ -255,6 +255,19 @@ function towerWindowHtml(tw,lv){
   return h+'</div>';
 }
 
+/* build what play would otherwise build on first use, and draw it once behind the loading screen,
+   so shaders and buffers are ready before the player needs them */
+async function warmUp(){
+  try{
+    towerArena().visible=false;if(!TPORT.obj)towerPortalBuild();TPORT.obj.label.el.style.display='none';
+    const parts=[TW.arena,TW.fx.stair,TW.fx.decor,TPORT.obj.g],was=parts.map(o=>o.visible),culled=[];
+    for(const o of parts)o.visible=true;
+    for(const o of[TW.arena,TPORT.obj.g])if(o.traverse)o.traverse(m=>{if(m.frustumCulled){m.frustumCulled=false;culled.push(m)}});
+    try{if(renderer.compile)renderer.compile(scene,camera);renderer.render(scene,camera)}finally{parts.forEach((o,i)=>o.visible=was[i]);for(const m of culled)m.frustumCulled=true}
+  }catch(e){console.error('warmup',e)}
+  await Promise.race([warmFonts(),wait(5000)]);
+}
+
 /* ---- challenge window: tower + today's bounties ---- */
 let chalBusy=false;
 async function openChallenge(tab0){
