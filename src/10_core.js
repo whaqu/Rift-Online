@@ -370,9 +370,11 @@ const downAs={};
 /* letters and digits are named by the physical key, so WASD / QERF also work while the IME is in Korean */
 const keyName=e=>/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():/^Digit[0-9]$/.test(e.code)?e.code[5]:String(e.key).toLowerCase();
 /* key settings: the game keeps using the default names; a physical key is translated to the action's default name */
-const KEY_ACTS=[['w','위로 이동'],['s','아래로 이동'],['a','왼쪽 이동'],['d','오른쪽 이동'],['q','스킬 Q'],['e','스킬 E · NPC'],['r','스킬 R'],['f','스킬 F · NPC'],[' ','대시'],['c','마을 귀환'],['i','가방'],['p','파티'],['j','일일'],['1','물약 칸 1'],['2','물약 칸 2'],['3','물약 칸 3'],['4','물약 칸 4'],['5','물약 칸 5'],['6','물약 칸 6']];
+const KEY_ACTS=[['w','위로 이동'],['s','아래로 이동'],['a','왼쪽 이동'],['d','오른쪽 이동'],['q','스킬 Q'],['e','스킬 E · NPC'],['r','스킬 R'],['f','스킬 F · NPC'],[' ','대시'],['c','마을 귀환'],['i','가방'],['o','파티'],['p','조작 모드 전환'],['j','일일'],['1','물약 칸 1'],['2','물약 칸 2'],['3','물약 칸 3'],['4','물약 칸 4'],['5','물약 칸 5'],['6','물약 칸 6']];
 const KEY_BAN=['escape','enter','alt','meta','tab','process','unidentified','dead','capslock','hangulmode','hanjamode'];
 const KEYB={wait:null};
+/* movement / facing from the stick or keyboard instead of the mouse cursor (touch, or keyboard mode on PC) */
+const noMouse=()=>IS_TOUCH||mv.on||!!save.kbMode;
 const keyOf=a=>save.binds&&save.binds[a]||a;
 function keyMap(raw){for(const[a]of KEY_ACTS)if(keyOf(a)===raw)return a;return KEY_ACTS.some(x=>x[0]===raw)?'':raw}
 const keyLabel=a=>{const k=keyOf(a);return k===' '?'Space':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1)};

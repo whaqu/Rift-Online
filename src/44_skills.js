@@ -752,7 +752,7 @@ function hmMarker(){
 }
 function aimedMember(){
   const L=partyPeers();if(!L.length)return null;
-  const a=(IS_TOUCH||mv.on)?{x:Math.sin(P.face),z:Math.cos(P.face)}:aimDir(),af=Math.atan2(a.x,a.z);
+  const a=noMouse()?{x:Math.sin(P.face),z:Math.cos(P.face)}:aimDir(),af=Math.atan2(a.x,a.z);
   let best=null,bs=1e9;
   for(const p of L){const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d>42)continue;const ang=Math.abs(angDiff(af,Math.atan2(dx,dz)));if(ang>.75&&d>4)continue;const sc=ang+d*.012;if(sc<bs){bs=sc;best=p}}
   return best;
@@ -799,7 +799,7 @@ function holyProc(m,base){
 const qHeld=()=>!!(keys.q||mv.q);
 /* where a glide moves: joystick / facing on touch, toward the mouse on PC (null: already on the cursor) */
 function qDir(){
-  if(IS_TOUCH||mv.on){const l=mv.on?Math.hypot(mv.x,mv.z):0;return l>.2?{x:mv.x/l,z:mv.z/l}:{x:Math.sin(P.face),z:Math.cos(P.face)}}
+  if(noMouse()){if(save.kbMode&&!mv.on&&(P.ix||P.iz))return{x:P.ix,z:P.iz};const l=mv.on?Math.hypot(mv.x,mv.z):0;return l>.2?{x:mv.x/l,z:mv.z/l}:{x:Math.sin(P.face),z:Math.cos(P.face)}}
   const mx=mouse.gx-P.x,mz=mouse.gz-P.z,l=Math.hypot(mx,mz);return l<1?null:{x:mx/l,z:mz/l};
 }
 /* double tap and hold: spread the cloak and glide; press again above an enemy to plunge */

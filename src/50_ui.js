@@ -432,8 +432,8 @@ function openTrade(tid,other){
     if(!T)return '<div class="dim">거래 정보를 불러오는 중…</div>';
     const meA=T.a===SES.name,my={gold:meA?T.a_gold:T.b_gold,items:meA?T.a_items:T.b_items,ok:meA?T.a_ok:T.b_ok},th={gold:meA?T.b_gold:T.a_gold,items:meA?T.b_items:T.a_items,ok:meA?T.b_ok:T.a_ok};
     if(T.status!=='open')return '<div class="card" style="text-align:center;padding:20px"><b>'+(T.status==='done'?'거래가 완료되었습니다.':'거래가 취소되었습니다.')+'</b></div>';
-    const inv=myItems().filter(i=>!i.eq&&!isBound(i));
-    return '<div class="two"><div><b>내 제안</b> '+(my.ok?'<span class="grn">[확인함]</span>':'')+'<div class="card" style="margin:6px 0"><div class="row"><span class="dim">골드</span><input class="tx" id="tgold" type="number" min="0" value="'+UI.trade.myGold+'" style="width:140px"><button class="btn sm sec" data-a="tset">반영</button></div></div><div class="list" style="max-height:34vh">'+inv.map(i=>itemRow(i,{sel:UI.trade.myItems.includes(i.id),a:'ttoggle'})).join('')+'</div><div class="dim" style="margin-top:4px">선택한 아이템이 제안에 올라갑니다 (최대 8개).</div></div>'
+    const tab=INV_TABS.find(t=>t[0]===UI.trade.tab)||INV_TABS[0],inv=myItems().filter(i=>!i.eq&&!isBound(i)&&tab[2](i));
+    return '<div class="two"><div><b>내 제안</b> '+(my.ok?'<span class="grn">[확인함]</span>':'')+'<div class="card" style="margin:6px 0"><div class="row"><span class="dim">골드</span><input class="tx" id="tgold" type="number" min="0" value="'+UI.trade.myGold+'" style="width:140px"><button class="btn sm sec" data-a="tset">반영</button></div></div><div class="tabs" style="gap:4px;margin-bottom:6px">'+INV_TABS.map(t=>'<div class="tab '+(t===tab?'on':'')+'" style="padding:5px 9px" data-a="ttab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div class="list" style="max-height:34vh">'+(inv.length?inv.map(i=>itemRow(i,{sel:UI.trade.myItems.includes(i.id),a:'ttoggle'})).join(''):'<div class="dim">아이템 없음</div>')+'</div><div class="dim" style="margin-top:4px">선택한 아이템이 제안에 올라갑니다 (최대 8개).</div></div>'
       +'<div><b>'+esc(other)+'님의 제안</b> '+(th.ok?'<span class="grn">[확인함]</span>':'')+'<div class="card" style="margin:6px 0"><span class="dim">골드</span> <b class="gold">'+fmtG(th.gold)+'</b></div><div class="list" style="max-height:34vh">'+(th.items.length?th.items.map(i=>itemRow(i,{a:'none'})).join(''):'<div class="dim">아이템 없음</div>')+'</div></div></div>'
       +'<hr><div class="row sp"><span class="dim">조건이 바뀌면 양쪽 확인이 초기화됩니다. 상대 제안을 꼭 확인하세요.</span><span><button class="btn" data-a="tok" '+(my.ok?'disabled':'')+'>확인</button> <button class="btn sec" data-a="tcancel">취소</button></span></div>';
   };
@@ -444,9 +444,17 @@ function openTrade(tid,other){
   UI.tradeTimer=setInterval(poll,1500);poll();
   const push=async()=>{try{UI.trade.hold=Date.now()+2500;const g=Math.max(0,Math.floor(+($('tgold')?$('tgold').value:UI.trade.myGold)||0));UI.trade.myGold=g;UI.trade.t=await API.call('tradeSet',tid,g,UI.trade.myItems);UI.trade.sig=JSON.stringify(UI.trade.t);UI.trade.hold=0;UI.rerender()}catch(e){UI.trade&&(UI.trade.hold=0);UI.toast(errKo(e.message))}};
   UI.handlers.tset=push;
+  UI.handlers.ttab=v=>{const g=$('tgold');if(g)UI.trade.myGold=Math.max(0,Math.floor(+g.value||0));UI.trade.tab=v;UI.rerender()};
   UI.handlers.ttoggle=v=>{const id=+v,a=UI.trade.myItems,i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length<8)a.push(id);else{UI.toast('최대 8개까지 올릴 수 있습니다');return}UI.trade.hold=Date.now()+2500;UI.rerender();push()};
   UI.handlers.tok=async()=>{try{const r=await API.call('tradeOk',tid);if(r.error)UI.toast(errKo(r.error));if(r.trade)UI.trade.t=r.trade;UI.refreshHud();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
   UI.handlers.tcancel=()=>{UI.close()};
+}
+
+/* PC control mode: mouse & keyboard (cursor aims) <-> keyboard (movement keys turn the character; attack is still the mouse button) */
+function toggleKbMode(){
+  if(IS_TOUCH)return;
+  save.kbMode=!save.kbMode;writeSave();
+  UI.toast(save.kbMode?'키보드 모드: 이동키로 방향 전환':'마우스&키보드 모드: 마우스로 조준',2500);
 }
 
 /* ---------- settings ---------- */
@@ -459,7 +467,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
-      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
+      +'<div class="card"><div class="row sp"><b>조작</b><button class="btn sm" data-a="keycfg">키 설정</button></div><div class="kv" style="margin-top:6px">'+(IS_TOUCH?'<span>이동</span><span>왼쪽 조이스틱</span><span>공격</span><span>오른쪽 큰 버튼 (자동 조준)</span><span>스킬</span><span>Q · E · R 버튼</span>':'<span>모드('+keyLabel('p')+' 전환)</span><span>'+(save.kbMode?'키보드':'마우스&키보드')+'</span><span>이동</span><span>'+['w','a','s','d'].map(keyLabel).join(' ')+'</span><span>공격</span><span>마우스 클릭(누르기)</span><span>스킬</span><span>'+['q','e','r','f'].map(keyLabel).join(' · ')+'</span><span>대시</span><span>'+keyLabel(' ')+'</span><span>물약</span><span>'+['1','2','3','4','5','6'].map(keyLabel).join(' ')+'</span><span>NPC</span><span>'+keyLabel('e')+' 또는 '+keyLabel('f')+'</span><span>가방 / 파티</span><span>'+keyLabel('i')+' / '+keyLabel('p')+'</span><span>채팅</span><span>Enter</span>')+'</div></div>'
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
@@ -508,7 +516,7 @@ function openKeys(){
 }
 
 /* ---------- HUD ---------- */
-const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','P',openParty,'p'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
+const MENU=[['chat','채팅','Ent',()=>openChatInput()],['bag','가방','I',openInventory,'i'],['people','파티','O',openParty,'o'],['gear','설정','Esc',openSettings],['star','일일','J',()=>openDaily(),'j']];
 function buildHud(){
   const m=$('menu');m.innerHTML='<div class="mbtn auto hidden" id="mauto">'+ic('sword','#e4e6ec',20)+'<small></small></div>'+MENU.map((b,i)=>'<div class="mbtn" data-i="'+i+'" title="'+b[1]+'">'+ic(b[0],'#e4e6ec',20)+'<small>'+(b[4]?keyLabel(b[4]):b[2])+'</small></div>').join('');
   // desktop auto attack switch: leftmost icon, mouse only (no shortcut key)

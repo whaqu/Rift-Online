@@ -61,10 +61,12 @@ function nearestMob(range,from){
 }
 function aimDir(){
   if(P.autoAim){const m=P.autoAim,dx=m.x-P.x,dz=m.z-P.z,l=Math.hypot(dx,dz)||1;return{x:dx/l,z:dz/l,m}}   // only while an automatic basic attack fires
+  if(save.kbMode&&!IS_TOUCH&&!mv.on)return{x:Math.sin(P.face),z:Math.cos(P.face),m:null};   // keyboard mode: straight ahead, no auto aim
   if(IS_TOUCH||mv.on){const m=nearestMob(15);if(m){const dx=m.x-P.x,dz=m.z-P.z,l=Math.hypot(dx,dz)||1;return{x:dx/l,z:dz/l,m}}return{x:Math.sin(P.face),z:Math.cos(P.face),m:null}}
   const dx=mouse.gx-P.x,dz=mouse.gz-P.z,l=Math.hypot(dx,dz)||1;return{x:dx/l,z:dz/l,m:null};
 }
 function aimPoint(range){
+  if(save.kbMode&&!IS_TOUCH&&!mv.on){const r=Math.min(range,7);return{x:P.x+Math.sin(P.face)*r,z:P.z+Math.cos(P.face)*r}}
   if(IS_TOUCH||mv.on){const m=nearestMob(range);if(m)return{x:m.x,z:m.z};return{x:P.x+Math.sin(P.face)*Math.min(range,7),z:P.z+Math.cos(P.face)*Math.min(range,7)}}
   let tx=mouse.gx,tz=mouse.gz;const dd=Math.hypot(tx-P.x,tz-P.z);if(dd>range){tx=P.x+(tx-P.x)/dd*range;tz=P.z+(tz-P.z)/dd*range}return{x:tx,z:tz};
 }
@@ -74,9 +76,10 @@ function playerFacing(dt){
   if(!IS_TOUCH){const g=groundPoint(mouse.x,mouse.y);if(g){mouse.gx=g.x;mouse.gz=g.z}}
   let tf=P.face;
   const a=aimDir();
-  if(IS_TOUCH||mv.on){
+  if(noMouse()){
     if(a.m&&(P.atkAnim>=0||P.atkCd>.05||(save.auto&&!inTown(P.x,P.z))))tf=Math.atan2(a.x,a.z);
     else if(P.ix||P.iz)tf=Math.atan2(P.ix,P.iz);
+    else if(save.kbMode&&P.autoT&&!P.autoT.dead&&P.atkAnim>=0)tf=Math.atan2(P.autoT.x-P.x,P.autoT.z-P.z);
   }else{
     const t=P.autoT;
     if(t&&!t.dead&&!mouse.down&&P.atkAnim>=0)tf=Math.atan2(t.x-P.x,t.z-P.z);
