@@ -9,7 +9,10 @@ const myInfo=()=>({name:SES.name,cls:SES.pf.cls,job:curJob(),lv:SES.pf.level,w:m
 function netSys(kind,val){if(kind==='lv')netChatSend('sys',SES.name+'님이 레벨 '+val+'에 도달했습니다.')}
 function netFx(k,d){
   if(!NET.on)return;const now=performance.now();if(now-NET.lastFx<70)return;NET.lastFx=now;
-  netSend('fx',Object.assign({n:SES.name,k,c:S?S.cls:'warrior'},d||{}));
+  const o=Object.assign({n:SES.name,k,c:S?S.cls:'warrior'},d||{});
+  // 리프트 탑 층에서는 위치 패킷(p)과 같은 +1400 x 오프셋을 써야 마을 쪽 상대에게 엉뚱한 곳에 그려지지 않는다
+  if(TW.on){if(typeof o.x==='number')o.x+=1400;if(typeof o.x2==='number')o.x2+=1400}
+  netSend('fx',o);
 }
 function netEnemyEvent(ev){if(NET.on&&NET.party&&NET.party.members.length>1&&isAuth())netSend('ev',{ev})}
 function netSendHit(m,d,kk){
