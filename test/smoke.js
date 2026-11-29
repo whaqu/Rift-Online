@@ -286,6 +286,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       await g.API.call('craft','angel_hood');
       const h=g.SES.pf.items.find(i=>i.base==='helm_10_cloth');T(h&&h.kind==='armor','angel hood is crafted as armor');
       await g.API.call('equip',h.id);T(g.SES.pf.items.find(i=>i.id===h.id).eq,'angel hood equips');
+      step(60);T(g.myHood()===1&&g.PM.hood&&g.aIcon(h.base)==='featherhood'&&g.aMatName(h.base)==='깃털','angel hood has feather aura, icon and material');
       let sv=true;try{g.openSmith();g.UI.handlers.wsel(String(h.id));g.UI.close()}catch(e){sv=false}T(sv,'angel hood opens in the smithy');
     }
     {

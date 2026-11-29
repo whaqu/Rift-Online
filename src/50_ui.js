@@ -51,7 +51,7 @@ function runeTag(it){if(!it.rune)return '';const p=it.rune.split(':'),r=RUNES[p[
 function itemRow(it,o){
   o=o||{};const col=isGear(it)?gcol(it.base):it.kind==='mat'&&MATS[it.base]?MATS[it.base].col:it.kind==='rune'&&RUNES[it.base]?RUNES[it.base].col:'#e4e6ec';let sub;
   if(it.kind==='weapon'){const ok=canUse(it.base),ty=wType(it.base);sub='<span class="'+(ok?'':'red')+'">'+KCLS[wCls(it.base)]+'</span> · '+wGrade(it.base)+' · '+(ty?WTMOD[ty].n+' · ':'')+wStat(it)+' '+enchTags(it)+runeTag(it)}
-  else if(it.kind==='armor'){sub=(UARMOR[it.base]?'전설 ':'')+ASETS[aSet(it.base)].n+' '+ASLOT_N[aSlot(it.base)]+' · '+wStat(it)}
+  else if(it.kind==='armor'){sub=(UARMOR[it.base]?'전설 ':'')+aMatName(it.base)+' '+ASLOT_N[aSlot(it.base)]+' · '+wStat(it)}
   else if(it.kind==='mat'){const m=MATS[it.base];sub=m?m.desc:''}
   else if(it.kind==='rune'){sub=(runeDesc(it.base==='all'?'all':it.base,it.enh)||(RUNES[it.base]||{}).d)+(RUNES[it.base]?'<br>지역: '+runeFrom(it.base):'')}
   else{const p=POTIONS[it.base];sub=p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc}
@@ -99,7 +99,7 @@ function openInventory(){
         if(sel.kind==='weapon'&&wType(sel.base))det+='<div class="dim" style="margin-top:6px">'+WTMOD[wType(sel.base)].d+'</div>';
         if(sel.kind==='weapon'&&sel.rune){const p=sel.rune.split(':'),m=runeBonus(sel.base,sel.rune);det+='<div class="dim" style="margin-top:4px">룬 효과: '+esc(runeDesc(p[0],+p[1],m))+(angelSyn(sel.base,sel.rune)?' (대천사 시너지 +'+Math.round((ANGEL_SYN-1)*100)+'%)':m?' (짝 보너스 적용)':'')+'</div>'}
         if(UARMOR[sel.base])det+='<div class="dim" style="margin-top:6px">'+UARMOR[sel.base].d+'</div>';
-        if(sel.kind==='armor')det+='<div class="dim" style="margin-top:6px">'+ASETS[aSet(sel.base)].n+' 세트 ('+ASETS[aSet(sel.base)].d+') — 같은 재질을 2·4개 장착하면 세트 효과</div>';
+        if(sel.kind==='armor')det+='<div class="dim" style="margin-top:6px">'+(UARMOR[sel.base]&&UARMOR[sel.base].mat?aMatName(sel.base)+' 재질 · ':'')+ASETS[aSet(sel.base)].n+' 세트 ('+ASETS[aSet(sel.base)].d+') — 같은 세트를 2·4개 장착하면 세트 효과</div>';
       }else if(sel.kind==='rune'){
         const rr=RUNES[sel.base]||{},ww=myItems().filter(i=>i.kind==='weapon'&&i.eq)[0],canUp=!SPECIAL_RUNE[sel.base]&&sel.enh<3&&sel.qty>=3,pot=RUNE_POTION[sel.base];
         det+='<div class="dim" style="margin:6px 0">'+esc(rr.d||'')+(sel.base==='all'?'':' · '+runeDesc(sel.base,sel.enh))+'<br>지역: '+runeFrom(sel.base)+(REGION_RUNE.includes(sel.base)?'<br>★ '+(REGION_RUNE.indexOf(sel.base)+1)+'등급('+ZONES[REGION_RUNE.indexOf(sel.base)+1].name+') 무기에 넣으면 효과 +'+Math.round((RUNE_MATCH-1)*100)+'%':'')+'</div><div class="row wrap">'
@@ -255,7 +255,7 @@ function openShop(){
 const craftHave=(k,min)=>{const[t,b]=k.split(':');return myItems().filter(i=>i.kind===t&&i.base===b&&!i.listed&&(i.enh||0)>=(min||0)).reduce((s,i)=>s+i.qty,0)};
 const craftable=r=>Object.entries(recipeNeed(r)).every(([k,n])=>craftHave(k,r.min)>=n);
 /* what a recipe makes: a weapon or armor (base), or a rune (out) */
-const rName=r=>r.out?matName(r.out):isArmorBase(r.base)?armorName(r.base):wName(r.base),rCol=r=>r.out?matCol(r.out):gcol(r.base),rIcon=r=>r.out?'gem':isArmorBase(r.base)?aSlot(r.base):WICON[wCls(r.base)];
+const rName=r=>r.out?matName(r.out):isArmorBase(r.base)?armorName(r.base):wName(r.base),rCol=r=>r.out?matCol(r.out):gcol(r.base),rIcon=r=>r.out?'gem':isArmorBase(r.base)?aIcon(r.base):WICON[wCls(r.base)];
 /* a rune layout may stay on the table without the materials (preview); crafting still needs all of them */
 const craftPreview=g=>{const r=craftMatch(g);return r&&r.out&&!craftable(r)?r:null};
 /* left: rune recipes (always) and recipes you have every material for · middle: 5x5 table and result · bottom: your materials */

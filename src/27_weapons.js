@@ -399,6 +399,30 @@ function omniApply(o,on){
   if(o.omni){o.g.remove(o.omni.g);o.omni=null}
   if(k){try{o.omni=k===2?angelBuild():omniBuild();o.g.add(o.omni.g)}catch(e){console.error('rune aura',e)}}
 }
+/* 천사의 깃털 두건: a crown of feathers circling the head, a soft glow and feathers drifting down (stacks with rune auras) */
+function hoodBuild(){
+  const g=new THREE.Group(),add=(geo,mat,p)=>mesh(geo,mat,0,0,0,p||g,false);
+  const white=aumat(0xffffff,.96),gold=aumat(0xffd24a,.95),fe=new THREE.ConeGeometry(.13,1,4),glows=[];
+  const crown=new THREE.Group();crown.position.y=2.75;g.add(crown);
+  const ring=[];for(let i=0;i<8;i++){const a=i/8*TAU,h=new THREE.Group();crown.add(h);h.position.set(Math.cos(a)*.8,0,Math.sin(a)*.8);h.rotation.y=-a;
+    const f=add(fe,i%2?white:gold,h);f.scale.set(1,.75,.2);f.rotation.z=-.45;ring.push(h)}
+  add(new THREE.TorusGeometry(.8,.018,4,40),gold,crown).rotation.x=Math.PI/2;
+  const s=glow(0xffe9a0,2.2,.4);crown.add(s);glows.push(s);
+  const falling=[];for(let i=0;i<6;i++)falling.push(add(fe,i%2?white:gold));
+  const anim=t=>{
+    crown.rotation.y=t*1.1;crown.position.y=2.75+Math.sin(t*2.1)*.08;
+    ring.forEach((h,i)=>{h.position.y=Math.sin(t*3+i*1.6)*.1});
+    falling.forEach((f,i)=>{const k=(t*.3+i/6)%1,a=i*2.4+t*.5,r=.75+(i%3)*.25,sz=Math.sin(k*Math.PI)+.05;
+      f.position.set(Math.cos(a)*r,2.8-k*2.6,Math.sin(a)*r);f.rotation.set(Math.sin(t*2+i)*.8,a,1.57+Math.sin(t*2.4+i)*.7);f.scale.set(.6*sz,.4*sz,.12)});
+  };
+  anim(0);return{g,anim,glows};
+}
+function hoodApply(o,on){
+  if(!o||!o.g||!!on===!!o.hood)return;
+  if(o.hood){o.g.remove(o.hood.g);o.hood=null;return}
+  try{o.hood=hoodBuild();o.g.add(o.hood.g)}catch(e){console.error('hood aura',e)}
+}
+const myHood=()=>SES.pf&&SES.pf.items.some(i=>i.kind==='armor'&&i.eq&&i.base==='helm_10_cloth')?1:0;
 /* which rune aura the equipped weapon shows: 0 none, 1 만물의 룬, 2 대천사 */
 const myOmni=()=>{const w=SES.pf&&SES.pf.items.find(i=>i.kind==='weapon'&&i.eq),k=String(w&&w.rune||'').split(':')[0];return k==='all'?1:k==='angel'?2:0};
 

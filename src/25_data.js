@@ -144,7 +144,9 @@ const SHARED_CLS={sword:['warrior','rogue','darknight'],wand:['cleric','summoner
 const wCan=(b,c)=>{const s=SHARED_CLS[wCls(b)];return s?s.includes(c):wCls(b)===c};
 const UNAMES={sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_10_3:'크로마이스',helm_10_cloth:'천사의 깃털 두건'};
 /* crafted armor: fixed defense / hp at +0 (not from the tier ladder), and its own name colour */
-const UARMOR={helm_10_cloth:{def:333,hp:777,col:'#ffd24a',d:'천사의 깃털로 만들어진 두건이다.'}};
+const UARMOR={helm_10_cloth:{def:333,hp:777,col:'#ffd24a',mat:'깃털',icon:'featherhood',d:'천사의 깃털로 만들어진 두건이다.'}};
+/* icon and material label of an armor piece (crafted ones may have their own) */
+const aIcon=b=>UARMOR[b]&&UARMOR[b].icon||aSlot(b),aMatName=b=>UARMOR[b]&&UARMOR[b].mat||ASETS[aSet(b)].n;
 const isArmorBase=b=>ASLOT_W[aSlot(b)]!=null,gcol=b=>UARMOR[b]?UARMOR[b].col:TIER_COL[wTier(b)-1];
 /* uniques whose attack differs from WATK[9] */
 const UATK={sword_10_3:1000};
@@ -443,6 +445,7 @@ const ICONS={
   arrowup:'<path d="M12 3l8 9h-5v9H9v-9H4l8-9z"/>',
   burst:'<path d="M12 1l2.2 6.3L20 4l-3.3 5.8L23 12l-6.3 2.2L20 20l-5.8-3.3L12 23l-2.2-6.3L4 20l3.3-5.8L1 12l6.3-2.2L4 4l5.8 3.3z"/>',
   rain:'<path d="M4 2h2v9h2.5L5 17 1.5 11H4V2zm7 5h2v9h2.5L12 22l-3.5-6H11V7zm7-5h2v9h2.5L19 17l-3.5-6H18V2z"/>',
+  featherhood:'<path d="M12 8.500c-4.500 0-7.500 3.500-7.500 8V22h3.200v-4c0-3 1.600-5 4.300-5s4.300 2 4.300 5v4h3.200v-5.500c0-4.500-3-8-7.500-8z"/><path d="M12 .800c2 1.800 2.200 4.400.7 6.700h-1.400C9.800 5.200 10 2.600 12 .800zM3.500 3.500c3 .100 5.200 1.600 6 4.200L8 8.800C5.200 8.300 3.600 6.400 3.500 3.500zM20.500 3.500c-3 .100-5.200 1.600-6 4.200L16 8.800c2.800-.500 4.400-2.400 4.500-5.300z"/>',
   helm:'<path d="M12 3C7 3 4 7 4 12v3h3v-2h10v2h3v-3c0-5-3-9-8-9zm-2 7h4v2h-4v-2z"/>',
   body:'<path d="M8 3L3 6l2 4 2-1v11h10V9l2 1 2-4-5-3c-.5 1.500-1.800 2.500-4 2.500S8.500 4.500 8 3z"/>',
   gloves:'<path d="M7 4h2v5h1V3h2v6h1V4h2v6h1V6h2v9c0 3-2 6-6 6h-1c-3 0-5-2-5-5V4z"/>',
@@ -462,7 +465,7 @@ function itemIcon(it){
   if(it.kind==='rune'){const r=RUNES[it.base],c=r?r.col:'#fff';return ico(ic('gem',c,26),c)}
   if(it.kind==='mat'){const m=MATS[it.base],c=m?m.col:'#fff';return ico(ic(m?m.icon:'leaf',c,26),c)}
   if(it.kind==='potion'){const p=POTIONS[it.base],c=p?p.col:'#fff';return ico(ic('potion',c,26),c)}
-  const c=gcol(it.base);if(it.kind==='armor')return ico(ic(aSlot(it.base),c,26),c);return ico(ic(WICON[wCls(it.base)],c,26),c);
+  const c=gcol(it.base);if(it.kind==='armor')return ico(ic(aIcon(it.base),c,26),c);return ico(ic(WICON[wCls(it.base)],c,26),c);
 }
 function itemName(it){
   if(it.kind==='rune'){const r=RUNES[it.base];return (r?r.name:it.base)+(SPECIAL_RUNE[it.base]?'':' '+(RUNE_G[it.enh]||''))}
