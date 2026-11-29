@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#14161c">
 <title>리프트 온라인</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=Jua&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10121a;--pn:#1c2030;--pn2:#262c3f;--bd:#383f57;--ac:#d9b05a;--ac2:#f0d283;--tx:#e8eaf0;--dim:#8f96ab;--red:#d9534f;--blu:#4a8fd9;--grn:#5fb878;--ft:'Gothic A1','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;--fh:'Do Hyeon','Gothic A1','Malgun Gothic','Noto Sans CJK KR',sans-serif;
 --pg:linear-gradient(180deg,#272d42 0%,#1a1e2d 100%);--gold:linear-gradient(180deg,#f3d98a 0%,#d4a843 52%,#a97a28 100%)}
@@ -300,6 +300,52 @@ body.rpg .doll{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-botto
 .doll .slot.emp{opacity:.6;border-color:#4d402c;cursor:default}.doll .slot .ico{border:0;box-shadow:none;background:none;margin:0}
 .doll .slot u{position:absolute;right:2px;bottom:0;text-decoration:none;font-size:10px;font-weight:700;color:#ffd98a;text-shadow:0 1px 2px #000}
 .doll .s-helm{left:6px;top:14px}.doll .s-body{left:6px;top:76px}.doll .s-gloves{right:6px;top:14px}.doll .s-boots{right:6px;top:76px}.doll .s-weapon{right:6px;bottom:10px}
+/* ---- RPG version 2: bright, chunky mobile-RPG look (smooth shapes, no pixel art) ---- */
+body.rpg2{--bg:#132a3a;--pn:#28506a;--pn2:#34627f;--bd:#102030;--ac:#ffc93c;--ac2:#ffe58a;--tx:#fff;--dim:#c3dde8;--gold:linear-gradient(180deg,#ffe46a 0 48%,#ffb92a 52%,#ee9410 100%);--ft:'Jua','Gothic A1',sans-serif;--fh:'Jua','Do Hyeon',sans-serif;--ink:#0d1a28;--teal:#58e0cc;--banner:linear-gradient(180deg,#f2655a 0 46%,#d63a3a 50%,#a92330 100%);--pg:linear-gradient(180deg,#35688a 0%,#23465f 100%)}
+body.rpg2 .fr,body.rpg2 .win,body.rpg2 .mbtn{background:var(--pg);border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--teal),inset 0 3px 0 3px rgba(255,255,255,.14),0 5px 0 rgba(8,18,28,.55);border-radius:16px}
+body.rpg2 .fr::before,body.rpg2 .win::before{border:0}
+body.rpg2 #modalbg{backdrop-filter:none;background:rgba(10,30,44,.62)}
+body.rpg2 .win>.hd{position:relative;justify-content:center;margin:8px 34px 4px;padding:6px 38px 8px;min-height:40px;background:var(--banner);border:3px solid var(--ink);border-radius:10px;box-shadow:inset 0 0 0 2px #ffd36a,0 3px 0 rgba(8,18,28,.5);color:#fff;letter-spacing:.06em;text-shadow:-1px -1px 0 #40101a,1px -1px 0 #40101a,0 2px 0 #40101a}
+body.rpg2 .win>.hd span::before{content:'';display:none}
+body.rpg2 .win>.hd::before,body.rpg2 .win>.hd::after,body.rpg2 #zone::before,body.rpg2 #zone::after{content:'';position:absolute;display:block;top:50%;width:14px;height:34px;margin-top:-17px;background:linear-gradient(180deg,#ffe58a,#e89a1c);border:3px solid var(--ink);border-radius:6px;left:-11px;right:auto;bottom:auto}
+body.rpg2 .win>.hd::after,body.rpg2 #zone::after{left:auto;right:-11px}
+body.rpg2 .win>.hd .x{position:absolute;right:-34px;top:-8px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ff8a7a,#d22f3c);border:3px solid var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+body.rpg2 #zone{position:relative;margin-right:8px;background:var(--banner);border-radius:9px;box-shadow:inset 0 0 0 2px #ffd36a,0 4px 0 rgba(8,18,28,.5);color:#fff}body.rpg2 #zone small{color:#ffe9c0}
+body.rpg2 .tab{background:#1b3a50;border:3px solid var(--ink);border-radius:12px;color:var(--dim)}
+body.rpg2 .tab.on{background:var(--gold);color:#4a2a00}
+body.rpg2 .btn{color:#4a2a00;text-shadow:0 1px 0 rgba(255,255,255,.55);border:3px solid var(--ink);border-radius:13px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--ink)}
+body.rpg2 .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 var(--ink)}
+body.rpg2 .btn.sec{background:linear-gradient(180deg,#7fe6ff 0 48%,#3cbde6 52%,#2392c4);color:#06324a}
+body.rpg2 .card{background:#1d3d55;border:3px solid var(--ink);border-radius:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.1)}
+body.rpg2 .item{background:linear-gradient(180deg,#35617f,#294c66);border:3px solid var(--ink);border-left:8px solid var(--tc,var(--teal));border-radius:13px;box-shadow:inset 0 2px 0 rgba(255,255,255,.14)}
+body.rpg2 .item:hover,body.rpg2 .item.sel{background:linear-gradient(180deg,#4b86a8,#376785);border-color:#ffd84a;border-left-color:var(--tc,#ffd84a)}
+body.rpg2 .ico,body.rpg2 .eqs .ico{border-radius:11px;border:3px solid var(--ink);background:radial-gradient(circle at 50% 30%,#5a93b4,#1c3a52 80%)}
+body.rpg2 .bar{border:2px solid var(--ink);border-radius:9px;box-shadow:none}
+body.rpg2 .nl{background:rgba(13,26,40,.8);border:2px solid var(--ink);border-radius:10px}
+body.rpg2 input.tx,body.rpg2 #chatin{background:#fff;color:#122638;border:3px solid var(--ink);border-radius:11px}
+body.rpg2 #chatlog div{background:linear-gradient(90deg,rgba(13,26,40,.68),rgba(13,26,40,0));border-radius:8px 0 0 8px}
+/* portrait circle on a red name banner, like a party plate */
+body.rpg2 #pinfo .lvb{background:radial-gradient(circle at 50% 30%,#8fdcff,#2672b8 75%);border:3px solid var(--ink);box-shadow:0 0 0 3px #ffd36a,0 0 0 5px var(--ink)}
+body.rpg2 #pinfo .r1{background:var(--banner);margin:-2px -2px 2px -4px;padding:2px 9px;border:2px solid var(--ink);border-radius:9px;text-shadow:0 2px 0 #40101a}body.rpg2 #pinfo .r1 small{color:#ffe58a}
+body.rpg2 .pm{background:var(--banner);border:3px solid var(--ink);border-radius:20px 10px 10px 20px;box-shadow:inset 0 0 0 1px #ffd36a,0 3px 0 rgba(8,18,28,.5);padding-left:14px}
+body.rpg2 #mini{border:4px solid var(--ink);box-shadow:0 0 0 3px var(--teal),0 0 0 6px var(--ink)}
+body.rpg2 .mbtn{border-radius:50%}
+/* big round glossy skill buttons, one colour each */
+body.rpg2 #sk-dash,body.rpg2 #tb-dash{--k:#3fb8f0;--k2:#12598f}body.rpg2 #sk-q,body.rpg2 #tb-q{--k:#6fe04a;--k2:#1f7a22}body.rpg2 #sk-e,body.rpg2 #tb-e{--k:#35d6b4;--k2:#0f6f68}body.rpg2 #sk-r,body.rpg2 #tb-r{--k:#b678ff;--k2:#512a9c}body.rpg2 #sk-f,body.rpg2 #tb-f{--k:#ff9a3a;--k2:#a8420e}body.rpg2 #tb-hp{--k:#ff6a78;--k2:#971c38}body.rpg2 #tb-atk{--k:#e0a866;--k2:#6d3f1c}body.rpg2 #tb-recall{--k:#7fe6ff;--k2:#1d6f96}body.rpg2 #tb-use{--k:#ffd84a;--k2:#a8740a}
+body.rpg2 .sk,body.rpg2 .qs,body.rpg2 .tb{border-radius:50%;border:3px solid var(--ink);background:radial-gradient(ellipse 62% 34% at 50% 17%,rgba(255,255,255,.6),transparent 70%),radial-gradient(circle at 50% 40%,var(--k,#6aa8cc),var(--k2,#234e6c) 78%);box-shadow:0 0 0 3px #e9f6ff,0 0 0 6px var(--ink),0 8px 0 3px rgba(8,18,28,.45);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+body.rpg2 .sk.rdy{box-shadow:0 0 0 3px #ffe96a,0 0 0 6px var(--ink),0 0 18px 6px rgba(255,226,90,.55)}
+body.rpg2 #skills,body.rpg2 #quick{gap:16px}
+body.rpg2 .sk{width:64px;height:64px}
+body.rpg2 #tb-atk{font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cg%20stroke%3D%27%232a1a10%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%203l-1%205-9%209-4-4%209-9z%27%20fill%3D%27%23e8f4ff%27/%3E%3Cpath%20d%3D%27M5%2012l7%207-2%202-2-2-3%203-2-2%203-3-2-2z%27%20fill%3D%27%23f2b53c%27/%3E%3C/g%3E%3C/svg%3E") center/62% no-repeat,radial-gradient(ellipse 62% 34% at 50% 17%,rgba(255,255,255,.5),transparent 70%),radial-gradient(circle at 50% 40%,var(--k),var(--k2) 78%)}
+body.rpg2 #joy .base{background:rgba(20,60,86,.35);border:3px solid rgba(233,246,255,.6)}
+body.rpg2 #joy .knob{background:radial-gradient(circle at 40% 30%,#e9f6ff,#6aa8cc 80%);border:3px solid var(--ink)}
+body.rpg2 ::-webkit-scrollbar-thumb{background:var(--teal);border-radius:8px}
+/* the character sheet in version 2 */
+body.rpg2 .doll{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-bottom:8px;padding:8px;background:#1d3d55;border:3px solid var(--ink);border-radius:16px}
+body.rpg2 .doll .who{border-color:var(--teal);color:#fff}body.rpg2 .doll .big em{border:2px solid var(--ink);background:#34627f}body.rpg2 .doll .big b{color:#ffe58a}
+body.rpg2 .doll .fig{border:3px solid var(--ink);border-radius:14px;background:radial-gradient(ellipse at 50% 38%,#c8f4ff 0,#62b4d8 48%,#2a6488 90%)}
+body.rpg2 .doll .fig>svg{fill:#1c4560;stroke:#e9f6ff;opacity:.75}
+body.rpg2 .doll .slot{border:3px solid var(--ink);border-radius:14px;background:radial-gradient(circle at 50% 30%,#5a93b4,#1c3a52 80%);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}body.rpg2 .doll .slot.emp{opacity:.65}
 /* ---- opening a lucky box: a wooden chest built from 3D faces (transform and opacity only) ---- */
 #boxfx{position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,4,12,.9);overflow:hidden;padding:12px}
 #boxfx .chest{position:relative;width:160px;height:118px;flex:none;perspective:620px;cursor:pointer}
@@ -8019,15 +8065,16 @@ function toggleKbMode(){
 }
 
 /* ---------- settings ---------- */
-/* the optional RPG look is only a class on the page; all of it is in the style sheet */
-function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;if(save.rpgUI)c.add('rpg');else c.remove('rpg')}
+/* the optional RPG looks are only a class on the page (all in the style sheet). 0 off · 1 dark iron · 2 bright */
+const uiSkin=()=>save.rpgUI===2?2:save.rpgUI?1:0;
+function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;c.remove('rpg');c.remove('rpg2');const s=uiSkin();if(s)c.add(s===2?'rpg2':'rpg')}
 function openSettings(){
   UI.page('설정',()=>{
     return '<div class="grid"><div class="card"><div class="row sp"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="'+Math.round(save.vol*100)+'" style="width:60%"></div>'
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
-      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면 (어두운 청동 테두리, 생명 구슬, 캐릭터 장비창)</span><input type="checkbox" id="rpgui" '+(save.rpgUI?'checked':'')+'></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (밝고 통통)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -8035,7 +8082,7 @@ function openSettings(){
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
-  const rp=$('rpgui');if(rp)rp.onchange=()=>{save.rpgUI=rp.checked;writeSave();applyUiSkin()};
+  const rp=$('rpgui');if(rp)rp.onchange=()=>{save.rpgUI=+rp.value||0;writeSave();applyUiSkin()};
   const s=$('shd');if(s)s.onchange=()=>{save.custom=true;save.shadows=s.checked;writeSave();applyShadows()};
   const fx=$('pfx');if(fx)fx.onchange=()=>{save.custom=true;save.fx=fx.checked;writeSave()};
   const ol=$('oln');if(ol)ol.onchange=()=>{save.custom=true;save.outline=ol.checked;writeSave()};
@@ -8145,7 +8192,7 @@ const domQ=(el,sel)=>el['_q'+sel]||(el['_q'+sel]=el.querySelector(sel));
 UI.hudTick=function(dt){
   if(!P||!SES.pf)return;
   const hp=Math.max(0,P.hp);domW($('hpfill'),(hp/S.maxHp*100).toFixed(1)+'%');const hk=DU.on&&DU.role==='fight'?DUEL_HP:1;domT($('hptxt'),Math.ceil(hp*hk)+' / '+S.maxHp*hk);
-  if(save.rpgUI){domH($('orbhpf'),(hp/S.maxHp*100).toFixed(1)+'%');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domH($('orbxpf'),xp.toFixed(1)+'%');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
+  if(uiSkin()===1){domH($('orbhpf'),(hp/S.maxHp*100).toFixed(1)+'%');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domH($('orbxpf'),xp.toFixed(1)+'%');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
   domW($('shfill'),Math.min(100,P.shield/S.maxHp*100).toFixed(1)+'%');
   for(const k of['dash','q','e','r','f']){
     const el=$('sk-'+k);if(!el)continue;const cd=k==='dash'?P.dashCd:P.cd[k],mx=k==='dash'?2.8:P.cdMax[k]||1,sy='scaleY('+clamp(cd/mx,0,1).toFixed(3)+')';

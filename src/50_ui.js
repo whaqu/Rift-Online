@@ -495,15 +495,16 @@ function toggleKbMode(){
 }
 
 /* ---------- settings ---------- */
-/* the optional RPG look is only a class on the page; all of it is in the style sheet */
-function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;if(save.rpgUI)c.add('rpg');else c.remove('rpg')}
+/* the optional RPG looks are only a class on the page (all in the style sheet). 0 off · 1 dark iron · 2 bright */
+const uiSkin=()=>save.rpgUI===2?2:save.rpgUI?1:0;
+function applyUiSkin(){const c=document.body&&document.body.classList;if(!c)return;c.remove('rpg');c.remove('rpg2');const s=uiSkin();if(s)c.add(s===2?'rpg2':'rpg')}
 function openSettings(){
   UI.page('설정',()=>{
     return '<div class="grid"><div class="card"><div class="row sp"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="'+Math.round(save.vol*100)+'" style="width:60%"></div>'
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
-      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면 (어두운 청동 테두리, 생명 구슬, 캐릭터 장비창)</span><input type="checkbox" id="rpgui" '+(save.rpgUI?'checked':'')+'></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (밝고 통통)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -511,7 +512,7 @@ function openSettings(){
       +'<div class="row"><button class="btn sec" data-a="logout">로그아웃</button><button class="btn" data-a="closeS" style="margin-left:auto">닫기</button></div></div>';
   });
   const v=$('vol');if(v)v.oninput=()=>setVol(v.value/100);
-  const rp=$('rpgui');if(rp)rp.onchange=()=>{save.rpgUI=rp.checked;writeSave();applyUiSkin()};
+  const rp=$('rpgui');if(rp)rp.onchange=()=>{save.rpgUI=+rp.value||0;writeSave();applyUiSkin()};
   const s=$('shd');if(s)s.onchange=()=>{save.custom=true;save.shadows=s.checked;writeSave();applyShadows()};
   const fx=$('pfx');if(fx)fx.onchange=()=>{save.custom=true;save.fx=fx.checked;writeSave()};
   const ol=$('oln');if(ol)ol.onchange=()=>{save.custom=true;save.outline=ol.checked;writeSave()};
@@ -621,7 +622,7 @@ const domQ=(el,sel)=>el['_q'+sel]||(el['_q'+sel]=el.querySelector(sel));
 UI.hudTick=function(dt){
   if(!P||!SES.pf)return;
   const hp=Math.max(0,P.hp);domW($('hpfill'),(hp/S.maxHp*100).toFixed(1)+'%');const hk=DU.on&&DU.role==='fight'?DUEL_HP:1;domT($('hptxt'),Math.ceil(hp*hk)+' / '+S.maxHp*hk);
-  if(save.rpgUI){domH($('orbhpf'),(hp/S.maxHp*100).toFixed(1)+'%');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domH($('orbxpf'),xp.toFixed(1)+'%');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
+  if(uiSkin()===1){domH($('orbhpf'),(hp/S.maxHp*100).toFixed(1)+'%');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domH($('orbxpf'),xp.toFixed(1)+'%');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
   domW($('shfill'),Math.min(100,P.shield/S.maxHp*100).toFixed(1)+'%');
   for(const k of['dash','q','e','r','f']){
     const el=$('sk-'+k);if(!el)continue;const cd=k==='dash'?P.dashCd:P.cd[k],mx=k==='dash'?2.8:P.cdMax[k]||1,sy='scaleY('+clamp(cd/mx,0,1).toFixed(3)+')';
