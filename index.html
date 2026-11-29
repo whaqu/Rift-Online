@@ -7703,6 +7703,23 @@ function dollHtml(){
   return '<div class="doll"><div class="side"><div class="who">'+esc(pf.name)+'<small>Lv.'+pf.level+' '+jobDef(curJob(pf)).name+'</small></div>'+big('sword','#e8b86a',fmtN(S.atk),'공격력')+big('body','#b8c4d0',fmtN(S.def||0),'방어도')+big('star','#e06a5a',fmtN(S.maxHp),'생명력')+'<div class="gold" style="margin-top:auto;text-align:center">'+fmtG(pf.gold)+'</div></div><div class="fig">'+DOLL_FIG
     +ASLOTS.map(sl=>slot(sl,pf.items.find(i=>i.kind==='armor'&&i.eq&&aSlot(i.base)===sl),ASLOT_N[sl],sl)).join('')+slot('weapon',w,'무기','sword')+'</div></div>';
 }
+/* junk sweep: pick every gear piece at or below a typed attack (weapons) or defence (armour) value */
+function bulkBar(){
+  return '<div class="card" style="margin-bottom:6px;padding:6px"><div class="row wrap" style="gap:6px;align-items:center"><span class="dim">기준</span><input class="tx" id="bulkN" type="number" min="0" value="'+(UI.bulkN||0)+'" style="width:90px"><button class="btn sm sec" data-a="bsel" data-v="atk">공격력 N 이하 선택</button><button class="btn sm sec" data-a="bsel" data-v="def">방어력 N 이하 선택</button><button class="btn sm sec" data-a="bsel" data-v="all">이 탭 전체 선택</button><button class="btn sm sec" data-a="bsel" data-v="none">선택 해제</button></div></div>';
+}
+UI.handlers.bsel=v=>{
+  const el=$('bulkN'),n=Math.max(0,Math.floor(+(el&&el.value)||0));UI.bulkN=n;
+  if(!UI.multi)UI.multi=new Set();
+  if(v==='none'){UI.multi.clear();UI.rerender();return}
+  const tab=INV_TABS.find(t=>t[0]===UI.invTab)||INV_TABS[0];
+  const pool=myItems().filter(i=>!i.eq&&!isBound(i)&&!noShop(i)&&tab[2](i));
+  let pick=pool;
+  if(v==='atk')pick=pool.filter(i=>i.kind==='weapon'&&weaponAtk(i.base,i.enh)<=n);
+  else if(v==='def')pick=pool.filter(i=>i.kind==='armor'&&armorDef(i.base,i.enh)<=n);
+  if(!pick.length){UI.toast('조건에 맞는 아이템이 없습니다');return}
+  pick.forEach(i=>UI.multi.add(i.id));
+  UI.toast(pick.length+'개 선택했습니다. 아래에서 선택 판매');UI.rerender();
+};
 function openInventory(){
   UI.sel=null;UI.multi=new Set();UI.multiMode=false;UI.invTab='all';flushGather();
   UI.page('가방',()=>{
@@ -7739,7 +7756,7 @@ function openInventory(){
     const sheet=save.rpgUI?dollHtml()+'<div class="card" style="margin-bottom:8px"><div class="dim" style="margin-bottom:6px">경험치 '+fmtN(pf.xp)+'/'+fmtN(pf.need)+'</div>'+statsHtml()+setBonusHtml()+'</div>':
       '<div class="card" style="margin-bottom:8px"><div class="row sp"><b>'+esc(pf.name)+'</b><span class="gold">'+fmtG(pf.gold)+'</span></div><div class="dim" style="margin:2px 0 6px">Lv.'+pf.level+' '+jn+' · 경험치 '+fmtN(pf.xp)+'/'+fmtN(pf.need)+'</div>'+statsHtml()+'</div><div class="card" style="margin-bottom:8px"><div class="dim" style="margin-bottom:5px">방어구</div>'+equipRow()+setBonusHtml()+'</div>';
     return '<div class="two"><div>'+sheet+'<div class="card">'+det+'</div></div>'
-      +'<div><div class="tabs" style="gap:4px;margin-bottom:8px">'+INV_TABS.map(t=>'<div class="tab '+(t===tab?'on':'')+'" style="padding:6px 11px" data-a="itab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div class="list" style="max-height:56vh">'+(items.length?items.map(i=>itemRow(i,{sel:(sel&&sel.id===i.id)||UI.multi.has(i.id),a:i.eq?'sel':'isel'})).join(''):'<div class="dim">비어 있습니다.</div>')+'</div></div></div>';
+      +'<div><div class="tabs" style="gap:4px;margin-bottom:8px">'+INV_TABS.map(t=>'<div class="tab '+(t===tab?'on':'')+'" style="padding:6px 11px" data-a="itab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>'+bulkBar()+'<div class="list" style="max-height:52vh">'+(items.length?items.map(i=>itemRow(i,{sel:(sel&&sel.id===i.id)||UI.multi.has(i.id),a:i.eq?'sel':'isel'})).join(''):'<div class="dim">비어 있습니다.</div>')+'</div></div></div>';
   });
   bindDragSelect();
 }
