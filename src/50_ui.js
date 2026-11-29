@@ -11,6 +11,7 @@ UI.renderPeers=()=>{let n=1;for(const k in NET.peers)n++;$('netn').textContent=N
 UI.afterProfile=()=>{if(UI.rerender)UI.rerender()};
 UI.feed=d=>{
   let txt,col='#ccc';
+  if(d.kind==='rune'){const q=RUNES[d.base]||{};txt=(q.name||d.base)+(d.base==='all'?'':' '+(RUNE_G[d.g||d.grade||1]||''))+(d.qty>1?' x'+d.qty:'');col=q.col||'#e4e6ec';UI.feedText('획득: '+txt,col);return}
   if(d.kind==='weapon'){txt=wName(d.base);col=gcol(d.base)}else if(d.kind==='armor'){txt=armorName(d.base);col=gcol(d.base)}else if(d.kind==='mat'){const p=MATS[d.base];txt=p?p.name:d.base;col=p?p.col:'#ccc'}else{const p=POTIONS[d.base];txt=p?p.name:d.base;col=p?p.col:'#ccc'}
   UI.feedText('획득: '+txt+(d.qty>1?' x'+d.qty:''),col);
 };

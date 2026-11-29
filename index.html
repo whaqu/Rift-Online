@@ -2142,6 +2142,8 @@ const LocalAPI=(()=>{
         give(n,'potion',pot,3);rw.push({t:'potion',base:pot,n:3});
         if(rnd01()<.15+(rk===2?.1:0)){const er=rnd01()<.4?zr:els[Math.floor(rnd01()*2)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
       }
+      /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
+      const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
       if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
       wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
@@ -2334,6 +2336,8 @@ const LocalAPI=(()=>{
       if(kind==='armor'){const it=give(n,'armor',base,1);it.enh=enh}else if(kind==='rune')give(n,'rune',base,qty,enh);else give(n,kind,base,qty);
       wr();return pf(db.acc[n]);
     },
+    gmPendingSet(n,t,to,dg,items){rd();auth(n,t);if(n!==LOCAL_GM)E('NOT_ADMIN');if(!db.acc[to])E('BAD_TARGET');(db.pend||(db.pend={}))[to]={dg,items};wr();return true},
+    gmPendingClear(n,t,to){rd();auth(n,t);if(n!==LOCAL_GM)E('NOT_ADMIN');if(db.pend)delete db.pend[to];wr();return true},
     gmCutscene(n,t,to,kind){rd();auth(n,t);if(n!==LOCAL_GM)E('NOT_ADMIN');if(!HIDDEN[kind])E('BAD_ARGS');if(!db.acc[to])E('BAD_TARGET');(db.cut||(db.cut={}))[to]=kind;wr();return true},
     cutTake(n,t){rd();auth(n,t);const k=db.cut&&db.cut[n];if(k){delete db.cut[n];wr()}return k||null},
     chatSend(n,t,msg,ch,party,mid){rd();auth(n,t);(db.chat||(db.chat=[])).push({n,m:String(msg).slice(0,80),ch,p:party,i:mid,at:Date.now()});db.chat=db.chat.slice(-100);wr();return true},
@@ -2345,13 +2349,13 @@ const LocalAPI=(()=>{
 
 /* ---------- unified client wrapper ---------- */
 const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
-  aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set_qty',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmItem:'rw_gm_item',gmCutscene:'rw_gm_cutscene',cutTake:'rw_cut_take',box:'rw_box',towerAct:'rw_tower_act',bountyAct:'rw_bounty_act',chatSend:'rw_chat_send',chatSince:'rw_chat_since',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
+  aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set_qty',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmItem:'rw_gm_item',gmCutscene:'rw_gm_cutscene',gmPendingSet:'rw_gm_pending_set',gmPendingClear:'rw_gm_pending_clear',cutTake:'rw_cut_take',box:'rw_box',towerAct:'rw_tower_act',bountyAct:'rw_bounty_act',chatSend:'rw_chat_send',chatSince:'rw_chat_since',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
 const ARGS={
   duelLose:a=>({p_winner:a[0],p_id:a[1]}),
   claim:(a)=>({p_kills:a[0]}),buy:a=>({p_base:a[0],p_qty:a[1]}),sell:a=>({p_item:a[0],p_qty:a[1]}),gather:a=>({p_weed:a[0],p_wood:a[1]}),equip:a=>({p_item:a[0]}),usePotion:a=>({p_base:a[0]}),
   enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
   aucCancel:a=>({p_id:a[0]}),aucBuy:a=>({p_id:a[0]}),tradeOpen:a=>({p_target:a[0]}),tradeGet:a=>({p_id:a[0]}),tradeSet:a=>({p_id:a[0],p_gold:a[1],p_items:a[2],p_qty:a[3]||{}}),
-  tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmItem:a=>({p_kind:a[0],p_base:a[1],p_qty:a[2],p_enh:a[3]}),gmCutscene:a=>({p_target:a[0],p_kind:a[1]}),cutTake:()=>({}),box:a=>({p_kind:a[0],p_qty:a[1]}),towerAct:a=>({p_act:a[0],p_floor:a[1]}),bountyAct:a=>({p_claim:a[0]}),chatSend:a=>({p_msg:a[0],p_ch:a[1],p_party:a[2],p_mid:a[3]}),chatSince:a=>({p_secs:a[0],p_party:a[1]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
+  tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmPendingSet:a=>({p_target:a[0],p_dg:a[1],p_items:a[2]}),gmPendingClear:a=>({p_target:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmItem:a=>({p_kind:a[0],p_base:a[1],p_qty:a[2],p_enh:a[3]}),gmCutscene:a=>({p_target:a[0],p_kind:a[1]}),cutTake:()=>({}),box:a=>({p_kind:a[0],p_qty:a[1]}),towerAct:a=>({p_act:a[0],p_floor:a[1]}),bountyAct:a=>({p_claim:a[0]}),chatSend:a=>({p_msg:a[0],p_ch:a[1],p_party:a[2],p_mid:a[3]}),chatSince:a=>({p_secs:a[0],p_party:a[1]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
   hiddenLearn:a=>({p_item:a[0]}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})
 };
 const API={
@@ -7607,6 +7611,7 @@ UI.renderPeers=()=>{let n=1;for(const k in NET.peers)n++;$('netn').textContent=N
 UI.afterProfile=()=>{if(UI.rerender)UI.rerender()};
 UI.feed=d=>{
   let txt,col='#ccc';
+  if(d.kind==='rune'){const q=RUNES[d.base]||{};txt=(q.name||d.base)+(d.base==='all'?'':' '+(RUNE_G[d.g||d.grade||1]||''))+(d.qty>1?' x'+d.qty:'');col=q.col||'#e4e6ec';UI.feedText('획득: '+txt,col);return}
   if(d.kind==='weapon'){txt=wName(d.base);col=gcol(d.base)}else if(d.kind==='armor'){txt=armorName(d.base);col=gcol(d.base)}else if(d.kind==='mat'){const p=MATS[d.base];txt=p?p.name:d.base;col=p?p.col:'#ccc'}else{const p=POTIONS[d.base];txt=p?p.name:d.base;col=p?p.col:'#ccc'}
   UI.feedText('획득: '+txt+(d.qty>1?' x'+d.qty:''),col);
 };
@@ -8836,6 +8841,15 @@ function contentMenuButton(){
 
 /* ---------------- GM panel (관리자 계정 전용) ----------------
    일반 계정에는 버튼과 창을 아예 만들지 않는다. 세미 개발자(semi)는 직업 탭만 본다. 실제 권한 검사는 서버(rw_gm_*)가 한다. */
+/* dungeons a reservation can point at (must match the server's list in rw_gm_pending_set) */
+const RSV_DG=['meadow','forest','ember','crystal','storm','void','snow','desert','abyss','sky'];
+function rsvName(x){
+  if(x.t==='gold')return fmtG(x.n);
+  if(x.t==='rune')return (RUNES[x.base]?RUNES[x.base].name:x.base)+(x.base==='all'?'':' '+(RUNE_G[x.g]||''))+' x'+x.n;
+  if(x.t==='hidden'){const h=Object.values(HIDDEN).find(v=>v.item===x.base);return (h?h.name:'')+' 전직서 · 컷신'}
+  if(x.t==='mat')return (MATS[x.base]?MATS[x.base].name:x.base)+' x'+x.n;
+  return (POTIONS[x.base]?POTIONS[x.base].name:x.base)+' x'+x.n;
+}
 function gmMenuButton(){
   if(!SES.pf||!(SES.pf.admin||SES.pf.semi))return;
   const b=document.createElement('div');b.className='mbtn';b.title='GM 패널';b.innerHTML=ic('star','#ffd24a',20)+'<small>GM</small>';
@@ -8850,6 +8864,7 @@ async function gmApply(fn,...a){
 }
 function openGM(){
   if(!SES.pf||!(SES.pf.admin||SES.pf.semi))return;
+  const rsv={dg:'sky',items:[],to:''};   /* next-dungeon reward reservation (tab 던전 예약) */
   let tab='job',cls=SES.pf.cls,wt=0,tier=8,enh=20,ench=[],busy=false,cto='',sp='',qty=1,rg=3,atier=8,aset='plate',aenh=0;
   const run=async(fn,msg)=>{if(busy)return;busy=true;try{await fn();sfx('equip');UI.toast(msg)}catch(e){UI.toast(errKo(e.message))}busy=false;UI.rerender&&UI.rerender()};
   const btn=(a,v,label,on)=>'<button class="btn sm '+(on?'':'sec')+'" data-a="'+a+'" data-v="'+v+'">'+label+'</button>';
@@ -8857,8 +8872,8 @@ function openGM(){
   const base=()=>sp||cls+'_'+tier+(wt?'_'+wt:'');
   const crafted=RECIPES.filter(r=>r.base&&!isArmorBase(r.base)).map(r=>r.base);
   UI.page('GM 패널',()=>{
-    let h='<div class="tabs">'+(SES.pf.admin?[['job','직업'],['weapon','무기'],['item','아이템'],['cut','컷신'],['grow','성장'],['acc','계정']]:[['job','직업']]).map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="gmtab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>';
-    h+='<div style="max-height:58vh;overflow:auto">'+(tab==='grow'||tab==='acc'||tab==='item'||tab==='cut'?'':line('계열',CLASSES.filter(k=>SES.pf.admin||k!=='rogue').map(k=>btn('gmcls',k,CLS[k].name,k===cls)).join('')));
+    let h='<div class="tabs">'+(SES.pf.admin?[['job','직업'],['weapon','무기'],['item','아이템'],['cut','컷신'],['resv','던전 예약'],['grow','성장'],['acc','계정']]:[['job','직업']]).map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="gmtab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>';
+    h+='<div style="max-height:58vh;overflow:auto">'+(tab==='grow'||tab==='acc'||tab==='item'||tab==='cut'||tab==='resv'?'':line('계열',CLASSES.filter(k=>SES.pf.admin||k!=='rogue').map(k=>btn('gmcls',k,CLS[k].name,k===cls)).join('')));
     if(tab==='cut'){
       const who=[SES.name].concat(Object.keys(NET.peers||{}).filter(n=>n!==SES.name));if(!who.includes(cto))cto=SES.name;
       h+='<div class="dim" style="margin-top:8px">전직서 전달 컷신을 보여줍니다. 아이템은 지급되지 않습니다. 목록에는 접속 중인 사람이 나옵니다.</div>';
@@ -8874,6 +8889,19 @@ function openGM(){
       h+=line('재료',Object.keys(MATS).map(k=>btn('gmmat',k,MATS[k].name)).join(''));
       h+=line('룬 등급',[1,2,3].map(i=>btn('gmrg',i,RUNE_G[i],i===rg)).join(''));
       h+=line('룬 받기',Object.keys(RUNES).map(k=>btn('gmrune',k,RUNES[k].name)).join(''));
+    }else if(tab==='resv'){
+      const names=RSV_DG.map(k=>[k,DGDEF[k]?DGDEF[k].name:k]);
+      h+='<div class="dim" style="margin-top:8px">대상이 고른 던전을 <b>다음에 끝까지 깨면</b> 보상 목록에 같이 들어갑니다. 히든 전직서를 고르면 그때 컷신도 자연스럽게 나옵니다. 대상이 접속해 있지 않아도 됩니다.</div>';
+      h+=line('대상 (정확한 캐릭터 이름)','<input class="tx" id="gmrt" value="'+esc(rsv.to)+'" maxlength="12" placeholder="캐릭터 이름" style="width:200px">');
+      h+=line('던전',names.map(([k,n])=>btn('gmrdg',k,esc(n),k===rsv.dg)).join(''));
+      h+=line('골드',[100000,500000,2000000].map(n=>btn('gmrgold',n,fmtG(n))).join(''));
+      h+=line('물약 ×3',Object.keys(POTIONS).filter(k=>!/^hc_/.test(k)).map(k=>btn('gmrp',k,POTIONS[k].name)).join(''));
+      h+=line('재료 ×5',Object.keys(MATS).map(k=>btn('gmrm',k,MATS[k].name)).join(''));
+      h+=line('룬 (등급 '+RUNE_G[rg]+')',Object.keys(RUNES).filter(k=>k!=='all').map(k=>btn('gmrr',k,RUNES[k].name)).join(''));
+      const hid=rsv.items.find(x=>x.t==='hidden');
+      h+=line('히든 전직서 · 컷신',btn('gmrh','','없음',!hid)+Object.keys(HIDDEN).map(k=>btn('gmrh',k,HIDDEN[k].name,!!hid&&hid.base===HIDDEN[k].item)).join(''));
+      h+=line('담긴 보상 (누르면 빼기)',rsv.items.length?rsv.items.map((x,i)=>btn('gmrdel',i,'✕ '+esc(rsvName(x)))).join(''):'<span class="dim">아직 없음</span>');
+      h+='<div class="row wrap" style="margin-top:10px;gap:6px"><button class="btn" data-a="gmrsend">대상에게 예약 보내기</button><button class="btn sec" data-a="gmrclear">예약 취소</button></div>';
     }else if(tab==='grow'){
       const k=perkOf(SES.pf),gl=gatLvOf((SES.pf.gather&&SES.pf.gather.xp)||0);
       h+='<div class="card"><div class="kv"><span>공격력 강화</span><span>'+k.a+'회</span><span>체력 강화</span><span>'+k.h+'회</span><span>쿨타임 강화</span><span>'+k.c+'회</span><span>벌목(채집) 숙련</span><span>Lv.'+gl+'</span></div></div>';
@@ -8912,6 +8940,22 @@ function openGM(){
   UI.handlers.gmaset=v=>{aset=v;UI.rerender()};
   UI.handlers.gmaenh=v=>{aenh=+v;UI.rerender()};
   UI.handlers.gmrg=v=>{rg=+v;UI.rerender()};
+  /* reservation builder: keep the typed name across re-renders */
+  const rsvSave=()=>{const e=$('gmrt');if(e)rsv.to=e.value.trim()};
+  const rsvAdd=it=>{rsvSave();rsv.items.push(it);UI.rerender()};
+  UI.handlers.gmrdg=v=>{rsvSave();rsv.dg=v;UI.rerender()};
+  UI.handlers.gmrgold=v=>rsvAdd({t:'gold',base:'gold',n:+v});
+  UI.handlers.gmrp=v=>rsvAdd({t:'potion',base:v,n:3});
+  UI.handlers.gmrm=v=>rsvAdd({t:'mat',base:v,n:5});
+  UI.handlers.gmrr=v=>rsvAdd({t:'rune',base:v,g:rg,n:1});
+  UI.handlers.gmrh=v=>{rsvSave();rsv.items=rsv.items.filter(x=>x.t!=='hidden');if(v)rsv.items.push({t:'hidden',base:HIDDEN[v].item,n:1});UI.rerender()};
+  UI.handlers.gmrdel=v=>{rsvSave();rsv.items.splice(+v,1);UI.rerender()};
+  UI.handlers.gmrsend=()=>{rsvSave();run(async()=>{
+    if(!rsv.to)throw new Error('대상 이름을 입력하세요');if(!rsv.items.length)throw new Error('보상을 하나 이상 담으세요');
+    await API.call('gmPendingSet',rsv.to,rsv.dg,rsv.items.map(x=>x.t==='rune'?{t:'rune',base:x.base,g:x.g,n:x.n}:{t:x.t,base:x.base,n:x.n}));
+    rsv.items=[];
+  },rsv.to+'님의 다음 '+(DGDEF[rsv.dg]?DGDEF[rsv.dg].name:rsv.dg)+' 완주에 보상을 예약했습니다')};
+  UI.handlers.gmrclear=()=>{rsvSave();if(!rsv.to){UI.toast('대상 이름을 입력하세요');return}run(()=>API.call('gmPendingClear',rsv.to),rsv.to+'님의 예약을 취소했습니다')};
   /* handing out items must not reset skills or the character (unlike gmApply) */
   const give=(kind,b,n,e,name)=>run(async()=>{await flushKills();await API.call('gmItem',kind,b,n,e);derive();UI.refreshHud()},name+(n>1?' ×'+n:'')+' 지급');
   UI.handlers.gmarm=v=>give('armor',v,1,aenh,armorName(v));
