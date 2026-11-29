@@ -1380,14 +1380,14 @@ const WICON={warrior:'sword',mage:'staff',archer:'bow',rogue:'sword',cleric:'sta
 /* shared weapons: base 'sword_10' / 'wand_10' are usable by several classes. Must match rw_wcan */
 const SHARED_CLS={sword:['warrior','rogue','darknight'],wand:['cleric','summoner','mage']};
 const wCan=(b,c)=>{const s=SHARED_CLS[wCls(b)];return s?s.includes(c):wCls(b)===c};
-const UNAMES={sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_10_3:'크로마이스',helm_10_cloth:'천사의 깃털 두건'};
+const UNAMES={sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_10_3:'크로마이스',helm_10_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
 /* crafted armor: fixed defense / hp at +0 (not from the tier ladder), and its own name colour */
 const UARMOR={helm_10_cloth:{def:333,hp:777,col:'#ffd24a',mat:'깃털',icon:'featherhood',d:'천사의 깃털로 만들어진 두건이다.'}};
 /* icon and material label of an armor piece (crafted ones may have their own) */
 const aIcon=b=>UARMOR[b]&&UARMOR[b].icon||aSlot(b),aMatName=b=>UARMOR[b]&&UARMOR[b].mat||ASETS[aSet(b)].n;
 const isArmorBase=b=>ASLOT_W[aSlot(b)]!=null,gcol=b=>UARMOR[b]?UARMOR[b].col:TIER_COL[wTier(b)-1];
 /* uniques whose attack differs from WATK[9] */
-const UATK={sword_10_3:1000};
+const UATK={sword_10_3:1000,wand_8:600};
 const wGrade=b=>wTier(b)>9?'유니크':wTier(b)+'등급('+ZONES[wTier(b)].name+')';
 const WATK=[10,22,40,70,115,180,280,420,620,880];   // 10th = unique (crafted)
 const TIER_COL=['#9aa0a8','#e8e8e8','#5fd26a','#4aa8ff','#b86bff','#ff9a3a','#ff5a5a','#ffd24a','#8affef','#ff4fd8'];
@@ -1431,7 +1431,7 @@ const PERK={a:{n:'공격력',per:.025,col:'#ff9a7a',d:'공격력 +2.5%'},h:{n:'�
 const perkOf=pf=>Object.assign({a:0,h:0,c:0,pts:0},pf&&pf.perks||{});
 const dmgReduce=(def,lv)=>Math.min(.75,def/(def+60+lv*5));
 const wReq=b=>Math.max(1,(wTier(b)-1)*5);
-const wName=b=>{if(wTier(b)>9)return UNAMES[b]||UNAMES[wCls(b)];const c=wCls(b),t=wType(b),k=wTier(b)-1;return t&&WTYPES[c]?WPFX[k]+' '+WTYPES[c][t-1]:WNAMES[c][k]};
+const wName=b=>{if(UNAMES[b]||wTier(b)>9)return UNAMES[b]||UNAMES[wCls(b)];const c=wCls(b),t=wType(b),k=wTier(b)-1;return t&&WTYPES[c]?WPFX[k]+' '+WTYPES[c][t-1]:WNAMES[c][k]};
 const weaponAtk=(b,enh)=>(UATK[b]||WATK[wTier(b)-1])*(1+enh*.10+Math.max(0,enh-10)*.06);
 const WVALUE=[100,900,3500,12000,38000,110000,320000,900000,2400000,6000000];
 const enhCost=(b,enh)=>Math.floor(80*Math.pow(1+enh,1.75)*(1+.5*wTier(b))*(ASLOT_W[aSlot(b)]!=null?.7:1));
@@ -1475,12 +1475,16 @@ const RECIPES=[
    pattern:['.FEF.','FSRSF','FR.RF','R...R','.....']},
   {id:'angel_rune',out:'rune:angel',grade:'룬',key:{F:'mat:m9',S:'rune:sky',R:'rune:all'},
    pattern:['F.F.F','.RSR.','FSRSF','.RSR.','F.F.F']},
+  {id:'sandwind_wand',base:'wand_8',grade:'8등급',key:{E:'mat:m3',W:'mat:wood',B:'mat:m2',D:'rune:desert'},
+   pattern:['..E..','..W..','..B..','..W..','..D..']},
   /* 만물의 룬: the nine region runes, each grade II or higher (min). out = a non-weapon result */
   {id:'rune_all',out:'rune:all',min:2,grade:'룬',key:Object.fromEntries(REGION_RUNE.map((k,i)=>[String(i+1),'rune:'+k])),
    pattern:['.....','.123.','.456.','.789.','.....']}
 ];
 /* the recipe a crafted weapon came from (undefined for every other item) */
 const recipeOf=b=>RECIPES.find(r=>r.base===b);
+/* crafted weapons cannot be sold to the shop (trade and auction are fine). Must match rw_sell */
+const noShop=it=>it.kind==='weapon'&&!!recipeOf(it.base);
 const recipeCells=r=>{const o=[];for(const row of r.pattern)for(const ch of row)o.push(r.key[ch]||null);return o};
 const recipeNeed=r=>{const o={};for(const k of recipeCells(r))if(k)o[k]=(o[k]||0)+1;return o};
 /* shape of a grid without its empty border */
@@ -1713,7 +1717,7 @@ function itemName(it){
 }
 function enchText(e){const d=ENCH[e.k];if(!d)return e.k;return d.name+' '+'I'.repeat(e.l)}
 function enchDesc(k,l){const d=ENCH[k];return d.d.replace('{v}',d.per*l).replace('{v2}',10*l)}
-const ERR_KO={HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
+const ERR_KO={CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
 const errKo=m=>{m=String(m||'');for(const k in ERR_KO)if(m.indexOf(k)>=0)return ERR_KO[k];return '요청에 실패했습니다.'};
 
 /* ---------------- server API ----------------
@@ -1891,7 +1895,7 @@ const LocalAPI=(()=>{
       wr();return pf(a);
     },
     sell(n,t,id,q){semiLock(n);
-      rd();const a=auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&!i.gone);if(!it||it.listed||it.eq)E('BAD_ITEM');if(isBound(it))E('BOUND_ITEM');
+      rd();const a=auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&!i.gone);if(!it||it.listed||it.eq)E('BAD_ITEM');if(isBound(it))E('BOUND_ITEM');if(noShop(it))E('CRAFT_NOSELL');
       let v;if(it.kind==='rune'){const qq=clamp(q|0||1,1,it.qty);v=runePrice(it.base,it.enh)*qq;it.qty-=qq;if(it.qty<=0)it.gone=true}else if(it.kind==='weapon'||it.kind==='armor'){v=sellValue(it);it.gone=true}else if(it.kind==='mat'){const qq=clamp(q|0||1,1,it.qty);v=(MATS[it.base]?MATS[it.base].price:0)*qq;it.qty-=qq;if(it.qty<=0)it.gone=true}else{const qq=clamp(q|0||1,1,it.qty);v=Math.floor(POTIONS[it.base].price*.25*qq);it.qty-=qq;if(it.qty<=0)it.gone=true}
       a.gold+=v;wr();return pf(a);
     },
@@ -2710,6 +2714,16 @@ function wChromaSword(o,k){
     o.wfx.push({list,x:0,y,z:0,r,h:.2,sp});
   }
 }
+/* 모래바람 완드: a wooden wand with a bone collar, an ember tip and a desert gem at the foot (no aura, no glow) */
+function wSandWand(o,k){
+  const wood=M(0x7a4a28),bone=M(0xd8d2b8,{roughness:.6}),sand=M(0xe0b060,{metalness:.45,roughness:.4}),gem=EM(0xffb85a,1.5),ember=EM(0xff6a2a,1.6);
+  CY(.045,.06,1.6,wood,0,.1,0,k,8);for(const y of[-.5,.3])CY(.072,.072,.06,sand,0,y,0,k,8);
+  OC(.12,gem,0,-.82,0,k);
+  for(const y of[.9,1.02])CY(.095,.095,.07,bone,0,y,0,k,8);
+  for(const s of[-1,1]){CN(.05,.3,bone,s*.13,1.2,0,k,5).rotation.z=-s*.55}
+  for(let i=0;i<3;i++){const t=mesh(new THREE.TorusGeometry(.2-i*.035,.018,4,18,Math.PI*1.5),sand,0,1.1+i*.16,0,k);t.rotation.x=Math.PI/2;t.rotation.z=i*2.1}
+  CN(.08,.34,ember,0,1.55,0,k,5);
+}
 function wOmniLook(o,b){
   const c=wCls(b),one=(fn,s)=>{const k=grp(0,0,0,o.weapon);k.scale.setScalar(s||1);fn(o,k)};
   if(o.shield&&c!=='wand')o.shield.visible=false;
@@ -2730,10 +2744,11 @@ function applyWeaponLook0(o,base){
   o.orb=null;o.orbGlow=null;o.wfx=[];WCUR=o;
   try{
     if(t===10)wOmniLook(o,b);
+    else if(b==='wand_8'){if(o.shield)o.shield.visible=false;wSandWand(o,grp(0,0,0,o.weapon))}
     else fn(o,ty,t,wmats(t))
   }catch(e){console.error('weapon look',o.cls,b,e)}
   WCUR=null;
-  try{auraApply(o,t,b==='sword_10_3'?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
+  try{auraApply(o,b==='wand_8'?0:t,b==='sword_10_3'?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
   o.wbase=b;
 }
 
@@ -7250,7 +7265,7 @@ function openInventory(){
     if(sel){
       det=itemRow(sel,{a:'none'});
       if(isGear(sel)){
-        det+='<div class="row wrap" style="margin-top:8px">'+(sel.eq?(sel.kind==='armor'?'<button class="btn sm sec" data-a="equip" data-v="'+sel.id+'">해제</button>':''):'<button class="btn sm" data-a="equip" data-v="'+sel.id+'">장착</button>')+(sel.eq?'':'<button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">상점 판매 ('+fmtG(sellValue(sel))+')</button>')+(sel.eq?'':'<button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button>')+'</div>';
+        det+='<div class="row wrap" style="margin-top:8px">'+(sel.eq?(sel.kind==='armor'?'<button class="btn sm sec" data-a="equip" data-v="'+sel.id+'">해제</button>':''):'<button class="btn sm" data-a="equip" data-v="'+sel.id+'">장착</button>')+(sel.eq||noShop(sel)?'':'<button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">상점 판매 ('+fmtG(sellValue(sel))+')</button>')+(sel.eq?'':'<button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button>')+'</div>';
         if(sel.eq)det+='<div class="dim" style="margin-top:6px">장착 중인 장비는 판매할 수 없습니다.</div>';
         if(sel.kind==='weapon'&&wType(sel.base))det+='<div class="dim" style="margin-top:6px">'+WTMOD[wType(sel.base)].d+'</div>';
         if(sel.kind==='weapon'&&sel.rune){const p=sel.rune.split(':'),m=runeBonus(sel.base,sel.rune);det+='<div class="dim" style="margin-top:4px">룬 효과: '+esc(runeDesc(p[0],+p[1],m))+(angelSyn(sel.base,sel.rune)?' (대천사 시너지 +'+Math.round((ANGEL_SYN-1)*100)+'%)':m?' (짝 보너스 적용)':'')+'</div>'}
@@ -7268,7 +7283,7 @@ function openInventory(){
       else if(isBound(sel))det+='<div class="dim" style="margin:6px 0">'+POTIONS[sel.base].desc+'</div><div class="row wrap"><button class="btn sm" data-a="hlearn" data-v="'+sel.id+'">히든 전직</button></div>';
       else det+='<div class="row wrap" style="margin-top:8px"><button class="btn sm" data-a="usep" data-v="'+sel.base+'">사용</button><button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">1개 판매 ('+fmtG(Math.floor(POTIONS[sel.base].price*.25))+')</button><button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button></div>';
     }
-    const msel=[...UI.multi].map(byId).filter(i=>i&&!i.eq&&!i.listed&&!isBound(i)),mtot=msel.reduce((s,i)=>s+itemPrice(i)*((i.kind==='potion'||i.kind==='mat'||i.kind==='rune')?i.qty:1),0);
+    const msel=[...UI.multi].map(byId).filter(i=>i&&!i.eq&&!i.listed&&!isBound(i)&&!noShop(i)),mtot=msel.reduce((s,i)=>s+itemPrice(i)*((i.kind==='potion'||i.kind==='mat'||i.kind==='rune')?i.qty:1),0);
     if(msel.length)det='<div class="row sp"><b>선택 '+msel.length+'개</b><span class="gold">'+fmtG(mtot)+'</span></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-a="msell">선택 판매</button><button class="btn sm sec" data-a="mclear">선택 해제</button></div><div class="dim" style="margin-top:6px">포션·재료는 묶음 전체가 판매됩니다.</div>';
     else det+='<div class="dim" style="margin-top:8px">드래그로 여러 개를 한 번에 선택해 팔 수 있습니다.</div>';
     det+='<div class="row wrap" style="margin-top:8px"><button class="btn sm '+(UI.multiMode?'':'sec')+'" data-a="mmode">다중 선택 '+(UI.multiMode?'켜짐':'(터치용)')+'</button></div>';
@@ -7286,7 +7301,7 @@ UI.handlers.itab=v=>{UI.invTab=v;UI.sel=null;UI.multi.clear();UI.rerender()};
 UI.handlers.mmode=()=>{UI.multiMode=!UI.multiMode;UI.rerender()};
 UI.handlers.mclear=()=>{UI.multi.clear();UI.rerender()};
 UI.handlers.msell=async()=>{
-  const list=[...UI.multi].map(byId).filter(i=>i&&!i.eq&&!i.listed&&!isBound(i));if(!list.length)return;
+  const list=[...UI.multi].map(byId).filter(i=>i&&!i.eq&&!i.listed&&!isBound(i)&&!noShop(i));if(!list.length)return;
   if(list.some(i=>isGear(i)&&(i.enh>=5||(i.ench||[]).length))&&!(await UI.confirm('강화·인첸트된 장비가 포함되어 있습니다.\n선택한 '+list.length+'개를 정말 판매할까요?')))return;
   sfx('coin');UI.multi.clear();
   await guarded(async()=>{for(const i of list)await API.call('sell',i.id,(i.kind==='potion'||i.kind==='mat'||i.kind==='rune')?i.qty:1)},list.length+'개를 판매했습니다');
@@ -7395,7 +7410,7 @@ function openShop(){
       for(const sl of ASLOTS){const b=sl+'_'+atier+'_'+aset,pr=AVALUE[atier-1],cl=TIER_COL[atier-1];h+='<div class="item" style="--tc:'+cl+'">'+ico(ic(sl,cl,26),cl)+'<div><div class="nm" style="color:'+cl+'">'+armorName(b)+'</div><div class="sub">방어 '+armorDef(b,0)+' · 체력 +'+armorHp(b,0)+'</div></div><div class="rt"><div class="gold">'+fmtG(pr)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<pr?'disabled':'')+'>구매</button></div></div>'}
       h+='</div>';
     }else{
-      const items=myItems().filter(i=>!i.eq&&!isBound(i)).sort(byValue);const mats=items.filter(i=>i.kind==='mat'),mv=mats.reduce((s,i)=>s+MATS[i.base].price*i.qty,0);
+      const items=myItems().filter(i=>!i.eq&&!isBound(i)&&!noShop(i)).sort(byValue);const mats=items.filter(i=>i.kind==='mat'),mv=mats.reduce((s,i)=>s+MATS[i.base].price*i.qty,0);
       if(mats.length)h+='<div class="row sp" style="margin-bottom:6px"><span class="dim">재료 '+mats.reduce((s,i)=>s+i.qty,0)+'개</span><button class="btn sm" data-a="sellmats" data-v="0">재료 모두 팔기 ('+fmtG(mv)+')</button></div>';
       h+='<div class="list" style="max-height:56vh">'+(items.length?items.map(i=>itemRow(i,{a:'sellrow',rt:'<div class="gold">'+fmtG(itemPrice(i))+'</div>'+(i.kind==='potion'||i.kind==='mat'?'<span class="dim">1개씩</span>':'')})).join(''):'<div class="dim">판매할 아이템이 없습니다.</div>')+'</div>';
     }
@@ -8636,7 +8651,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={dgWarn,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

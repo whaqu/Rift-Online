@@ -557,6 +557,16 @@ function wChromaSword(o,k){
     o.wfx.push({list,x:0,y,z:0,r,h:.2,sp});
   }
 }
+/* 모래바람 완드: a wooden wand with a bone collar, an ember tip and a desert gem at the foot (no aura, no glow) */
+function wSandWand(o,k){
+  const wood=M(0x7a4a28),bone=M(0xd8d2b8,{roughness:.6}),sand=M(0xe0b060,{metalness:.45,roughness:.4}),gem=EM(0xffb85a,1.5),ember=EM(0xff6a2a,1.6);
+  CY(.045,.06,1.6,wood,0,.1,0,k,8);for(const y of[-.5,.3])CY(.072,.072,.06,sand,0,y,0,k,8);
+  OC(.12,gem,0,-.82,0,k);
+  for(const y of[.9,1.02])CY(.095,.095,.07,bone,0,y,0,k,8);
+  for(const s of[-1,1]){CN(.05,.3,bone,s*.13,1.2,0,k,5).rotation.z=-s*.55}
+  for(let i=0;i<3;i++){const t=mesh(new THREE.TorusGeometry(.2-i*.035,.018,4,18,Math.PI*1.5),sand,0,1.1+i*.16,0,k);t.rotation.x=Math.PI/2;t.rotation.z=i*2.1}
+  CN(.08,.34,ember,0,1.55,0,k,5);
+}
 function wOmniLook(o,b){
   const c=wCls(b),one=(fn,s)=>{const k=grp(0,0,0,o.weapon);k.scale.setScalar(s||1);fn(o,k)};
   if(o.shield&&c!=='wand')o.shield.visible=false;
@@ -577,9 +587,10 @@ function applyWeaponLook0(o,base){
   o.orb=null;o.orbGlow=null;o.wfx=[];WCUR=o;
   try{
     if(t===10)wOmniLook(o,b);
+    else if(b==='wand_8'){if(o.shield)o.shield.visible=false;wSandWand(o,grp(0,0,0,o.weapon))}
     else fn(o,ty,t,wmats(t))
   }catch(e){console.error('weapon look',o.cls,b,e)}
   WCUR=null;
-  try{auraApply(o,t,b==='sword_10_3'?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
+  try{auraApply(o,b==='wand_8'?0:t,b==='sword_10_3'?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
   o.wbase=b;
 }

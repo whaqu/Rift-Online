@@ -260,6 +260,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     {let ok2=true;try{g.openSmith();g.UI.handlers.mtab('craft');g.UI.handlers.crec('omni_weapon');g.UI.handlers.cclear();g.UI.handlers.cpick('mat:wood');g.UI.handlers.ccell('0');g.UI.close()}catch(e){ok2=false;console.log(e.message)}T(ok2,'crafting tab works')}
     const U=[['omni_bow','archer_10','만물의 활',['archer']],['omni_wand','wand_10','만물의 완드',['cleric','summoner','mage']],['omni_spear','lancer_10','만물의 창',['lancer']],['omni_gauntlet','monk_10','만물의 건틀렛',['monk']],['omni_sheriff','gunner_10','만물의 셰리프',['gunner']]];
     T(g.RECIPES.every(r=>g.craftMatch(g.recipeCells(r))===r),'every recipe matches only itself');
+    T(g.wName('wand_8')==='모래바람 완드'&&g.weaponAtk('wand_8',0)===600&&g.noShop({kind:'weapon',base:'wand_8'})&&g.noShop({kind:'weapon',base:'sword_10'})&&!g.noShop({kind:'weapon',base:'mage_8'}),'sandwind wand name, attack; crafted weapons are not for the shop');
+    {const o=g.makeHeroFor&&g.makeHeroFor('mage');if(o&&g.applyWeaponLook){g.applyWeaponLook(o,'wand_8');T(o.wbase==='wand_8'&&!o.wau,'sandwind wand model without aura')}}
     for(const[id,base,name,cls]of U){
       const r=g.RECIPES.find(r=>r.id===id),d2=JSON.parse(localStorage.getItem(K));
       for(const[k,c]of Object.entries(g.recipeCells(r).filter(Boolean).reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{}))){const[kind,b]=k.split(':');d2.items.push({id:d2.nid++,owner:me,kind,base:b,enh:kind==='rune'?1:0,ench:[],qty:c,eq:false,listed:false,gone:false})}
