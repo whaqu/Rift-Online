@@ -516,7 +516,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
-      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (버전1 + 원래 게임 색, 각진)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (버전1 + 원래 게임 색)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -663,7 +663,7 @@ function updatePartyBars(){
 }
 function drawMini(){
   const c=$('mini'),g=c.getContext&&c.getContext('2d');if(!g)return;const W=c.width,sc=W/2/105,cx=W/2,ox=cx-P.x*sc,oz=cx-P.z*sc;
-  g.clearRect(0,0,W,W);g.save();g.beginPath();if(uiSkin()===2)g.rect(0,0,W,W);else g.arc(cx,cx,W/2-1,0,TAU);g.clip();g.fillStyle='#10131b';g.fillRect(0,0,W,W);
+  g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(cx,cx,W/2-1,0,TAU);g.clip();g.fillStyle='#10131b';g.fillRect(0,0,W,W);
   const cols=['#6f8a56','#5fa84a','#4a4f58','#7a4a38','#4a4a8a','#5a6678','#3a2a52','#cfe0ee','#c8a468','#d8d4e8','#3a1430'];
   for(let i=ZONES.length-1;i>=0;i--){g.fillStyle=cols[i];g.beginPath();g.arc(ox,oz,ZONES[i].r1*sc,0,TAU);g.fill()}
   g.fillStyle='#8c8678';g.beginPath();g.arc(ox,oz,19*sc,0,TAU);g.fill();

@@ -225,6 +225,22 @@ body.touch #combo{top:34%;right:170px}body.touch #combo b{font-size:32px}
 #guard p{margin:0;line-height:1.6}
 
 /* ---- rift tower window (always in this look) ---- */
+.twc{max-height:62vh;overflow:auto;padding-right:2px}
+.twc .hero{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;background:radial-gradient(ellipse at 12% 50%,rgba(154,106,255,.42),transparent 62%),linear-gradient(180deg,#272d48,#181c2e)}
+.twc .hero svg{flex:none}.twc .hero b{display:block;font-family:var(--fh);font-weight:400;font-size:19px;color:var(--ac2)}.twc .hero span{font-size:12px;color:var(--dim)}
+.twc .stats,.twc .rw{display:flex;gap:7px;margin-top:8px}
+.twc .stats>div{flex:1;padding:7px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--pn2)}.twc .stats span{font-size:11px;color:var(--dim)}
+.twc .stats b{display:block;font-family:var(--fh);font-weight:400;font-size:26px;color:var(--ac2);line-height:1.15}.twc .stats small{font-size:12px;color:var(--dim)}
+.twc .stats i{display:block;height:5px;margin-top:3px;border-radius:3px;background:#0d0f18;overflow:hidden}.twc .stats u{display:block;height:100%;background:var(--gold)}
+.twc .rw>div{flex:1;text-align:center;padding:6px 2px;font-size:12px;border-radius:8px;border:1px dashed #6a55b8;background:rgba(154,106,255,.1)}.twc .rw b{display:block;font-size:10.5px;color:#c9a2ff}
+.twc .go{display:block;width:100%;margin-top:10px;padding:12px;font-size:17px}
+.twc .others{display:flex;gap:6px;margin-top:7px}.twc .others .btn{flex:1}
+.twc .lock{margin-top:10px;padding:10px;text-align:center;border-radius:9px;color:#ff9a8a;border:1px solid rgba(255,110,90,.4);background:rgba(255,80,60,.1)}
+.twc .rh{margin:12px 0 5px;font-family:var(--fh);font-size:15px;color:var(--ac2);border-bottom:1px solid var(--bd);padding-bottom:3px}
+.twc .rk{display:flex;align-items:center;gap:9px;padding:4px 8px;margin-bottom:3px;border-radius:7px;background:var(--pn2)}
+.twc .rk i{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;background:#161a28}
+.twc .rk.m1 i{background:#f0c850;color:#2a1c04}.twc .rk.m2 i{background:#c8d0dc;color:#1a2030}.twc .rk.m3 i{background:#c88a5a;color:#2a1404}
+.twc .rk em{margin-left:auto;font-style:normal;color:var(--ac2);font-weight:700}
 .twr{--g:#e6c36a;font-family:'Gowun Batang',serif;color:#f1e6cc;background:radial-gradient(ellipse at 50% 0,#3a2458 0,#1b1228 55%,#100b18 100%);border:2px solid #8a6a2c;box-shadow:inset 0 0 0 3px #17101f,inset 0 0 0 4px #b8934a;border-radius:6px;padding:14px 12px;max-height:62vh;overflow:auto}
 .twr h3{text-align:center;font-size:21px;letter-spacing:.25em;color:var(--g);text-shadow:0 0 12px rgba(190,130,255,.8),0 2px 0 #000}
 .twr .orn{height:10px;margin:6px 0 10px;background:linear-gradient(90deg,transparent,var(--g),transparent) center/100% 1px no-repeat;position:relative}
@@ -300,47 +316,45 @@ body.rpg .doll{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-botto
 .doll .slot.emp{opacity:.6;border-color:#4d402c;cursor:default}.doll .slot .ico{border:0;box-shadow:none;background:none;margin:0}
 .doll .slot u{position:absolute;right:2px;bottom:0;text-decoration:none;font-size:10px;font-weight:700;color:#ffd98a;text-shadow:0 1px 2px #000}
 .doll .s-helm{left:6px;top:14px}.doll .s-body{left:6px;top:76px}.doll .s-gloves{right:6px;top:14px}.doll .s-boots{right:6px;top:76px}.doll .s-weapon{right:6px;bottom:10px}
-/* ---- RPG version 2: version 1's dark iron and bronze, in the game's navy and gold. No circles ---- */
+/* ---- RPG version 2: version 1's dark iron and bronze, in the game's navy and gold. Shapes stay the game's own ---- */
 body.rpg2{--bg:#0d0f19;--pn:#171b2b;--pn2:#212740;--bd:#4b4a52;--ac:#d9b05a;--ac2:#f0d283;--tx:#e8eaf0;--dim:#8f96ab;--nz:url(data:image/png;base64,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);--pg:linear-gradient(180deg,#232942 0%,#11131f 100%);--plate:linear-gradient(180deg,#353d62 0%,#1d2238 55%,#141727 100%)}
-body.rpg2 .fr,body.rpg2 .win,body.rpg2 .mbtn{background:var(--pg);border:1px solid #000;box-shadow:0 0 0 1px #8c7040,inset 0 0 0 1px rgba(255,232,180,.1),0 4px 0 rgba(0,0,0,.45);border-radius:3px}
+body.rpg2 .fr,body.rpg2 .win,body.rpg2 .mbtn{background:var(--pg);border:1px solid #000;box-shadow:0 0 0 1px #8c7040,inset 0 0 0 1px rgba(255,232,180,.1),0 4px 0 rgba(0,0,0,.45);}
 body.rpg2 .win{background:var(--nz),var(--pg);box-shadow:0 0 0 1px #8c7040,0 0 0 4px #07080d,0 0 0 5px #4f4126,inset 0 0 30px rgba(0,0,0,.65),0 10px 24px rgba(0,0,0,.6)}
 body.rpg2 .fr::before{border:0}
-body.rpg2 .win::before{border:1px solid rgba(217,176,90,.24);border-radius:1px}
+body.rpg2 .win::before{border:1px solid rgba(217,176,90,.24);}
 body.rpg2 #modalbg{backdrop-filter:none;background:rgba(5,6,12,.78)}
 body.rpg2 .win>.hd{position:relative;justify-content:center;padding-left:44px;padding-right:44px;background:var(--nz),var(--plate);color:var(--ac2);letter-spacing:.14em;text-shadow:0 2px 3px #000;border:0}
 body.rpg2 .win>.hd span::before{content:'';display:none}
 body.rpg2 .win>.hd::after{content:'';position:absolute;left:6%;right:6%;bottom:0;height:2px;border-top:1px solid #000;background:linear-gradient(90deg,transparent,#d9b05a 25%,#d9b05a 75%,transparent)}
-body.rpg2 .win>.hd .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:2px;background:var(--plate);border:1px solid #8c7040;box-shadow:0 0 0 2px #000}
+body.rpg2 .win>.hd .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;background:var(--plate);border:1px solid #8c7040;box-shadow:0 0 0 2px #000}
 body.rpg2 .tabs{border-bottom:1px solid #4f4126}
-body.rpg2 .tab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--dim)}
+body.rpg2 .tab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim)}
 body.rpg2 .tab.on{color:var(--ac2);border-bottom-color:var(--ac);background:linear-gradient(0deg,rgba(217,176,90,.22),transparent)}
-body.rpg2 .btn{color:#f5e6bc;text-shadow:0 1px 2px #000;background:linear-gradient(180deg,#8a6c2e 0%,#5a431a 55%,#33260e 100%);border:1px solid #c8a458;border-radius:2px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(255,230,170,.16)}
+body.rpg2 .btn{color:#f5e6bc;text-shadow:0 1px 2px #000;background:linear-gradient(180deg,#8a6c2e 0%,#5a431a 55%,#33260e 100%);border:1px solid #c8a458;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(255,230,170,.16)}
 body.rpg2 .btn.sec{background:var(--plate);border-color:#6d5a3c;color:var(--tx)}
-body.rpg2 .card{background:var(--pg);border:1px solid #3d3a42;border-radius:2px;box-shadow:inset 0 0 14px rgba(0,0,0,.6)}
-body.rpg2 .item{background:linear-gradient(90deg,#20263c,#12141f);border:1px solid #35354a;border-left:3px solid var(--tc,#8c7040);border-radius:2px}
+body.rpg2 .card{background:var(--pg);border:1px solid #3d3a42;box-shadow:inset 0 0 14px rgba(0,0,0,.6)}
+body.rpg2 .item{background:linear-gradient(90deg,#20263c,#12141f);border:1px solid #35354a;border-left:3px solid var(--tc,#8c7040);}
 body.rpg2 .item:hover,body.rpg2 .item.sel{border-color:#d9b05a;border-left-color:var(--tc,#d9b05a);background:linear-gradient(90deg,#33304a,#1a1a28)}
-body.rpg2 .ico,body.rpg2 .eqs .ico{border-radius:2px;border:1px solid #8c7040;background:linear-gradient(180deg,#2c3352,#0c0e18);box-shadow:0 0 0 1px #000,inset 0 0 8px rgba(0,0,0,.7)}
-body.rpg2 .bar{border-radius:1px;box-shadow:0 0 0 1px #8c7040,0 0 0 2px #000}body.rpg2 .bar i,body.rpg2 .bar::after{border-radius:0}
-body.rpg2 input.tx,body.rpg2 #chatin{background:#0b0d15;border:1px solid #6d5a3c;border-radius:1px}
-body.rpg2 .nl{border:1px solid #6d5a3c;border-radius:1px}
-/* everything that used to be round is cut square */
-body.rpg2 #pinfo .lvb{width:48px;height:52px;border-radius:3px;background:linear-gradient(180deg,#39426a,#141727);border:1px solid #c8a458;box-shadow:0 0 0 2px #000,0 0 0 3px #4f4126}
-body.rpg2 #mini{border-radius:3px;border:2px solid #000;box-shadow:0 0 0 1px #8c7040,0 0 0 4px #07080d}
-body.rpg2 .sk,body.rpg2 .qs,body.rpg2 .sk .cdm{border-radius:3px}
+body.rpg2 .ico,body.rpg2 .eqs .ico{border:1px solid #8c7040;background:linear-gradient(180deg,#2c3352,#0c0e18);box-shadow:0 0 0 1px #000,inset 0 0 8px rgba(0,0,0,.7)}
+body.rpg2 .bar{box-shadow:0 0 0 1px #8c7040,0 0 0 2px #000}body.rpg2 .bar i,body.rpg2 .bar::after{}
+body.rpg2 input.tx,body.rpg2 #chatin{background:#0b0d15;border:1px solid #6d5a3c;}
+body.rpg2 .nl{border:1px solid #6d5a3c;}
+/* icons and buttons keep the game's own shapes; only the material changes */
+body.rpg2 #pinfo .lvb{background:linear-gradient(180deg,#39426a,#141727);border:1px solid #c8a458;box-shadow:0 0 0 2px #000,0 0 0 3px #4f4126}
+body.rpg2 #mini{border:2px solid #000;box-shadow:0 0 0 1px #8c7040,0 0 0 4px #07080d}
 body.rpg2 .sk,body.rpg2 .qs,body.rpg2 .tb{border:1px solid #c8a458;background:linear-gradient(180deg,#2d3452 0%,#151828 55%,#0b0d16 100%);box-shadow:0 0 0 2px #000,0 0 0 3px #4f4126}
 body.rpg2 .sk.rdy{border-color:#ffe3a0;box-shadow:0 0 0 2px #000,0 0 0 4px #d9b05a}
 body.rpg2 #sk-f,body.rpg2 #tb-f{border-color:#ff9a3a}
 body.rpg2 #tb-atk{font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cg%20stroke%3D%27%232a1a10%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%203l-1%205-9%209-4-4%209-9z%27%20fill%3D%27%23e8f4ff%27/%3E%3Cpath%20d%3D%27M5%2012l7%207-2%202-2-2-3%203-2-2%203-3-2-2z%27%20fill%3D%27%23f2b53c%27/%3E%3C/g%3E%3C/svg%3E") center/58% no-repeat,linear-gradient(180deg,#8a6c2e,#33260e)}
-body.rpg2 #bar{padding:9px 16px;background:var(--pg);border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #8c7040,0 0 0 4px #07080d}
+body.rpg2 #bar{padding:9px 16px;background:var(--pg);border:1px solid #000;box-shadow:0 0 0 1px #8c7040,0 0 0 4px #07080d}
 body.rpg2 #joy .base{background:rgba(10,12,22,.35);border:1px solid rgba(217,176,90,.7)}
 body.rpg2 #joy .knob{background:linear-gradient(180deg,#39426a,#141727);border:1px solid #c8a458}
-body.rpg2 .pm,body.rpg2 #prompt,body.rpg2 #zone{border-radius:2px}
-body.rpg2 ::-webkit-scrollbar-thumb{background:#6d5a3c;border-radius:0}
-body.rpg2 .doll{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-bottom:8px;padding:8px;background:var(--nz),var(--pg);border:1px solid #6d5a3c;border-radius:2px;box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
-body.rpg2 .doll .who{border-color:#6d5a3c;color:var(--ac2)}body.rpg2 .doll .big em{border-radius:2px}body.rpg2 .doll .big b{color:var(--ac2)}
+body.rpg2 ::-webkit-scrollbar-thumb{background:#6d5a3c;}
+body.rpg2 .doll{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-bottom:8px;padding:8px;background:var(--nz),var(--pg);border:1px solid #6d5a3c;box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
+body.rpg2 .doll .who{border-color:#6d5a3c;color:var(--ac2)}body.rpg2 .doll .big b{color:var(--ac2)}
 body.rpg2 .doll .fig{border-color:#4f4126;background:linear-gradient(180deg,#252b48,#0b0d16)}
 body.rpg2 .doll .fig>svg{fill:#05060b;stroke:#6d5a3c}
-body.rpg2 .doll .slot{border-radius:2px;background:linear-gradient(180deg,#2c3352,#0c0e18)}
+body.rpg2 .doll .slot{background:linear-gradient(180deg,#2c3352,#0c0e18)}
 /* both skins: what is on screen during play stays flat — no blurred shadows or textures to repaint every frame */
 body.rpg #hud .fr,body.rpg #hud .mbtn,body.rpg #hud .sk,body.rpg #bar{background-image:linear-gradient(180deg,#1b1816,#0d0c0b);box-shadow:0 0 0 1px #5a4a33}
 body.rpg #hud .sk,body.rpg #hud .qs{background-image:linear-gradient(180deg,#2c211c,#0a0807)}
@@ -8098,7 +8112,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
-      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (버전1 + 원래 게임 색, 각진)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면</span><select class="tx" id="rpgui" style="width:auto">'+[['0','끄기'],['1','버전 1 (어둡고 묵직)'],['2','버전 2 (버전1 + 원래 게임 색)']].map(o=>'<option value="'+o[0]+'"'+(+o[0]===uiSkin()?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -8245,7 +8259,7 @@ function updatePartyBars(){
 }
 function drawMini(){
   const c=$('mini'),g=c.getContext&&c.getContext('2d');if(!g)return;const W=c.width,sc=W/2/105,cx=W/2,ox=cx-P.x*sc,oz=cx-P.z*sc;
-  g.clearRect(0,0,W,W);g.save();g.beginPath();if(uiSkin()===2)g.rect(0,0,W,W);else g.arc(cx,cx,W/2-1,0,TAU);g.clip();g.fillStyle='#10131b';g.fillRect(0,0,W,W);
+  g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(cx,cx,W/2-1,0,TAU);g.clip();g.fillStyle='#10131b';g.fillRect(0,0,W,W);
   const cols=['#6f8a56','#5fa84a','#4a4f58','#7a4a38','#4a4a8a','#5a6678','#3a2a52','#cfe0ee','#c8a468','#d8d4e8','#3a1430'];
   for(let i=ZONES.length-1;i>=0;i--){g.fillStyle=cols[i];g.beginPath();g.arc(ox,oz,ZONES[i].r1*sc,0,TAU);g.fill()}
   g.fillStyle='#8c8678';g.beginPath();g.arc(ox,oz,19*sc,0,TAU);g.fill();
@@ -8716,15 +8730,18 @@ async function towerReport(){
   }catch(e){if(/TOO_FAST/.test(e.message)){TW.ph='clear';TW.wait=1}else towerExit(errKo(e.message))}
 }
 
-/* with the RPG screen off the tower looks like every other window */
+/* with the RPG screen off: the game's own navy and gold, laid out as an entrance — banner, record, rewards, floors, ranking */
+const TWC_ART='<svg viewBox="0 0 64 80" width="58" height="72"><path d="M20 78l4-52h16l4 52z" fill="#3a3466"/><path d="M24 26l8-22 8 22z" fill="#6a55b8"/><path d="M18 26h28v6H18zM16 76h32v4H16z" fill="#d9b05a"/><path d="M28 78V64a4 5 0 018 0v14z" fill="#c9a2ff"/><path d="M30 38h4v8h-4zM30 52h4v6h-4z" fill="#f0d283"/><path d="M8 18l3 5-3 5-3-5zM55 36l3 5-3 5-3-5z" fill="#9a6aff"/></svg>';
 function towerPlainHtml(tw,lv){
-  const lock=lv<TOWER_LV;
-  let h='<div style="max-height:62vh;overflow:auto"><div class="dim" style="margin:8px 0">혼자 올라갑니다. 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단으로 올라가세요. 층 보상은 하루에 한 번씩, 60층까지 받습니다.<br>5층마다 핵·룬, 10층마다 심연의 정수, 25층마다 만물의 룬.</div>'+
-    (lock?'<div class="red" style="margin:8px 0">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>':'')+'<div>최고 기록 <b>'+tw.best+'층</b> · 오늘 보상 받은 층 <b>'+tw.paid+'</b></div>';
-  if(!lock){const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
-    h+='<div class="row wrap" style="gap:6px;margin-top:8px">'+show.map(f=>'<button class="btn sm '+(f===1?'':'sec')+'" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>'}
-  h+='<div style="font-weight:700;margin-top:10px">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div>'+(i+1)+'. '+esc(r.name)+' — '+r.best+'층</div>').join(''):'<div class="dim">아직 기록이 없습니다.</div>');
-  return h+'</div>';
+  const lock=lv<TOWER_LV,paid=Math.min(60,tw.paid||0);
+  let h='<div class="twc"><div class="hero">'+TWC_ART+'<div><b>끝없이 오르는 탑</b><span>혼자 도전 · 층마다 '+TOWER_TIME+'초 · 처치 후 계단으로</span></div></div>'+
+    '<div class="stats"><div><span>최고 기록</span><b>'+tw.best+'<small>층</small></b></div><div><span>오늘 보상</span><b>'+paid+'<small> / 60층</small></b><i><u style="width:'+Math.round(paid/60*100)+'%"></u></i></div></div>'+
+    '<div class="rw"><div><b>5층마다</b>핵 · 룬</div><div><b>10층마다</b>심연의 정수</div><div><b>25층마다</b>만물의 룬</div></div>';
+  if(lock)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>';
+  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const top=s[s.length-1],rest=s.slice(0,-1),show=rest.length>3?[1,...rest.slice(-2)]:rest;
+    h+='<button class="btn go" data-a="twgo" data-v="'+top+'">'+top+'층부터 도전</button>'+(show.length?'<div class="others">'+show.map(f=>'<button class="btn sm sec" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>':'')}
+  h+='<div class="rh">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rk'+(i<3?' m'+(i+1):'')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div class="dim">아직 기록이 없습니다. 첫 이름을 남겨 보세요.</div>');
+  return h+'<div class="dim" style="margin-top:8px;font-size:11px">층 보상은 하루에 한 번씩, 60층까지 받습니다.</div></div>';
 }
 /* the tower's own window: banner, record plaques, a rule scroll, floor gates and the hall of fame */
 function towerWindowHtml(tw,lv){
