@@ -25,12 +25,13 @@ function enterGame(){
   loginEnd();
   $('start').classList.add('hidden');hideLoading();
   $('login').classList.add('hidden');$('hud').classList.remove('hidden');
-  buildHud();gmMenuButton();initTouch();sessionStart();
+  buildHud();if(!TEST.on)gmMenuButton();initTouch();if(!TEST.on)sessionStart();
   newPlayer();UI.refreshHud();UI.zone=-1;
   cam.x=P.x;cam.z=P.z;
   resetMobs();netClearModels();
   G.mode='play';musicMode('town');
   netInit();
+  if(TEST.on){testEnter();if(!IS_TOUCH)canvas.focus();return}
   const first=SES.pf.kills===0&&SES.pf.level===1;
   UI.feedText(SES.mode==='online'?'접속했습니다':'오프라인 모드 (이 기기에만 저장)','#9fc8ff');
   if(first)UI.toast(IS_TOUCH?'상점에서 물약을 구입하고, 필드로 나가 몬스터를 사냥하세요':'상점(E)에서 물약을 구입하고, 마을 밖으로 나가 사냥하세요',4200);
@@ -80,16 +81,16 @@ function frame(dt){
     playerFacing(dt);
     const watch=DU.on&&DU.role==='spec';
     if(watch){P.ix=P.iz=0;P.vx=P.vz=0}else if(P.dead||modal||P.stunT>0){P.ix=P.iz=0;P.vx*=.85;P.vz*=.85;P.x+=P.vx*dt;P.z+=P.vz*dt;pushOut(P,P.r)}else movePlayer(dt);
-    tickPlayer(dt);tickGather(dt);
+    tickPlayer(dt);if(!TEST.on)tickGather(dt);
     if(!modal&&!watch&&!(DU.on&&DU.ph!=='fight'))tryAttackInput();
     updatePB(dt);updateEB(dt);updateMobs(dt);updatePlayerModel(dt);
-    netUpdate(dt);dgUpdate(dt);wbUpdate(dt);duelUpdate(dt);if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
+    netUpdate(dt);if(TEST.on){TS.tick+=dt;if(TS.tick>.3){TS.tick=0;testHud()}}else{dgUpdate(dt);wbUpdate(dt);duelUpdate(dt)}if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
     const z=zoneAt(P.x,P.z);updateAtmo(dt,z.id);
     if(z.id!==lastZoneAudio){lastZoneAudio=z.id;musicMode(z.id?'field':'town');AU.mode=z.id?'field':'town';ambZone(z.id)}
     KBt+=dt;if(KBn&&KBt>4)flushKills();
     const bo=balOn();
-    for(const n of WORLD.npcs){const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
-    ambientFx(dt,z.id,cam.x,cam.z);
+    for(const n of TEST.on?[]:WORLD.npcs){const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
+    if(!TEST.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
     {const f=duelFocus();updateCam(dt,f.x,f.z,false)}
@@ -126,5 +127,5 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={MOBS,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();

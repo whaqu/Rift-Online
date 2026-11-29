@@ -137,6 +137,7 @@ function updateEB(dt){
 /* ---------------- kill rewards (server-verified) ---------------- */
 const KB={};let KBn=0,KBt=0,claiming=false;
 function registerKill(m){
+  if(TEST.on){comboHit(m);return}
   /* elite-only dungeons: an elite counts as 3 normal kills, so rewards stay about what the old crowds gave */
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
   const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0);KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
@@ -147,6 +148,7 @@ function registerKill(m){
   if(KBn>=12)flushKills();
 }
 async function flushKills(){
+  if(TEST.on)return;
   if(claiming||!KBn||!SES.token)return;
   const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',n:KB[k]})}
   for(const k in KB)delete KB[k];KBn=0;claiming=true;KBt=0;

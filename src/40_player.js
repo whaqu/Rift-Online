@@ -1,7 +1,7 @@
 /* ---------------- player: stats, movement, attacks, skills ---------------- */
 const G={mode:'boot',t:0,ts:1,last:performance.now()};
 let P=null,PM=null,S=null;
-const inTown=(x,z)=>x*x+z*z<19*19;
+const inTown=(x,z)=>!TEST.on&&x*x+z*z<19*19;
 
 function derive(){
   const pf=SES.pf,c=CLS[pf.cls],hid=hidOn(pf),job=jobDef(curJob(pf))||JOBS[pf.cls],m=job.m,L=pf.level;
@@ -24,6 +24,7 @@ function derive(){
     pierce:(m.pierce||0)+(en.pierce||0),rangeMul:1+(en.pierce||0)*.1,
     regen:(m.regen||0)+(rf?rf.rg:0),runeAura:!!(rf&&rf.aura),berserk:!!m.berserk,weapon:w||null,en,def:ab.def,setCnt:ab.cnt
   };
+  if(TEST.on&&TEST.hp)S.maxHp=TEST.hp;
   return S;
 }
 function newPlayer(){
@@ -326,6 +327,7 @@ function playerDown(){
   P.hb=null;P.hs=null;P.recall=0;P.dkGuard=0;P.dead=true;P.hp=0;P.deadT=3.5;P.shield=0;P.buff=null;skReset();sfx('lose');UI.deadOn(true);
 }
 function respawn(){
+  if(TEST.on){P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);return}
   if(DG.on){dgRespawn();return}
   P.dead=false;P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
   clearMobsNearTown();cam.x=P.x;cam.z=P.z;
@@ -334,7 +336,7 @@ function respawn(){
 /* ----- town recall (C): 3 s channel, cancelled by moving, dashing, skills, damage or death ----- */
 const RECALL_T=3;
 function startRecall(){
-  if(!P||P.dead||UI.modal)return;
+  if(!P||P.dead||UI.modal||TEST.on)return;
   if(DU.on){duelQuit();return}
   if(P.recall>0){cancelRecall('마을 귀환을 취소했습니다');return}
   if(inTown(P.x,P.z)){UI.toast('이미 마을입니다');return}

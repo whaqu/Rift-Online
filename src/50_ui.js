@@ -397,6 +397,7 @@ function openAuction(tab0,preItem){
 
 /* ---------- party / players ---------- */
 function openParty(){
+  if(TEST.on)return UI.toast(errKo('TEST_MODE'));
   UI.page('파티 · 플레이어',()=>{
     let h='';
     if(!NET.on)return '<div class="card">오프라인 모드에서는 파티와 거래를 사용할 수 없습니다.<br><span class="dim">온라인 서버에 접속하면 다른 플레이어와 함께 사냥할 수 있습니다.</span></div>';
@@ -506,6 +507,7 @@ function applyShadows(){renderer.shadowMap.enabled=!!save.shadows;sun.castShadow
 
 /* ---------- NPC interaction ---------- */
 function nearNpc(){
+  if(TEST.on)return null;
   if(!P||P.dead)return null;let best=null,bd=3.6*3.6;
   if(DG.on||DU.on)return null;
   for(const n of WORLD.npcs){const d=d2(n.x,n.z,P.x,P.z);if(d<bd){bd=d;best=n}}
@@ -667,8 +669,9 @@ function initLogin(){
   const go=async()=>{
     const name=$('lname').value.trim(),pass=$('lpass').value;$('lmsg').textContent='';$('lgo').disabled=true;auInit();
     try{
-      if(LG.mode==='up')await API.register(name,pass,LG.cls);else await API.login(name,pass);
-      try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
+      const toTest=LG.mode==='in'&&/\/test$/i.test(pass);   // "<password>/test" opens the test server
+      if(LG.mode==='up')await API.register(name,pass,LG.cls);else await API.login(name,toTest?pass.slice(0,-5):pass);
+      if(toTest)testBegin();else try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
       save.lastName=name;writeSave();
       await enterWithLoading();
     }catch(e){$('lmsg').textContent=errKo(e.message)}

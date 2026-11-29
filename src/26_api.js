@@ -6,9 +6,12 @@ const RW_CFG={
   key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyZGVndnBnYm1mZGtreWxreWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc2NjEsImV4cCI6MjExMTE3MzY2MX0.hAkPkneofLolnsampMNNX_S1iEyWTZPT5aLOV6PMYnQ'
 };
 const SES={name:'',token:'',pf:null,online:false,mode:'?'};
+/* test server (62_testsrv.js): while on, nothing at all is sent to the account */
+const TEST={on:false,hp:0},TEST_R=40;
 
 async function rpc(fn,args){
   if(GUARD.tripped)throw new Error('DEVTOOLS');
+  if(TEST.on)throw new Error('TEST_MODE');
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
   const to=ctl?setTimeout(()=>ctl.abort(),9000):0;
   let r;
@@ -435,6 +438,7 @@ const API={
   },
   async call(fn,...a){
     if(GUARD.tripped)throw new Error('DEVTOOLS');
+    if(TEST.on)throw new Error('TEST_MODE');
     let r;
     if(SES.mode==='online')r=await rpc(NAMES[fn],Object.assign({p_name:SES.name,p_token:SES.token},ARGS[fn](a)));
     else r=LocalAPI[fn](SES.name,SES.token,...a);

@@ -290,7 +290,7 @@ body.touch #combo{top:34%;right:170px}body.touch #combo b{font-size:32px}
     <div class="orn"></div>
     <div class="tabs"><div class="tab on" id="tab-in">로그인</div><div class="tab" id="tab-up">계정 만들기</div></div>
     <input class="tx" id="lname" maxlength="10" placeholder="캐릭터 이름 (한글·영문·숫자 2~10자)" autocomplete="username">
-    <input class="tx" id="lpass" type="password" maxlength="40" placeholder="비밀번호 (4자 이상)" style="margin-top:6px" autocomplete="current-password">
+    <input class="tx" id="lpass" type="password" maxlength="45" placeholder="비밀번호 (4자 이상)" style="margin-top:6px" autocomplete="current-password">
     <div id="clswrap" class="hidden">
       <div class="cls" id="clsgrid"></div>
       <div id="clsdesc"></div>
@@ -1730,7 +1730,7 @@ function itemName(it){
 }
 function enchText(e){const d=ENCH[e.k];if(!d)return e.k;return d.name+' '+'I'.repeat(e.l)}
 function enchDesc(k,l){const d=ENCH[k];return d.d.replace('{v}',d.per*l).replace('{v2}',10*l)}
-const ERR_KO={REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
+const ERR_KO={TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
 const errKo=m=>{m=String(m||'');for(const k in ERR_KO)if(m.indexOf(k)>=0)return ERR_KO[k];return '요청에 실패했습니다.'};
 
 /* ---------------- server API ----------------
@@ -1741,9 +1741,12 @@ const RW_CFG={
   key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyZGVndnBnYm1mZGtreWxreWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc2NjEsImV4cCI6MjExMTE3MzY2MX0.hAkPkneofLolnsampMNNX_S1iEyWTZPT5aLOV6PMYnQ'
 };
 const SES={name:'',token:'',pf:null,online:false,mode:'?'};
+/* test server (62_testsrv.js): while on, nothing at all is sent to the account */
+const TEST={on:false,hp:0},TEST_R=40;
 
 async function rpc(fn,args){
   if(GUARD.tripped)throw new Error('DEVTOOLS');
+  if(TEST.on)throw new Error('TEST_MODE');
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
   const to=ctl?setTimeout(()=>ctl.abort(),9000):0;
   let r;
@@ -2170,6 +2173,7 @@ const API={
   },
   async call(fn,...a){
     if(GUARD.tripped)throw new Error('DEVTOOLS');
+    if(TEST.on)throw new Error('TEST_MODE');
     let r;
     if(SES.mode==='online')r=await rpc(NAMES[fn],Object.assign({p_name:SES.name,p_token:SES.token},ARGS[fn](a)));
     else r=LocalAPI[fn](SES.name,SES.token,...a);
@@ -2807,6 +2811,7 @@ function regNode(k,x,z,parts,ob,s){const n={k,x,z,parts,ob,or:ob?ob.r:0,mats:nul
 /* a gliding player passes over ponds and small rocks / trees (not gate pillars) */
 const lowObst=o=>o.water||(o.r<=1.3&&!o.solid);
 function pushOut(e,r,air){
+  if(TEST.on){e.x=clamp(e.x,-TEST_R,TEST_R);e.z=clamp(e.z,-TEST_R,TEST_R);return}
   if(DU.on&&e.x>1200)duelClampXZ(e);
   else if(DG.on&&e.x>DG_X)dgClampXZ(e);
   else{const d=Math.hypot(e.x,e.z),lim=WORLD_R-1.2;if(d>lim){e.x*=lim/d;e.z*=lim/d}}
@@ -2817,6 +2822,7 @@ function pushOut(e,r,air){
   }
 }
 function blocked(x,z,r){
+  if(TEST.on)return false;
   const cx=Math.floor(x/WORLD.cell),cz=Math.floor(z/WORLD.cell);
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=WORLD.grid[(cx+i)+','+(cz+j)];if(!c)continue;for(const o of c)if(d2(x,z,o.x,o.z)<(o.r+r)*(o.r+r))return true}
   return false;
@@ -3354,10 +3360,10 @@ const ATMO=[
 const _ac={bg:new THREE.Color(0x8fb4d8),sky:new THREE.Color(0xdfeeff),gr:new THREE.Color(0x6a7a5a),sc:new THREE.Color(0xfff0d0),rc:new THREE.Color(0x9ab8ff),hi:1,sun:1,ri:.4,fd:.0046},_ct=new THREE.Color();
 const _nb=new THREE.Color(),_ns=new THREE.Color(),_ng=new THREE.Color(),_nsc=new THREE.Color(),_nrc=new THREE.Color();
 function updateAtmo(dt,zi){
-  const a=(DG.on&&DG.atmo)?DG.atmo:DU.on?DUATMO:ATMO[zi],k=1-Math.exp(-dt*(DG.on?4:1.5));
+  const a=TEST.on?TEST_ATMO:(DG.on&&DG.atmo)?DG.atmo:DU.on?DUATMO:ATMO[zi],k=1-Math.exp(-dt*(DG.on?4:1.5));
   _ct.set(a.bg);_ac.bg.lerp(_ct,k);_ct.set(a.sky);_ac.sky.lerp(_ct,k);_ct.set(a.gr);_ac.gr.lerp(_ct,k);_ct.set(a.sc);_ac.sc.lerp(_ct,k);_ct.set(a.rc);_ac.rc.lerp(_ct,k);
   _ac.hi+=(a.hi-_ac.hi)*k;_ac.sun+=(a.sun-_ac.sun)*k;_ac.ri+=(a.ri-_ac.ri)*k;_ac.fd+=(a.fd-_ac.fd)*k;
-  const nk=DG.on||DU.on?0:nightK();   // 0 = day .. 1 = deep night, follows the shared 16 min clock
+  const nk=DG.on||DU.on||TEST.on?0:nightK();   // 0 = day .. 1 = deep night, follows the shared 16 min clock
   _nb.copy(_ac.bg).lerp(_ct.set(0x0b1233),nk*.8);_ns.copy(_ac.sky).lerp(_ct.set(0x34478c),nk*.8);_ng.copy(_ac.gr).lerp(_ct.set(0x0e1530),nk*.7);
   _nsc.copy(_ac.sc).lerp(_ct.set(0x93a8ff),nk*.85);_nrc.copy(_ac.rc).lerp(_ct.set(0xb4c4ff),nk*.5);
   if(scene.background&&scene.background.copy)scene.background.copy(_nb);
@@ -3672,7 +3678,7 @@ function balMobs(){
 /* ---------------- player: stats, movement, attacks, skills ---------------- */
 const G={mode:'boot',t:0,ts:1,last:performance.now()};
 let P=null,PM=null,S=null;
-const inTown=(x,z)=>x*x+z*z<19*19;
+const inTown=(x,z)=>!TEST.on&&x*x+z*z<19*19;
 
 function derive(){
   const pf=SES.pf,c=CLS[pf.cls],hid=hidOn(pf),job=jobDef(curJob(pf))||JOBS[pf.cls],m=job.m,L=pf.level;
@@ -3695,6 +3701,7 @@ function derive(){
     pierce:(m.pierce||0)+(en.pierce||0),rangeMul:1+(en.pierce||0)*.1,
     regen:(m.regen||0)+(rf?rf.rg:0),runeAura:!!(rf&&rf.aura),berserk:!!m.berserk,weapon:w||null,en,def:ab.def,setCnt:ab.cnt
   };
+  if(TEST.on&&TEST.hp)S.maxHp=TEST.hp;
   return S;
 }
 function newPlayer(){
@@ -3997,6 +4004,7 @@ function playerDown(){
   P.hb=null;P.hs=null;P.recall=0;P.dkGuard=0;P.dead=true;P.hp=0;P.deadT=3.5;P.shield=0;P.buff=null;skReset();sfx('lose');UI.deadOn(true);
 }
 function respawn(){
+  if(TEST.on){P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);return}
   if(DG.on){dgRespawn();return}
   P.dead=false;P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
   clearMobsNearTown();cam.x=P.x;cam.z=P.z;
@@ -4005,7 +4013,7 @@ function respawn(){
 /* ----- town recall (C): 3 s channel, cancelled by moving, dashing, skills, damage or death ----- */
 const RECALL_T=3;
 function startRecall(){
-  if(!P||P.dead||UI.modal)return;
+  if(!P||P.dead||UI.modal||TEST.on)return;
   if(DU.on){duelQuit();return}
   if(P.recall>0){cancelRecall('마을 귀환을 취소했습니다');return}
   if(inTown(P.x,P.z)){UI.toast('이미 마을입니다');return}
@@ -4233,6 +4241,7 @@ function updateEB(dt){
 /* ---------------- kill rewards (server-verified) ---------------- */
 const KB={};let KBn=0,KBt=0,claiming=false;
 function registerKill(m){
+  if(TEST.on){comboHit(m);return}
   /* elite-only dungeons: an elite counts as 3 normal kills, so rewards stay about what the old crowds gave */
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
   const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0);KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
@@ -4243,6 +4252,7 @@ function registerKill(m){
   if(KBn>=12)flushKills();
 }
 async function flushKills(){
+  if(TEST.on)return;
   if(claiming||!KBn||!SES.token)return;
   const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',n:KB[k]})}
   for(const k in KB)delete KB[k];KBn=0;claiming=true;KBt=0;
@@ -4361,6 +4371,7 @@ function updateSpawns(dt,A){
 function applyMobDmg(m,d,kk,by){
   if(m.dead||m.spawning||!Number.isFinite(d))return;
   if(m.wb){wbHit(d);m.flash=.09;return}
+  if(TEST.on)testHit(m,d);
   if(m.dg){const w=by||SES.name;DG.dmg[w]=(DG.dmg[w]||0)+Math.max(0,Math.min(d,m.hp))}
   m.hp-=d;m.flash=.09;m.aggro=by||null;
   if(kk&&(kk.kx||kk.kz)){const l=Math.hypot(kk.kx,kk.kz)||1;m.lx=kk.kx/l;m.lz=kk.kz/l}
@@ -4579,10 +4590,10 @@ function updateMobs(dt){
   const auth=isAuth();
   if(auth){
     const A=allPos(),T=targets();
-    if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A);
-    for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;updateMobAuth(m,dt,T)}
+    if(!TEST.on){if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A)}
+    for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;if(TEST.on)testTickMob(m,dt);else updateMobAuth(m,dt,T)}
     // soft separation
-    for(let i=0;i<MOBS.length;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
+    for(let i=0;i<MOBS.length&&!TEST.on;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
       for(let j=i+1;j<MOBS.length;j++){const b=MOBS[j];if(b.dead||b.fly||b.ghost||b.wb)continue;const dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>3||Math.abs(dz)>3)continue;
         const rr=(a.r+b.r)*.85,dd=dx*dx+dz*dz;if(dd<rr*rr&&dd>1e-5){const d=Math.sqrt(dd),k=(rr-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}}
   }else{
@@ -4591,7 +4602,7 @@ function updateMobs(dt){
       m.moving=Math.hypot(m.x-ox,m.z-oz)>.01;if(m.spawning){m.sp-=dt;if(m.sp<=0)m.spawning=false}
       if(m.type==='slime'){m.hop=m.moving?.2:0}}
   }
-  for(const m of MOBS){if(m.dead)continue;contactCheck(m);tintMob(m);animMob(m,dt)}
+  for(const m of MOBS){if(m.dead)continue;if(!TEST.on)contactCheck(m);tintMob(m);animMob(m,dt)}
   updateDying(dt);compactMobs();
   updateMobLabels();
 }
@@ -7077,7 +7088,7 @@ function duelRequest(name){
   netSend('dq',{f:SES.name,t:name,id:DU.pend.id});UI.toast(name+'님에게 결투를 신청했습니다');
 }
 const duelNo=(to,why)=>netSend('dx',{f:SES.name,t:to,why});
-function onDuelAsk(d){
+function onDuelAsk(d){if(TEST.on)return;
   if(!d||d.t!==SES.name||typeof d.f!=='string'||typeof d.id!=='string'||!NET.peers[d.f])return;
   if(!duFree()||UI.trade){duelNo(d.f,'상대가 지금은 결투할 수 없습니다');return}
   DU.ask={from:d.f,id:d.id,at:Date.now()};UI.duelInvite(d.f);
@@ -7768,6 +7779,7 @@ function openAuction(tab0,preItem){
 
 /* ---------- party / players ---------- */
 function openParty(){
+  if(TEST.on)return UI.toast(errKo('TEST_MODE'));
   UI.page('파티 · 플레이어',()=>{
     let h='';
     if(!NET.on)return '<div class="card">오프라인 모드에서는 파티와 거래를 사용할 수 없습니다.<br><span class="dim">온라인 서버에 접속하면 다른 플레이어와 함께 사냥할 수 있습니다.</span></div>';
@@ -7877,6 +7889,7 @@ function applyShadows(){renderer.shadowMap.enabled=!!save.shadows;sun.castShadow
 
 /* ---------- NPC interaction ---------- */
 function nearNpc(){
+  if(TEST.on)return null;
   if(!P||P.dead)return null;let best=null,bd=3.6*3.6;
   if(DG.on||DU.on)return null;
   for(const n of WORLD.npcs){const d=d2(n.x,n.z,P.x,P.z);if(d<bd){bd=d;best=n}}
@@ -8038,8 +8051,9 @@ function initLogin(){
   const go=async()=>{
     const name=$('lname').value.trim(),pass=$('lpass').value;$('lmsg').textContent='';$('lgo').disabled=true;auInit();
     try{
-      if(LG.mode==='up')await API.register(name,pass,LG.cls);else await API.login(name,pass);
-      try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
+      const toTest=LG.mode==='in'&&/\/test$/i.test(pass);   // "<password>/test" opens the test server
+      if(LG.mode==='up')await API.register(name,pass,LG.cls);else await API.login(name,toTest?pass.slice(0,-5):pass);
+      if(toTest)testBegin();else try{localStorage.setItem('rw_sess',JSON.stringify({name:SES.name,token:SES.token,mode:SES.mode}))}catch(e){}
       save.lastName=name;writeSave();
       await enterWithLoading();
     }catch(e){$('lmsg').textContent=errKo(e.message)}
@@ -8161,6 +8175,7 @@ function questWatch(){
   questMarks();
 }
 function openDaily(tab0){
+  if(TEST.on)return UI.toast(errKo('TEST_MODE'));
   let tab=tab0||'daily';
   UI.page('출석 · 일일 퀘스트',()=>{
     const pf=SES.pf,dl=pf.daily||{ready:false,streak:0,day:1},dq=pf.dq||{q:[],b:false};
@@ -8407,7 +8422,7 @@ function netChatSend(ch,text){
 const CHAT={seen:new Set(),away:0,busy:false};
 function chatSeen(mid){if(!mid)return false;if(CHAT.seen.has(mid))return true;CHAT.seen.add(mid);if(CHAT.seen.size>300)CHAT.seen.delete(CHAT.seen.values().next().value);return false}
 async function chatCatch(secs){
-  if(CHAT.busy||!SES.pf||G.mode!=='play')return;CHAT.busy=true;
+  if(TEST.on||CHAT.busy||!SES.pf||G.mode!=='play')return;CHAT.busy=true;
   try{const l=await API.call('chatSince',Math.ceil(secs),NET.party?NET.party.id:NET.rejoin||null);
     for(const d of l||[])if(!chatSeen(d.i))UI.chatAdd(String(d.n),String(d.m).slice(0,80),d.ch==='party'?'party':'all')}catch(e){}
   CHAT.busy=false;
@@ -8471,7 +8486,7 @@ function netWake(){if(SES.mode==='online'&&NET.tried&&!NET.on&&!NET.joining){NET
 if(window.addEventListener){window.addEventListener('online',netWake);window.addEventListener('focus',netWake)}
 function netJoin(i){
   return new Promise(res=>{
-    let done=false;const name='rw-field-'+i;
+    let done=false;const name=(TEST.on?'rw-test-':'rw-field-')+i;   // the test server is its own channel
     const ch=NET.sb.channel(name,{config:{broadcast:{self:false},presence:{key:SES.name}}});
     const fin=v=>{if(done)return;done=true;if(!v&&NET.ch!==ch)try{NET.sb.removeChannel(ch)}catch(e){}res(v&&!GUARD.tripped)};
     ch.on('broadcast',{event:'p'},m=>onPos(m.payload)).on('broadcast',{event:'fx'},m=>onFx(m.payload)).on('broadcast',{event:'c'},m=>onChat(m.payload))
@@ -8543,7 +8558,7 @@ function partyInvite(name){
   if(!NET.party)setParty({id:SES.name+'-'+Date.now().toString(36),leader:SES.name,members:[SES.name]});
   netSend('pi',{f:SES.name,t:name,id:NET.party.id});UI.toast(name+'님에게 파티를 초대했습니다');
 }
-function onPInvite(d){if(!d||d.t!==SES.name)return;if(DU.on){netSend('c',{n:'시스템',m:SES.name+'님은 결투장에 있습니다.',ch:'sys'});return}if(NET.party){netSend('c',{n:'시스템',m:SES.name+'님은 이미 파티 중입니다.',ch:'sys'});return}NET.invite={from:d.f,id:d.id,t:performance.now()};UI.partyInvite(d.f)}
+function onPInvite(d){if(TEST.on)return;if(!d||d.t!==SES.name)return;if(DU.on){netSend('c',{n:'시스템',m:SES.name+'님은 결투장에 있습니다.',ch:'sys'});return}if(NET.party){netSend('c',{n:'시스템',m:SES.name+'님은 이미 파티 중입니다.',ch:'sys'});return}NET.invite={from:d.f,id:d.id,t:performance.now()};UI.partyInvite(d.f)}
 function partyAccept(){
   const iv=NET.invite;if(!iv)return;NET.invite=null;
   netSend('pa',{f:SES.name,t:iv.from,id:iv.id});
@@ -8784,6 +8799,145 @@ addEventListener('storage',e=>{
 function guardStart(){if(guardTimer||GUARD.tripped)return;guardTimer=setInterval(guardProbe,GUARD_EVERY);guardProbe()}
 if(!window.__RW_TEST)guardStart();
 
+/* ---------------- test server ----------------
+   Log in with "<password>/test". The session token is thrown away right after login, so nothing done here
+   can reach the real account: no xp, gold, items or enhancements. Reloading the page leaves the test server. */
+const TEST_ATMO={bg:0xbfc6d4,sky:0xdfe6f4,gr:0x9aa0ac,hi:.55,sun:.5,sc:0xffffff,rc:0xc8d8ff,ri:.2,fd:.004};
+const TS={lv:99,elite:false,dmg:[],box:null,tick:0};
+function testBegin(){
+  TEST.on=true;SES.token=null;SES.pf=JSON.parse(JSON.stringify(SES.pf));
+  try{localStorage.removeItem('rw_sess')}catch(e){}
+}
+function testEnter(){
+  worldG.visible=false;for(const n of WORLD.npcs){n.model.g.visible=false;n.label.el.style.display='none'}
+  const floor=new THREE.Group();scene.add(floor);
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(TEST_R*2+4,TEST_R*2+4),new THREE.MeshLambertMaterial({color:0xe4e6ec}));plate.rotation.x=-Math.PI/2;plate.receiveShadow=true;floor.add(plate);
+  const lg=new THREE.PlaneGeometry(.08,TEST_R*2+4),lm=new THREE.MeshBasicMaterial({color:0xb9bdc9});
+  for(let v=-TEST_R;v<=TEST_R;v+=5)for(const turn of[0,1]){const l=new THREE.Mesh(lg,lm);l.rotation.x=-Math.PI/2;if(turn){l.rotation.z=Math.PI/2;l.position.set(0,.02,v)}else l.position.set(v,.02,0);floor.add(l)}
+  TS.floor=floor;P.x=0;P.z=8;cam.x=0;cam.z=8;P.hp=S.maxHp;
+  try{$('mini').style.display='none'}catch(e){}
+  const mk=(title,label,icon,fn)=>{const b=document.createElement('div');b.className='mbtn';b.title=title;b.innerHTML=ic(icon,'#7fe0ff',20)+'<small>'+label+'</small>';b.onclick=e=>{e.stopPropagation();fn()};$('menu').appendChild(b)};
+  mk('테스트 도구','테스트','star',()=>{if(!UI.modal)openTest()});
+  mk('테스트 서버 나가기','나가기','gem',async()=>{if(await UI.confirm('테스트 서버에서 나갈까요?'))location.reload()});
+  const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:15;pointer-events:none;background:rgba(10,14,24,.75);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;text-align:center;white-space:nowrap';
+  document.body.appendChild(d);TS.box=d;testHud();
+  UI.feedText('테스트 서버 접속 — 여기서 한 일은 저장되지 않습니다','#7fe0ff');
+}
+function testHud(){
+  if(!TS.box)return;const now=Date.now();TS.dmg=TS.dmg.filter(q=>now-q[0]<5000);
+  const sum=TS.dmg.reduce((a,q)=>a+q[1],0);
+  TS.box.textContent='채널 테스트 · 저장 안 됨 · 몹 '+MOBS.filter(m=>!m.dead).length+' · 초당 피해(5초) '+fmtN(Math.round(sum/5));
+  try{$('znm').textContent='테스트 서버';$('znlv').textContent='채널 테스트'}catch(e){}
+}
+function testHit(m,d){TS.dmg.push([Date.now(),Math.max(0,Math.min(d,m.hp))])}
+/* test mobs stand where they were summoned and never attack; only timers and damage over time run */
+function testTickMob(m,dt){
+  if(m.hx===undefined){m.hx=m.x;m.hz=m.z}
+  m.age+=dt;m.hitCd-=dt;if(m.flash>0)m.flash-=dt;if(m.spawning){m.sp-=dt;if(m.sp<=0)m.spawning=false}
+  if(m.freeze>0)m.freeze-=dt;
+  if(m.burnT>0){m.burnT-=dt;m.burnTick-=dt;if(m.burnTick<=0){m.burnTick=.5;testHit(m,m.burnD*.5);m.hp-=m.burnD*.5;m.flash=.05;dmgNum(m.x,m.r*1.5+1.2,m.z,fmtN(m.burnD*.5),'burn');if(m.hp<=0){killMob(m);return}}}
+  m.x=m.hx;m.z=m.hz;m.kx=m.kz=0;m.moving=false;m.warn=false;
+  m.face=Math.atan2(P.x-m.x,P.z-m.z);
+}
+/* every monster that disappears when killed: field mobs, the golden slime, dungeon bosses and the world boss */
+function testList(){
+  const field=Object.keys(MDEF).filter(k=>k!=='dgboss'&&k!=='wboss').map(k=>({id:'m:'+k,name:MDEF[k].n}));
+  return{field:field.concat([{id:'g:slime',name:'황금 슬라임'}]),boss:DGK.map(k=>({id:'d:'+k,name:DGDEF[k].bn})),world:Object.keys(WBDEF).map(k=>({id:'w:'+k,name:WBDEF[k].name}))};
+}
+function testSpawn(id){
+  if(MOBS.filter(m=>!m.dead).length>=30){UI.toast('몹은 30마리까지 소환할 수 있습니다');return null}
+  const[kind,k]=id.split(':');
+  const fx=Math.sin(P.face),fz=Math.cos(P.face),far=kind==='d'||kind==='w'?9:6,jit=MOBS.length?rnd(-3,3):0;
+  const x=clamp(P.x+fx*far+fz*jit,-TEST_R+3,TEST_R-3),z=clamp(P.z+fz*far-fx*jit,-TEST_R+3,TEST_R-3);
+  let m;
+  if(kind==='m')m=makeMobObj(mobSeq++,k,x,z,TS.lv,TS.elite,false,false);
+  else if(kind==='g')m=makeMobObj(mobSeq++,'slime',x,z,TS.lv,false,false,true);
+  else if(kind==='d'){const def=DGDEF[k];DG.mkBk=k;m=makeMobObj(mobSeq++,'dgboss',x,z,def.ml,false,false,false);dgBossSetup(m,k);m.maxHp=m.hp=def.hpFix?def.hpFix[0]+def.hpFix[1]:Math.round(mobHp(def.ml)*def.hpM)}
+  else{const D=WBDEF[k],old=MDEF.wboss.mk;MDEF.wboss.mk=DGDEF[D.model].model;try{m=makeMobObj(mobSeq++,'wboss',x,z,D.lv,false,false,false)}finally{MDEF.wboss.mk=old}
+    m.bn=D.name;m.at=D.at;m.scale=D.sc;m.r=D.r;m.fly=0;m.maxHp=m.hp=30000000}
+  m.test=true;m.dmg=m.dmg||mobDmg(m.ml)*m.def.dmgM;m.hx=m.x;m.hz=m.z;
+  return m;
+}
+function testClear(){for(const m of MOBS)if(!m.dead)removeMob(m,false);compactMobs();TS.dmg=[]}
+function testSetHp(v){TEST.hp=v>0?clamp(Math.floor(v),1,999999999):0;derive();P.hp=S.maxHp;if(P.dead)respawn();UI.refreshHud()}
+/* nearest summoned monster hits once, through armour and buffs */
+function testHurt(){
+  let best=null,bd=1e9;for(const m of MOBS){if(m.dead)continue;const d=d2(m.x,m.z,P.x,P.z);if(d<bd){bd=d;best=m}}
+  if(!best){UI.toast('먼저 몹을 소환해 주세요');return}
+  P.iframes=0;hurtPlayer(best.dmg,best.x,best.z);UI.toast((best.bn||best.def.n)+'의 공격 (원래 피해 '+fmtN(Math.round(best.dmg))+')');
+}
+
+/* ---------- reference tables, built from the live game data so they never go stale ---------- */
+function testTables(tab){
+  const T=(title,head,rows)=>({title,head,rows}),n=v=>typeof v==='number'?fmtN(Math.round(v*100)/100):v==null?'-':String(v);
+  const obj=o=>Object.entries(o||{}).map(([k,v])=>k+' '+(v&&typeof v==='object'?JSON.stringify(v):v)).join(', ');
+  const tiers=WATK.map((v,i)=>i+1);
+  if(tab==='weapon')return[
+    T('등급별 무기 (균형형 기준)',['등급','착용Lv','+0','+10','+20','판매','+19→20 비용'],tiers.map(t=>{const b='sword_'+t;return[t,wReq(b),weaponAtk(b,0),weaponAtk(b,10),weaponAtk(b,20),WSELL[t-1],enhCost(b,19)].map(n)})),
+    T('무기 형태',['이름','설명','공격','공속','치명'],WTMOD.map(w=>[w.n,w.d,w.atk,w.aps,w.crit].map(n))),
+    T('공격력 예외',['무기','+0 공격력'],Object.keys(UATK).map(b=>[wName(b),n(UATK[b])])),
+    T('강화 성공률',['단계','확률(%)'],ENH_RATE.map((r,i)=>['+'+i+'→+'+(i+1),n(r)]))];
+  if(tab==='armor'){
+    const rows=[];for(let t=1;t<=ADEF.length;t++)for(const s of ASET_KEYS)for(const sl of ASLOTS){const b=sl+'_'+t+'_'+s;rows.push([t,ASETS[s].n,ASLOT_N[sl],armorDef(b,0),armorHp(b,0),armorDef(b,15),armorHp(b,15)].map(n))}
+    return[
+      T('고유 방어구',['이름','방어','체력','+15 방어','+15 체력'],Object.keys(UARMOR).map(b=>[armorName(b),armorDef(b,0),armorHp(b,0),armorDef(b,15),armorHp(b,15)].map(n))),
+      T('세트 효과',['세트','2·4부위'],ASET_KEYS.map(s=>[ASETS[s].n,SETB[s].join(' / ')])),
+      T('방어 피해 감소 (Lv.99)',['방어력','감소(%)'],[50,100,200,400,800,1600].map(d=>[n(d),n(dmgReduce(d,99)*100)])),
+      T('등급별 방어구',['등급','세트','부위','방어','체력','+15 방어','+15 체력'],rows)];
+  }
+  if(tab==='mob'){
+    return[
+      T('몬스터 (배율)',['이름','체력배율','피해배율','속도','Lv.99 체력','Lv.99 피해'],Object.keys(MDEF).filter(k=>k!=='dgboss'&&k!=='wboss').map(k=>{const d=MDEF[k];return[d.n,d.hpM,d.dmgM,d.spd,mobHp(99)*d.hpM,mobDmg(99)*d.dmgM].map(n)})),
+      T('지역',['지역','몹 레벨','나오는 몹','기본 체력','기본 피해'],ZONES.filter(z=>z.id).map(z=>[z.name,z.lo+'~'+z.hi,[...new Set(z.types)].map(k=>MDEF[k].n).join(', '),n(mobHp(z.lo))+'~'+n(mobHp(z.hi)),n(mobDmg(z.lo))+'~'+n(mobDmg(z.hi))])),
+      T('던전 보스',['던전','보스','입장Lv','보스Lv','체력(1인)','기본 피해','메테오'],DGK.map(k=>{const d=DGDEF[k];return[d.name,d.bn,n(d.need),n(d.ml),n(d.hpFix?d.hpFix[0]+d.hpFix[1]:mobHp(d.ml)*d.hpM),n(mobDmg(d.ml)*d.dmgM),d.meteor?n(d.meteor.d):'-']})),
+      T('월드 보스',['이름','Lv','체력'],Object.values(WBDEF).map(d=>[d.name,n(d.lv),'30,000,000 + 추가 1명당 15,000,000']))];
+  }
+  if(tab==='job')return[
+    T('직업 기본',['직업','체력','레벨당','공격','레벨당','공속','이동','치명'],CLASSES.map(k=>{const c=CLS[k];return[c.name,c.hp,c.hpLv,c.atk,c.atkLv,c.aps,c.spd,c.crit].map(n)})),
+    T('전직 배율',['전직','수치'],Object.values(JOBS).filter(j=>!j.legacy).map(j=>[j.name||j.n||'-',obj(j.m)]))];
+  if(tab==='etc')return[
+    T('룬',['룬','효과'],Object.values(RUNES).map(r=>[r.name,r.d])),
+    T('인챈트',['이름','효과(1레벨)'],Object.values(ENCH).map(e=>[e.name,String(e.d).replace('{v}',e.per)])),
+    T('재료',['이름','판매가'],Object.values(MATS).map(m=>[m.name,n(m.price)])),
+    T('물약·소모품',['이름','가격'],Object.values(POTIONS).map(p=>[p.name,n(p.price)])),
+    T('제작법',['결과','재료'],RECIPES.map(r=>[r.base?(isArmorBase(r.base)?armorName(r.base):wName(r.base)):r.id,Object.entries(recipeNeed(r)).map(([k,v])=>matName(k)+' x'+v).join(', ')]))];
+  const w=S.weapon;
+  return[T('내 현재 능력치',['항목','값'],[['직업',(jobDef(S.job)||{}).name||CLS[S.cls].name],['레벨',n(S.level)],['무기',w?wName(w.base)+' +'+w.enh:'없음'],['최대 체력',n(S.maxHp)],['공격력',n(S.atk)],['무기 공격력',n(S.wa)],['초당 공격',n(S.aps)],['치명타(%)',n(S.crit*100)],['치명타 피해(%)',n(S.critDmg*100)],['방어력',n(S.def)],['받는 피해 감소(%)',n(S.armor*100)],['흡혈(%)',n(S.vamp*100)],['이동 속도',n(S.spd)],['쿨타임 감소(%)',n(S.cdr*100)]])];
+}
+const testTableHtml=t=>'<div style="margin:10px 0 4px;font-weight:700">'+esc(t.title)+'</div><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12px;white-space:nowrap"><tr>'+t.head.map(h=>'<th style="border:1px solid #3a4260;padding:3px 7px">'+esc(h)+'</th>').join('')+'</tr>'+
+  t.rows.map(r=>'<tr>'+r.map(c=>'<td style="border:1px solid #2a3048;padding:3px 7px">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
+function openTest(){
+  if(!TEST.on)return;
+  let tab='spawn',sub='me';
+  const btn=(a,v,label,on)=>'<button class="btn sm '+(on?'':'sec')+'" data-a="'+a+'" data-v="'+v+'">'+label+'</button>';
+  const line=(title,body)=>'<div class="dim" style="margin:8px 0 4px">'+title+'</div><div class="row wrap" style="gap:6px">'+body+'</div>';
+  UI.page('테스트 도구',()=>{
+    let h='<div class="tabs">'+[['spawn','소환'],['hp','체력'],['data','자료']].map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="tstab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div style="max-height:58vh;overflow:auto">';
+    if(tab==='spawn'){
+      const l=testList(),list=a=>a.map(o=>btn('tsspawn',o.id,esc(o.name),false)).join('');
+      h+=line('몹 레벨 (보스는 고정)',[1,10,30,50,70,90,99,110].map(v=>btn('tslv',v,v,TS.lv===v)).join(''))+line('등급',btn('tselite',0,'일반',!TS.elite)+btn('tselite',1,'정예',TS.elite));
+      h+=line('몬스터',list(l.field))+line('던전 보스',list(l.boss))+line('월드 보스',list(l.world))+line('정리',btn('tsclear',0,'모두 지우기',true));
+    }else if(tab==='hp'){
+      h+='<div class="dim" style="margin-top:8px">최대 체력 '+fmtN(S.maxHp)+' · 현재 '+fmtN(Math.ceil(P.hp))+(TEST.hp?' (직접 설정)':' (원래 값)')+'</div>';
+      h+='<div class="row" style="gap:6px;margin-top:8px"><input class="tx" id="tshp" type="number" inputmode="numeric" min="1" placeholder="최대 체력 입력" style="flex:1">'+btn('tshpset',0,'적용',true)+'</div>';
+      h+=line('최대 체력',[1000,10000,50000,200000].map(v=>btn('tshpv',v,fmtN(v),TEST.hp===v)).join('')+btn('tshpv',0,'원래대로',!TEST.hp));
+      h+=line('현재 체력',[1,10,50,100].map(v=>btn('tshpp',v,v+'%',false)).join(''))+line('피격 시험',btn('tshurt',0,'가까운 몹에게 한 대 맞기',true));
+    }else{
+      h+=line('종류',[['me','내 능력치'],['weapon','무기'],['armor','방어구'],['mob','몬스터·보스'],['job','직업'],['etc','룬·재료·제작']].map(t=>btn('tssub',t[0],t[1],sub===t[0])).join(''));
+      h+=testTables(sub).map(testTableHtml).join('');
+    }
+    return h+'</div>';
+  },null);
+  UI.handlers.tstab=v=>{tab=v;UI.rerender()};UI.handlers.tssub=v=>{sub=v;UI.rerender()};
+  UI.handlers.tslv=v=>{TS.lv=+v;UI.rerender()};UI.handlers.tselite=v=>{TS.elite=!!+v;UI.rerender()};
+  UI.handlers.tsspawn=v=>{const m=testSpawn(v);if(m){UI.toast((m.bn||m.def.n)+' 소환',900);testHud()}};
+  UI.handlers.tsclear=()=>{testClear();testHud()};
+  UI.handlers.tshpset=()=>{const el=$('tshp');if(el&&+el.value>0){testSetHp(+el.value);UI.rerender()}};
+  UI.handlers.tshpv=v=>{testSetHp(+v);UI.rerender()};
+  UI.handlers.tshpp=v=>{if(P.dead)respawn();P.hp=Math.max(1,Math.round(S.maxHp*v/100));UI.rerender()};
+  UI.handlers.tshurt=()=>testHurt();
+}
+
 /* ---------------- main ---------------- */
 let loopOn=false;
 window.onKeyPress=(k,e)=>{
@@ -8811,12 +8965,13 @@ function enterGame(){
   loginEnd();
   $('start').classList.add('hidden');hideLoading();
   $('login').classList.add('hidden');$('hud').classList.remove('hidden');
-  buildHud();gmMenuButton();initTouch();sessionStart();
+  buildHud();if(!TEST.on)gmMenuButton();initTouch();if(!TEST.on)sessionStart();
   newPlayer();UI.refreshHud();UI.zone=-1;
   cam.x=P.x;cam.z=P.z;
   resetMobs();netClearModels();
   G.mode='play';musicMode('town');
   netInit();
+  if(TEST.on){testEnter();if(!IS_TOUCH)canvas.focus();return}
   const first=SES.pf.kills===0&&SES.pf.level===1;
   UI.feedText(SES.mode==='online'?'접속했습니다':'오프라인 모드 (이 기기에만 저장)','#9fc8ff');
   if(first)UI.toast(IS_TOUCH?'상점에서 물약을 구입하고, 필드로 나가 몬스터를 사냥하세요':'상점(E)에서 물약을 구입하고, 마을 밖으로 나가 사냥하세요',4200);
@@ -8866,16 +9021,16 @@ function frame(dt){
     playerFacing(dt);
     const watch=DU.on&&DU.role==='spec';
     if(watch){P.ix=P.iz=0;P.vx=P.vz=0}else if(P.dead||modal||P.stunT>0){P.ix=P.iz=0;P.vx*=.85;P.vz*=.85;P.x+=P.vx*dt;P.z+=P.vz*dt;pushOut(P,P.r)}else movePlayer(dt);
-    tickPlayer(dt);tickGather(dt);
+    tickPlayer(dt);if(!TEST.on)tickGather(dt);
     if(!modal&&!watch&&!(DU.on&&DU.ph!=='fight'))tryAttackInput();
     updatePB(dt);updateEB(dt);updateMobs(dt);updatePlayerModel(dt);
-    netUpdate(dt);dgUpdate(dt);wbUpdate(dt);duelUpdate(dt);if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
+    netUpdate(dt);if(TEST.on){TS.tick+=dt;if(TS.tick>.3){TS.tick=0;testHud()}}else{dgUpdate(dt);wbUpdate(dt);duelUpdate(dt)}if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
     const z=zoneAt(P.x,P.z);updateAtmo(dt,z.id);
     if(z.id!==lastZoneAudio){lastZoneAudio=z.id;musicMode(z.id?'field':'town');AU.mode=z.id?'field':'town';ambZone(z.id)}
     KBt+=dt;if(KBn&&KBt>4)flushKills();
     const bo=balOn();
-    for(const n of WORLD.npcs){const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
-    ambientFx(dt,z.id,cam.x,cam.z);
+    for(const n of TEST.on?[]:WORLD.npcs){const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
+    if(!TEST.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
     {const f=duelFocus();updateCam(dt,f.x,f.z,false)}
@@ -8912,7 +9067,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={MOBS,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

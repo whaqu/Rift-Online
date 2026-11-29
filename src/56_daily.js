@@ -48,6 +48,7 @@ function questWatch(){
   questMarks();
 }
 function openDaily(tab0){
+  if(TEST.on)return UI.toast(errKo('TEST_MODE'));
   let tab=tab0||'daily';
   UI.page('출석 · 일일 퀘스트',()=>{
     const pf=SES.pf,dl=pf.daily||{ready:false,streak:0,day:1},dq=pf.dq||{q:[],b:false};

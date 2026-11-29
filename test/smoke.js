@@ -846,6 +846,25 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     await sleep(1300);T(g.NET.on&&g.NET.ch===chs[1],'reconnects automatically');
     g.NET.on=false;g.NET.ch=null;
   }
+  { // test server: nothing done there may reach the account
+    await g.API.login('테스트','newpass123');g.enterGame();step(3);
+    const code=async f=>{try{await f();return''}catch(e){return e.message}};
+    g.UI.close();const me=g.SES.name,K='rw_local_db_v1',acc=()=>JSON.stringify(JSON.parse(localStorage.getItem(K)).acc[me]),before=acc(),lv=g.SES.pf.level,xp=g.SES.pf.xp;
+    g.testBegin();g.enterGame();step(5);
+    T(g.TEST.on&&!g.SES.token,'test server drops the session token');
+    T(await code(()=>g.API.call('claim',[]))==='TEST_MODE'&&await code(()=>g.API.call('buy','hp1',1))==='TEST_MODE','every server call is refused');
+    const l=g.testList(),all=[...l.field,...l.boss,...l.world];let n=0;
+    for(const o of all){g.testClear();const m=g.testSpawn(o.id);step(30,.05);const x=m.x,z=m.z,hp=g.P.hp;step(40,.05);
+      if(m.x===x&&m.z===z&&g.P.hp>=hp&&Number.isFinite(m.maxHp)&&m.maxHp>0){m.spawning=false;g.applyMobDmg(m,m.maxHp*2);step(2);if(m.dead)n++}else console.log('test mob',o.id,m.x-x,m.z-z,g.P.hp-hp,m.maxHp)}
+    T(n===all.length,'every monster stands still, never attacks and despawns when killed '+n+'/'+all.length);
+    g.testClear();step(60,.05);T(g.MOBS.length===0,'nothing spawns by itself');
+    g.testSetHp(123456);step(3);T(g.derive().maxHp===123456&&g.P.hp===123456,'my hp can be set');
+    g.testSpawn(l.field[0].id);step(20,.05);g.testHurt();T(g.P.hp<123456,'a test hit lands');g.testSetHp(0);T(g.derive().maxHp!==123456,'hp back to normal');
+    for(const t of['me','weapon','armor','mob','job','etc']){const h=g.testTables(t).map(g.testTableHtml).join('');T(h.length>100&&!/NaN|undefined|\[object/.test(h),'reference table '+t)}
+    g.openTest();T(g.UI.modal==='테스트 도구','test tool opens');g.UI.handlers.tstab('hp');g.UI.handlers.tstab('data');g.UI.handlers.tssub('mob');g.UI.close();
+    T(acc()===before&&g.SES.pf.level===lv&&g.SES.pf.xp===xp,'the account is exactly as before');
+    g.TEST.on=false;g.TEST.hp=0;g.testClear();g.TS.box=null;await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close();
+  }
   {
     await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close&&g.UI.close();
     g.guardProbe();T(!g.GUARD.tripped,'no trip without developer tools');

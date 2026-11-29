@@ -97,6 +97,7 @@ function updateSpawns(dt,A){
 function applyMobDmg(m,d,kk,by){
   if(m.dead||m.spawning||!Number.isFinite(d))return;
   if(m.wb){wbHit(d);m.flash=.09;return}
+  if(TEST.on)testHit(m,d);
   if(m.dg){const w=by||SES.name;DG.dmg[w]=(DG.dmg[w]||0)+Math.max(0,Math.min(d,m.hp))}
   m.hp-=d;m.flash=.09;m.aggro=by||null;
   if(kk&&(kk.kx||kk.kz)){const l=Math.hypot(kk.kx,kk.kz)||1;m.lx=kk.kx/l;m.lz=kk.kz/l}
@@ -315,10 +316,10 @@ function updateMobs(dt){
   const auth=isAuth();
   if(auth){
     const A=allPos(),T=targets();
-    if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A);
-    for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;updateMobAuth(m,dt,T)}
+    if(!TEST.on){if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A)}
+    for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;if(TEST.on)testTickMob(m,dt);else updateMobAuth(m,dt,T)}
     // soft separation
-    for(let i=0;i<MOBS.length;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
+    for(let i=0;i<MOBS.length&&!TEST.on;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
       for(let j=i+1;j<MOBS.length;j++){const b=MOBS[j];if(b.dead||b.fly||b.ghost||b.wb)continue;const dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>3||Math.abs(dz)>3)continue;
         const rr=(a.r+b.r)*.85,dd=dx*dx+dz*dz;if(dd<rr*rr&&dd>1e-5){const d=Math.sqrt(dd),k=(rr-d)/d*.5;a.x-=dx*k;a.z-=dz*k;b.x+=dx*k;b.z+=dz*k}}}
   }else{
@@ -327,7 +328,7 @@ function updateMobs(dt){
       m.moving=Math.hypot(m.x-ox,m.z-oz)>.01;if(m.spawning){m.sp-=dt;if(m.sp<=0)m.spawning=false}
       if(m.type==='slime'){m.hop=m.moving?.2:0}}
   }
-  for(const m of MOBS){if(m.dead)continue;contactCheck(m);tintMob(m);animMob(m,dt)}
+  for(const m of MOBS){if(m.dead)continue;if(!TEST.on)contactCheck(m);tintMob(m);animMob(m,dt)}
   updateDying(dt);compactMobs();
   updateMobLabels();
 }

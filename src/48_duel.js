@@ -73,7 +73,7 @@ function duelRequest(name){
   netSend('dq',{f:SES.name,t:name,id:DU.pend.id});UI.toast(name+'님에게 결투를 신청했습니다');
 }
 const duelNo=(to,why)=>netSend('dx',{f:SES.name,t:to,why});
-function onDuelAsk(d){
+function onDuelAsk(d){if(TEST.on)return;
   if(!d||d.t!==SES.name||typeof d.f!=='string'||typeof d.id!=='string'||!NET.peers[d.f])return;
   if(!duFree()||UI.trade){duelNo(d.f,'상대가 지금은 결투할 수 없습니다');return}
   DU.ask={from:d.f,id:d.id,at:Date.now()};UI.duelInvite(d.f);

@@ -37,7 +37,7 @@ function netChatSend(ch,text){
 const CHAT={seen:new Set(),away:0,busy:false};
 function chatSeen(mid){if(!mid)return false;if(CHAT.seen.has(mid))return true;CHAT.seen.add(mid);if(CHAT.seen.size>300)CHAT.seen.delete(CHAT.seen.values().next().value);return false}
 async function chatCatch(secs){
-  if(CHAT.busy||!SES.pf||G.mode!=='play')return;CHAT.busy=true;
+  if(TEST.on||CHAT.busy||!SES.pf||G.mode!=='play')return;CHAT.busy=true;
   try{const l=await API.call('chatSince',Math.ceil(secs),NET.party?NET.party.id:NET.rejoin||null);
     for(const d of l||[])if(!chatSeen(d.i))UI.chatAdd(String(d.n),String(d.m).slice(0,80),d.ch==='party'?'party':'all')}catch(e){}
   CHAT.busy=false;
@@ -101,7 +101,7 @@ function netWake(){if(SES.mode==='online'&&NET.tried&&!NET.on&&!NET.joining){NET
 if(window.addEventListener){window.addEventListener('online',netWake);window.addEventListener('focus',netWake)}
 function netJoin(i){
   return new Promise(res=>{
-    let done=false;const name='rw-field-'+i;
+    let done=false;const name=(TEST.on?'rw-test-':'rw-field-')+i;   // the test server is its own channel
     const ch=NET.sb.channel(name,{config:{broadcast:{self:false},presence:{key:SES.name}}});
     const fin=v=>{if(done)return;done=true;if(!v&&NET.ch!==ch)try{NET.sb.removeChannel(ch)}catch(e){}res(v&&!GUARD.tripped)};
     ch.on('broadcast',{event:'p'},m=>onPos(m.payload)).on('broadcast',{event:'fx'},m=>onFx(m.payload)).on('broadcast',{event:'c'},m=>onChat(m.payload))
@@ -173,7 +173,7 @@ function partyInvite(name){
   if(!NET.party)setParty({id:SES.name+'-'+Date.now().toString(36),leader:SES.name,members:[SES.name]});
   netSend('pi',{f:SES.name,t:name,id:NET.party.id});UI.toast(name+'님에게 파티를 초대했습니다');
 }
-function onPInvite(d){if(!d||d.t!==SES.name)return;if(DU.on){netSend('c',{n:'시스템',m:SES.name+'님은 결투장에 있습니다.',ch:'sys'});return}if(NET.party){netSend('c',{n:'시스템',m:SES.name+'님은 이미 파티 중입니다.',ch:'sys'});return}NET.invite={from:d.f,id:d.id,t:performance.now()};UI.partyInvite(d.f)}
+function onPInvite(d){if(TEST.on)return;if(!d||d.t!==SES.name)return;if(DU.on){netSend('c',{n:'시스템',m:SES.name+'님은 결투장에 있습니다.',ch:'sys'});return}if(NET.party){netSend('c',{n:'시스템',m:SES.name+'님은 이미 파티 중입니다.',ch:'sys'});return}NET.invite={from:d.f,id:d.id,t:performance.now()};UI.partyInvite(d.f)}
 function partyAccept(){
   const iv=NET.invite;if(!iv)return;NET.invite=null;
   netSend('pa',{f:SES.name,t:iv.from,id:iv.id});
