@@ -48,25 +48,33 @@ function boxEffect(kind,got){
   const b=BOXES[kind],best=Math.max(0,...got.map(boxRank)),d=document.createElement('div');d.id='boxfx';
   d.style.cssText='--c:'+b.col;
   const ray=document.createElement('div');ray.className='ray';
-  const chest=document.createElement('div');chest.className='chest';chest.innerHTML='<i class="base"></i><i class="lid"></i><i class="lock"></i>';
+  const chest=document.createElement('div');chest.className='chest';
+  const faces='<div class="f fr1"></div><div class="f bk"></div><div class="f lf"></div><div class="f rt"></div>';
+  chest.innerHTML='<div class="shadow"></div><div class="cube"><div class="f bt"></div>'+faces+'<div class="lid">'+faces+'<div class="f tp"></div></div><div class="lock"></div></div>';
+  const hint=document.createElement('div');hint.className='hint';hint.textContent='상자를 눌러 여세요';
   const loot=document.createElement('div');loot.className='loot';
-  const ok=document.createElement('button');ok.className='btn';ok.textContent='건너뛰기';
-  for(const el of[ray,chest,loot,ok])d.appendChild(el);
+  const ok=document.createElement('button');ok.className='btn';ok.textContent='열기';
+  for(const el of[ray,chest,hint,loot,ok])d.appendChild(el);
   document.body.appendChild(d);
-  let opened=false;
-  const close=()=>{clearTimeout(timer);try{document.body.removeChild(d)}catch(e){}};
+  let opened=false,shaking=false,timers=[];
+  const stop=()=>{for(const t of timers)clearTimeout(t);timers=[]};
+  const close=()=>{stop();try{document.body.removeChild(d)}catch(e){}};
+  /* a press starts it: small shakes, harder ones, then the lid gives way */
+  const press=()=>{
+    if(opened)return;if(shaking){open();return}
+    shaking=true;ok.textContent='건너뛰기';hint.textContent='덜컹…';d.className='shake1';sfx('tele');
+    timers=[setTimeout(()=>{d.className='shake2';sfx('equip')},600),setTimeout(()=>{d.className='shake3';sfx('equip')},1200),setTimeout(open,1850)];
+  };
   const open=()=>{
-    if(opened)return;opened=true;clearTimeout(timer);
+    if(opened)return;opened=true;stop();
     d.className='open';d.style.cssText='--c:'+BOX_RC[best];ok.textContent='확인';
     sfx('boom');sfx('level');if(best===2)sfx('sparkle');
     const n=balOn()?10:best===2?40:22;
     for(let i=0;i<n;i++){const s=document.createElement('div'),a=Math.random()*TAU,r=80+Math.random()*170;s.className='spark';s.style.cssText='--x:'+(Math.cos(a)*r|0)+'px;--y:'+(Math.sin(a)*r|0)+'px';d.appendChild(s)}
     loot.innerHTML=got.map((g,i)=>{const k=boxRank(g);return'<div class="drop'+(k===2?' big':'')+'" style="--r:'+BOX_RC[k]+';animation-delay:'+(.15+i*.11).toFixed(2)+'s">'+esc(boxName(g))+'</div>'}).join('');
   };
-  ok.onclick=()=>{if(opened)close();else open()};chest.onclick=open;
-  sfx('tele');
-  const timer=setTimeout(open,1100);
-  return{open,close,el:d,loot};
+  ok.onclick=()=>{if(opened)close();else press()};chest.onclick=press;
+  return{press,open,close,el:d,loot};
 }
 function boxHtml(){
   let h='<div class="dim" style="margin-bottom:6px">골드로 여는 상자입니다. 확률은 아래에 적힌 그대로입니다.</div><div class="list" style="max-height:52vh">';

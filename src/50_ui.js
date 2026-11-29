@@ -92,6 +92,16 @@ function equipRow(){
   const pf=SES.pf;
   return '<div class="eqrow">'+ASLOTS.map(sl=>{const it=pf.items.find(i=>i.kind==='armor'&&i.eq&&aSlot(i.base)===sl);return '<div class="eqs'+(it?'':' emp')+'" '+(it?'data-a="sel" data-v="'+it.id+'"':'')+'>'+(it?itemIcon(it):ico(ic(sl,'#667',26),'#667'))+'<span>'+ASLOT_N[sl]+(it&&it.enh?' +'+it.enh:'')+'</span></div>'}).join('')+'</div>';
 }
+/* RPG screen only: the character sheet, worn pieces laid around a figure */
+const DOLL_FIG='<svg viewBox="0 0 60 120" fill="#050706" stroke="#5b6d5f" stroke-width=".6"><path d="M30 6c-7 0-10 6-10 12 0 4 2 7 4 9-8 3-12 7-13 15l-5 24 5 2 8-22 1 12-8 54h11l7-38 7 38h11l-8-54 1-12 8 22 5-2-5-24c-1-8-5-12-13-15 2-2 4-5 4-9 0-6-3-12-9-12z"/></svg>';
+function dollHtml(){
+  derive();const pf=SES.pf;
+  const slot=(k,it,label,empty)=>'<div class="slot s-'+k+(it?'':' emp')+'" title="'+label+'" '+(it?'data-a="sel" data-v="'+it.id+'"':'')+'>'+(it?itemIcon(it)+(it.enh?'<u>+'+it.enh+'</u>':''):ico(ic(empty,'#6d5a3c',24),'#6d5a3c'))+'</div>';
+  const big=(icon,col,v,n)=>'<div class="big"><em>'+ic(icon,col,15)+'</em><div><span>'+n+'</span><b>'+v+'</b></div></div>';
+  const w=pf.items.find(i=>i.kind==='weapon'&&i.eq);
+  return '<div class="doll"><div class="side"><div class="who">'+esc(pf.name)+'<small>Lv.'+pf.level+' '+jobDef(curJob(pf)).name+'</small></div>'+big('sword','#e8b86a',fmtN(S.atk),'공격력')+big('body','#b8c4d0',fmtN(S.def||0),'방어도')+big('star','#e06a5a',fmtN(S.maxHp),'생명력')+'<div class="gold" style="margin-top:auto;text-align:center">'+fmtG(pf.gold)+'</div></div><div class="fig">'+DOLL_FIG
+    +ASLOTS.map(sl=>slot(sl,pf.items.find(i=>i.kind==='armor'&&i.eq&&aSlot(i.base)===sl),ASLOT_N[sl],sl)).join('')+slot('weapon',w,'무기','sword')+'</div></div>';
+}
 function openInventory(){
   UI.sel=null;UI.multi=new Set();UI.multiMode=false;UI.invTab='all';flushGather();
   UI.page('가방',()=>{
@@ -125,7 +135,9 @@ function openInventory(){
     else det+='<div class="dim" style="margin-top:8px">드래그로 여러 개를 한 번에 선택해 팔 수 있습니다.</div>';
     det+='<div class="row wrap" style="margin-top:8px"><button class="btn sm '+(UI.multiMode?'':'sec')+'" data-a="mmode">다중 선택 '+(UI.multiMode?'켜짐':'(터치용)')+'</button></div>';
     const pf=SES.pf,jn=jobDef(curJob(pf)).name;
-    return '<div class="two"><div><div class="card" style="margin-bottom:8px"><div class="row sp"><b>'+esc(pf.name)+'</b><span class="gold">'+fmtG(pf.gold)+'</span></div><div class="dim" style="margin:2px 0 6px">Lv.'+pf.level+' '+jn+' · 경험치 '+fmtN(pf.xp)+'/'+fmtN(pf.need)+'</div>'+statsHtml()+'</div><div class="card" style="margin-bottom:8px"><div class="dim" style="margin-bottom:5px">방어구</div>'+equipRow()+setBonusHtml()+'</div><div class="card">'+det+'</div></div>'
+    const sheet=save.rpgUI?dollHtml()+'<div class="card" style="margin-bottom:8px"><div class="dim" style="margin-bottom:6px">경험치 '+fmtN(pf.xp)+'/'+fmtN(pf.need)+'</div>'+statsHtml()+setBonusHtml()+'</div>':
+      '<div class="card" style="margin-bottom:8px"><div class="row sp"><b>'+esc(pf.name)+'</b><span class="gold">'+fmtG(pf.gold)+'</span></div><div class="dim" style="margin:2px 0 6px">Lv.'+pf.level+' '+jn+' · 경험치 '+fmtN(pf.xp)+'/'+fmtN(pf.need)+'</div>'+statsHtml()+'</div><div class="card" style="margin-bottom:8px"><div class="dim" style="margin-bottom:5px">방어구</div>'+equipRow()+setBonusHtml()+'</div>';
+    return '<div class="two"><div>'+sheet+'<div class="card">'+det+'</div></div>'
       +'<div><div class="tabs" style="gap:4px;margin-bottom:8px">'+INV_TABS.map(t=>'<div class="tab '+(t===tab?'on':'')+'" style="padding:6px 11px" data-a="itab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div class="list" style="max-height:56vh">'+(items.length?items.map(i=>itemRow(i,{sel:(sel&&sel.id===i.id)||UI.multi.has(i.id),a:i.eq?'sel':'isel'})).join(''):'<div class="dim">비어 있습니다.</div>')+'</div></div></div>';
   });
   bindDragSelect();
@@ -491,7 +503,7 @@ function openSettings(){
       +'<div class="row sp" style="margin-top:8px"><span>고품질 그래픽 효과 (빛 번짐·색감·비네트)</span><input type="checkbox" id="pfx" '+(save.fx?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>나무·풀 모델링</span><span class="row" style="gap:6px"><button class="btn sm '+(save.treeQ===0?'':'sec')+'" data-a="tq" data-v="0">가볍게</button><button class="btn sm '+(save.treeQ===0?'sec':'')+'" data-a="tq" data-v="1">정교하게</button></span></div>'
       +'<div class="row sp" style="margin-top:8px"><span>밸런스 모드 (저사양 PC용: 먼 곳·꽃 생략, 60fps 목표)</span><input type="checkbox" id="bal" '+(save.balance?'checked':'')+'></div>'
-      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면 (나무·황동 테두리, 명조 글꼴)</span><input type="checkbox" id="rpgui" '+(save.rpgUI?'checked':'')+'></div>'
+      +'<div class="row sp" style="margin-top:8px"><span>RPG풍 화면 (어두운 청동 테두리, 생명 구슬, 캐릭터 장비창)</span><input type="checkbox" id="rpgui" '+(save.rpgUI?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>그림자 (끄면 더 부드럽습니다)</span><input type="checkbox" id="shd" '+(save.shadows?'checked':'')+'></div>'
       +'<div class="row sp" style="margin-top:8px"><span>캐릭터 외곽선 (재접속 후 완전 적용)</span><input type="checkbox" id="oln" '+(save.outline?'checked':'')+'></div>'
       +(IS_TOUCH?'<div class="row sp" style="margin-top:8px"><span>자동 공격</span><input type="checkbox" id="aut" '+(save.auto?'checked':'')+'></div>':'')+'</div>'
@@ -604,11 +616,12 @@ function openPerks(){
 UI.handlers.perk=async v=>{try{await API.call('perk',v);sfx('enhOk');const a=P;if(a){shockRing(a.x,a.z,3,parseInt(PERK[v].col.slice(1),16),.5);burst(a.x,1,a.z,16,0xffe27a,6,.6,2)}const old=S.maxHp;derive();if(P&&S.maxHp>old)P.hp+=S.maxHp-old;UI.refreshHud();UI.rerender&&UI.rerender();if(perkOf(SES.pf).pts<1)setTimeout(()=>{if(UI.modal==='능력치 강화')UI.close()},650)}catch(e){UI.toast(errKo(e.message))}};
 {const el=typeof $==='function'?$('perkrow'):null;if(el)el.onclick=()=>{if(!UI.modal)openPerks()}}
 /* DOM writes are cached on the element: a style or text is only written when its value really changed (cheap on weak CPUs) */
-const domW=(el,v)=>{if(el._w!==v){el._w=v;el.style.width=v}},domT=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v}},domX=(el,v)=>{if(el._x!==v){el._x=v;el.style.transform=v}};
+const domW=(el,v)=>{if(el._w!==v){el._w=v;el.style.width=v}},domT=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v}},domH=(el,v)=>{if(el._h!==v){el._h=v;el.style.height=v}},domX=(el,v)=>{if(el._x!==v){el._x=v;el.style.transform=v}};
 const domQ=(el,sel)=>el['_q'+sel]||(el['_q'+sel]=el.querySelector(sel));
 UI.hudTick=function(dt){
   if(!P||!SES.pf)return;
   const hp=Math.max(0,P.hp);domW($('hpfill'),(hp/S.maxHp*100).toFixed(1)+'%');const hk=DU.on&&DU.role==='fight'?DUEL_HP:1;domT($('hptxt'),Math.ceil(hp*hk)+' / '+S.maxHp*hk);
+  if(save.rpgUI){domH($('orbhpf'),(hp/S.maxHp*100).toFixed(1)+'%');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domH($('orbxpf'),xp.toFixed(1)+'%');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
   domW($('shfill'),Math.min(100,P.shield/S.maxHp*100).toFixed(1)+'%');
   for(const k of['dash','q','e','r','f']){
     const el=$('sk-'+k);if(!el)continue;const cd=k==='dash'?P.dashCd:P.cd[k],mx=k==='dash'?2.8:P.cdMax[k]||1,sy='scaleY('+clamp(cd/mx,0,1).toFixed(3)+')';

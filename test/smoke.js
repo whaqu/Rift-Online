@@ -870,11 +870,11 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     const K='rw_local_db_v1',rich=()=>{const d=JSON.parse(localStorage.getItem(K));d.acc[g.SES.name].gold=1e7;d.acc[g.SES.name].level=99;localStorage.setItem(K,JSON.stringify(d))};rich();
     for(const k of Object.keys(g.BOXES)){const r=await g.API.call('box',k,10);T(r.got.length===10&&r.profile.gold<1e7,'box opens '+k)}
     g.openShop();g.UI.handlers.stab('box');T(g.UI.modal==='상점','shop box tab');await g.UI.handlers.boxopen('box1:1');g.UI.close();
-    {const fx=g.boxEffect('box3',[{kind:'rune',base:'all',qty:1,grade:1},{kind:'mat',base:'core',qty:6}]);fx.open();T(/class="drop big"/.test(fx.loot.innerHTML)&&!/undefined|NaN/.test(fx.loot.innerHTML),'box opening shows the loot');fx.close()}
+    {const fx=g.boxEffect('box3',[{kind:'rune',base:'all',qty:1,grade:1},{kind:'mat',base:'core',qty:6}]);fx.press();fx.press();T(/class="drop big"/.test(fx.loot.innerHTML)&&!/undefined|NaN/.test(fx.loot.innerHTML),'box opening shows the loot');fx.close()}
     await g.openChallenge('bounty');T(g.UI.modal==='현상금','bounty window');g.UI.close();
     g.P.x=0;g.P.z=7;step(3);g.P.x=g.TPORT.x;g.P.z=g.TPORT.z;step(3);await sleep(30);T(g.UI.modal==='리프트 탑','walking into the north portal opens the tower');g.UI.close();step(3);T(!g.UI.modal,'portal does not reopen while standing in it');
     {const h=g.towerWindowHtml({best:17,paid:3,rank:[{name:'가',best:17}]},99);T(/data-v="16"/.test(h)&&/data-v="1"/.test(h)&&!/undefined|NaN/.test(h),'tower window lists checkpoints');T(!/data-a="twgo"/.test(g.towerWindowHtml({best:0,paid:0,rank:[]},10)),'no gate below the level');
-      T(!g.save.rpgUI,'RPG look is off by default');g.openSettings();T(g.UI.modal==='설정','settings open');g.UI.close();g.save.rpgUI=true;g.applyUiSkin();g.save.rpgUI=false;g.applyUiSkin()}
+      T(!g.save.rpgUI,'RPG look is off by default');g.openSettings();T(g.UI.modal==='설정','settings open');g.UI.close();g.save.rpgUI=true;g.applyUiSkin();const dh=g.dollHtml();T(/s-weapon/.test(dh)&&/s-helm/.test(dh)&&!/undefined|NaN/.test(dh),'character sheet lays out the worn pieces');g.openInventory();step(3);g.UI.close();g.save.rpgUI=false;g.applyUiSkin()}
     await g.openChallenge('tower');
     g.P.x=0;g.P.z=7;await g.UI.handlers.twgo('1');T(g.TW.on&&g.TW.floor===1&&g.MOBS.length>0,'tower starts');
     step(20,.05);T(g.MOBS.every(m=>Math.hypot(m.x,m.z)<=23),'tower monsters stay in the arena');
