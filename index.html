@@ -7211,18 +7211,22 @@ const craftHave=(k,min)=>{const[t,b]=k.split(':');return myItems().filter(i=>i.k
 const craftable=r=>Object.entries(recipeNeed(r)).every(([k,n])=>craftHave(k,r.min)>=n);
 /* what a recipe makes: a weapon or armor (base), or a rune (out) */
 const rName=r=>r.out?matName(r.out):isArmorBase(r.base)?armorName(r.base):wName(r.base),rCol=r=>r.out?matCol(r.out):gcol(r.base),rIcon=r=>r.out?'gem':isArmorBase(r.base)?aSlot(r.base):WICON[wCls(r.base)];
-/* left: recipes you have every material for · middle: 5x5 table and result · bottom: your materials */
+/* a rune layout may stay on the table without the materials (preview); crafting still needs all of them */
+const craftPreview=g=>{const r=craftMatch(g);return r&&r.out&&!craftable(r)?r:null};
+/* left: rune recipes (always) and recipes you have every material for · middle: 5x5 table and result · bottom: your materials */
 function craftHtml(grid,pick,msg){
-  for(let i=0,used={};i<grid.length;i++){const k=grid[i];if(k&&(used[k]=(used[k]||0)+1)>craftHave(k))grid[i]=null}
-  const list=RECIPES.filter(craftable),hit=craftMatch(grid),can=hit&&craftable(hit);
-  const cell=(k,i)=>'<div data-a="ccell" data-v="'+i+'" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:6px;font-size:11px;font-weight:700;line-height:1.2;word-break:keep-all;overflow:hidden;background:#232940;border:2px solid '+(k?matCol(k):'#4a5274')+';color:'+(k?matCol(k):'#fff')+'">'+(k?matName(k):'')+'</div>';
+  const pre=craftPreview(grid),ghost=[];
+  for(let i=0,used={};i<grid.length;i++){const k=grid[i];if(k&&(used[k]=(used[k]||0)+1)>craftHave(k,pre?pre.min:0)){if(pre)ghost[i]=true;else grid[i]=null}}
+  const list=RECIPES.filter(r=>r.out||craftable(r)).sort((a,b)=>craftable(b)-craftable(a)),hit=craftMatch(grid),can=hit&&craftable(hit);
+  const need=hit&&hit.out?'<div style="font-size:12px;margin-top:4px">'+Object.entries(recipeNeed(hit)).map(([k,n])=>{const have=craftHave(k,hit.min);return'<div style="display:flex;justify-content:space-between;gap:8px;opacity:'+(have?1:.5)+'"><span style="color:'+matCol(k)+'">'+matName(k)+(hit.min?' Ⅱ↑':'')+'</span><b class="'+(have>=n?'grn':'red')+'">'+have+' / '+n+'</b></div>'}).join('')+'</div>':'';
+  const cell=(k,i)=>'<div data-a="ccell" data-v="'+i+'" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:6px;font-size:11px;font-weight:700;line-height:1.2;word-break:keep-all;overflow:hidden;background:#232940;border:2px '+(ghost[i]?'dashed':'solid')+' '+(k?matCol(k):'#4a5274')+';opacity:'+(ghost[i]?.35:1)+';color:'+(k?matCol(k):'#fff')+'">'+(k?matName(k):'')+'</div>';
   const keys=[...Object.keys(RUNES).map(b=>'rune:'+b),...Object.keys(MATS).map(b=>'mat:'+b)].filter(k=>craftHave(k)>0);
   let h='<div style="display:flex;gap:8px;align-items:flex-start">';
-  h+='<div style="width:92px;flex:none"><div class="dim" style="margin-bottom:4px">제작법</div><div class="list" style="max-height:46vh">'+(list.length?list.map(r=>'<div data-a="crec" data-v="'+r.id+'" style="cursor:pointer;padding:6px;margin-bottom:5px;border-radius:8px;text-align:center;font-size:12px;border:1px solid '+rCol(r)+'">'+ic(rIcon(r),rCol(r),24)+'<div style="font-weight:700;color:'+rCol(r)+'">'+rName(r)+'</div><div class="dim">'+r.grade+'</div></div>').join(''):'<div class="dim" style="font-size:11px">재료가 모두 모이면 여기에 나타납니다.</div>')+'</div></div>';
+  h+='<div style="width:92px;flex:none"><div class="dim" style="margin-bottom:4px">제작법</div><div class="list" style="max-height:46vh">'+(list.length?list.map(r=>'<div data-a="crec" data-v="'+r.id+'" style="opacity:'+(craftable(r)?1:.55)+';cursor:pointer;padding:6px;margin-bottom:5px;border-radius:8px;text-align:center;font-size:12px;border:1px solid '+rCol(r)+'">'+ic(rIcon(r),rCol(r),24)+'<div style="font-weight:700;color:'+rCol(r)+'">'+rName(r)+'</div><div class="dim">'+r.grade+'</div></div>').join(''):'<div class="dim" style="font-size:11px">재료가 모두 모이면 여기에 나타납니다.</div>')+'</div></div>';
   h+='<div style="flex:1;min-width:0"><div style="display:grid;grid-template-columns:repeat('+CRAFT_N+',1fr);gap:4px;max-width:330px;margin:0 auto">'+grid.map(cell).join('')+'</div>';
-  h+='<div class="card" style="margin-top:8px;text-align:center">'+(hit?'<b style="color:'+rCol(hit)+'">'+rName(hit)+'</b> <span class="dim">'+(hit.out?(hit.min?'아홉 지역 룬 각 Ⅱ 이상':runeDesc(hit.out.split(':')[1],1)):isArmorBase(hit.base)?hit.grade+' · '+wStat({kind:'armor',base:hit.base,enh:0}):hit.grade+' · 공격력 '+fmtN(weaponAtk(hit.base,0))+' · '+KCLS[wCls(hit.base)])+'</span>':'<span class="dim">재료를 제작법 모양대로 놓으세요.</span>')
+  h+='<div class="card" style="margin-top:8px;text-align:center">'+(hit?'<b style="color:'+rCol(hit)+'">'+rName(hit)+'</b> <span class="dim">'+(hit.out?(hit.min?'아홉 지역 룬 각 Ⅱ 이상':runeDesc(hit.out.split(':')[1],1)):isArmorBase(hit.base)?hit.grade+' · '+wStat({kind:'armor',base:hit.base,enh:0}):hit.grade+' · 공격력 '+fmtN(weaponAtk(hit.base,0))+' · '+KCLS[wCls(hit.base)])+'</span>':'<span class="dim">재료를 제작법 모양대로 놓으세요.</span>')+need
     +'<div class="row" style="justify-content:center;margin-top:6px"><button class="btn" data-a="cmake" '+(can?'':'disabled')+'>제작하기</button><button class="btn sec" data-a="cclear">비우기</button></div><div style="min-height:18px;margin-top:4px">'+msg+'</div></div></div></div>';
-  h+='<div class="row wrap" style="margin-top:8px">'+(keys.length?keys.map(k=>'<button class="btn sm '+(pick===k?'':'sec')+'" data-a="cpick" data-v="'+k+'">'+matName(k)+' '+(craftHave(k)-grid.filter(x=>x===k).length)+'</button>').join(''):'<span class="dim">제작 재료가 없습니다.</span>')+'</div>';
+  h+='<div class="row wrap" style="margin-top:8px">'+(keys.length?keys.map(k=>'<button class="btn sm '+(pick===k?'':'sec')+'" data-a="cpick" data-v="'+k+'">'+matName(k)+' '+Math.max(0,craftHave(k)-grid.filter(x=>x===k).length)+'</button>').join(''):'<span class="dim">제작 재료가 없습니다.</span>')+'</div>';
   return h;
 }
 function openSmith(){
@@ -7258,7 +7262,7 @@ function openSmith(){
   });
   UI.handlers.mtab=v=>{tab=v;msg='';UI.rerender()};
   UI.handlers.cpick=v=>{pick=pick===v?null:v;msg='';UI.rerender()};
-  UI.handlers.ccell=v=>{const i=+v;msg='';if(grid[i])grid[i]=null;else if(pick&&craftHave(pick)>grid.filter(k=>k===pick).length)grid[i]=pick;else if(!pick)msg='<span class="dim">아래에서 재료를 먼저 고르세요.</span>';UI.rerender()};
+  UI.handlers.ccell=v=>{const i=+v;msg='';if(craftPreview(grid))msg='<span class="dim">재료가 부족합니다. 비우기를 누르면 지워집니다.</span>';else if(grid[i])grid[i]=null;else if(pick&&craftHave(pick)>grid.filter(k=>k===pick).length)grid[i]=pick;else if(!pick)msg='<span class="dim">아래에서 재료를 먼저 고르세요.</span>';UI.rerender()};
   UI.handlers.crec=v=>{const r=RECIPES.find(r=>r.id===v);if(!r)return;recipeCells(r).forEach((k,i)=>{grid[i]=k});msg='';UI.rerender()};
   UI.handlers.cclear=()=>{grid.fill(null);msg='';UI.rerender()};
   UI.handlers.cmake=async()=>{

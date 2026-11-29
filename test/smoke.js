@@ -246,7 +246,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     const up=cells.slice(5).concat(Array(5).fill(null));T(g.craftMatch(up)===R,'the shape may sit elsewhere on the table');
     const bad=cells.slice();bad[0]='mat:wood';T(!g.craftMatch(bad),'an extra material does not match');
     let ee='';try{await g.API.call('craft','omni_weapon')}catch(e){ee=e.message}T(ee==='NO_MAT','crafting needs every material');
-    T(!g.craftable(R)&&!/data-a="crec"/.test(g.craftHtml(Array(25).fill(null),null,'')),'recipe is hidden while materials are missing');
+    T(!g.craftable(R)&&!/data-v="omni_weapon"/.test(g.craftHtml(Array(25).fill(null),null,'')),'recipe is hidden while materials are missing');
+    {const r=g.RECIPES.find(r=>r.id==='angel_rune'),gr=g.recipeCells(r),h=g.craftHtml(gr,null,'');T(h.includes('data-v="angel_rune"')&&gr.filter(Boolean).length===g.recipeCells(r).filter(Boolean).length&&h.includes('/ 8')&&/data-a="cmake" disabled/.test(h),'rune recipe can be previewed without materials');}
     const d=JSON.parse(localStorage.getItem(K));
     for(const[kind,base,qty]of[['mat','core',1],['rune','all',1],['mat','m9',3],['mat','wood',2]])d.items.push({id:d.nid++,owner:me,kind,base,enh:kind==='rune'?1:0,ench:[],qty,eq:false,listed:false,gone:false});
     localStorage.setItem(K,JSON.stringify(d));await g.API.resume(me,g.SES.token);
