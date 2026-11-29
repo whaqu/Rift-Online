@@ -1665,6 +1665,8 @@ const DGDEF={
 };
 const DGK=Object.keys(DGDEF).sort((a,b)=>DGDEF[a].need-DGDEF[b].need);
 const DG={on:false,id:null,cx:1000,cz:0,R:34,atmo:null,shapes:null,lamp:null,zone:null,ph:'idle',t:0,wave:0,wn:0,pt:0,dmg:{},deaths:0,maxDeaths:3,leader:null,boss:null,res:null,st:null,lastSt:0,arena:null,mkBk:'meadow'};
+/* recommended level shown to players: never above the level cap (monster levels may go higher) */
+const zoneRec=z=>{const lo=Math.min(99,z.lo),hi=Math.min(99,z.hi);return lo<hi&&z.hi<=99?lo+'~'+hi:String(hi)};
 function zoneAt(x,z){if(DG.on&&x>DG_X)return DG.zone;const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
 function mobLevel(x,z){const zn=zoneAt(x,z);if(!zn.id)return 0;const k=clamp((Math.hypot(x,z)-zn.r0)/(zn.r1-zn.r0),0,1);return Math.max(zn.lo,Math.min(zn.hi,Math.round(zn.lo+k*(zn.hi-zn.lo)+rnd(-1,1))))}
 const mobHp=ml=>Math.round(30+ml*ml*1.6);
@@ -6690,7 +6692,7 @@ function drawBigMap(){
   g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;for(let i=-5;i<=5;i++){g.beginPath();g.moveTo(px(i*100),pz(-WORLD_R));g.lineTo(px(i*100),pz(WORLD_R));g.moveTo(px(-WORLD_R),pz(i*100));g.lineTo(px(WORLD_R),pz(i*100));g.stroke()}
   g.textAlign='center';g.font='bold 13px sans-serif';
   const lab=(t,x,y,col)=>{g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)};
-  for(const z of ZONES){if(!z.id)continue;const r=(z.r0+z.r1)/2;lab(z.name,cx,cx-r*sc+4);g.font='11px sans-serif';lab('Lv.'+z.lo+'~'+z.hi,cx,cx-r*sc+17,'#ddd');g.font='bold 13px sans-serif'}
+  for(const z of ZONES){if(!z.id)continue;const r=(z.r0+z.r1)/2;lab(z.name,cx,cx-r*sc+4);g.font='11px sans-serif';lab('Lv.'+zoneRec(z),cx,cx-r*sc+17,'#ddd');g.font='bold 13px sans-serif'}
   lab('마을',cx,cx+5,'#fff');
   const rows=[];
   for(const p of DGP){if(p.kind!=='portal')continue;const def=DGDEF[p.dg],x=px(p.x),y=pz(p.z);
@@ -7824,7 +7826,7 @@ UI.hudTick=function(dt){
   }
   const qs=$('quick').children;for(let i=0;i<qs.length;i++){const b=POTION_ORDER[i],pd=POTIONS[b],cdv=pd.kind==='hp'?P.pot.hp:P.pot[b];domX(domQ(qs[i],'.cdm'),'scaleY('+clamp(cdv/(pd.kind==='hp'?2.5:30),0,1).toFixed(3)+')')}
   {const zb=$('zone');const hide=!!(DG.on||DU.on);if(zb&&UI._zh!==hide){UI._zh=hide;zb.style.display=hide?'none':''}}
-  const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+z.lo+'~'+z.hi:'안전 지대'}
+  const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+zoneRec(z):'안전 지대'}
   const n=nearNpc(),pr=$('prompt'),use=$('tb-use');
   if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>'+keyLabel('e')+'</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
   else{pr.classList.remove('show');if(use)use.classList.add('hidden')}

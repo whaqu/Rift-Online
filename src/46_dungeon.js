@@ -638,7 +638,7 @@ function drawBigMap(){
   g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;for(let i=-5;i<=5;i++){g.beginPath();g.moveTo(px(i*100),pz(-WORLD_R));g.lineTo(px(i*100),pz(WORLD_R));g.moveTo(px(-WORLD_R),pz(i*100));g.lineTo(px(WORLD_R),pz(i*100));g.stroke()}
   g.textAlign='center';g.font='bold 13px sans-serif';
   const lab=(t,x,y,col)=>{g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)};
-  for(const z of ZONES){if(!z.id)continue;const r=(z.r0+z.r1)/2;lab(z.name,cx,cx-r*sc+4);g.font='11px sans-serif';lab('Lv.'+z.lo+'~'+z.hi,cx,cx-r*sc+17,'#ddd');g.font='bold 13px sans-serif'}
+  for(const z of ZONES){if(!z.id)continue;const r=(z.r0+z.r1)/2;lab(z.name,cx,cx-r*sc+4);g.font='11px sans-serif';lab('Lv.'+zoneRec(z),cx,cx-r*sc+17,'#ddd');g.font='bold 13px sans-serif'}
   lab('마을',cx,cx+5,'#fff');
   const rows=[];
   for(const p of DGP){if(p.kind!=='portal')continue;const def=DGDEF[p.dg],x=px(p.x),y=pz(p.z);
