@@ -26,6 +26,13 @@ UI.chatAdd=(n,m,ch)=>{
 UI.confirm=function(msg){return new Promise(res=>{const d=document.createElement('div');d.id='cfm';d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
   d.innerHTML='<div class="win" style="width:min(380px,92vw)"><div class="bd" style="text-align:center;padding:18px"><div style="margin-bottom:14px;white-space:pre-line">'+esc(msg)+'</div><div class="row" style="justify-content:center"><button class="btn" id="cy">확인</button><button class="btn sec" id="cn">취소</button></div></div></div>';
   document.body.appendChild(d);d.querySelector('#cy').onclick=()=>{d.remove();res(true)};d.querySelector('#cn').onclick=()=>{d.remove();res(false)}})};
+/* how many of a stack: resolves to 1..max, or null when cancelled */
+UI.askNum=function(msg,max){return new Promise(res=>{const d=document.createElement('div');d.id='cfm';d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
+  d.innerHTML='<div class="win" style="width:min(340px,92vw)"><div class="bd" style="text-align:center;padding:18px"><div style="margin-bottom:10px;white-space:pre-line">'+esc(msg)+'</div><input class="tx" id="cqv" type="number" inputmode="numeric" min="1" max="'+max+'" value="'+max+'" style="width:140px;text-align:center"><div class="row" style="justify-content:center;margin:10px 0"><button class="btn sm sec" id="c1">1개</button><button class="btn sm sec" id="ch">절반</button><button class="btn sm sec" id="ca">전부</button></div><div class="row" style="justify-content:center"><button class="btn" id="cy">확인</button><button class="btn sec" id="cn">취소</button></div></div></div>';
+  document.body.appendChild(d);const q=s=>d.querySelector(s),inp=q('#cqv'),done=v=>{d.remove();res(v)},ok=()=>done(clamp(Math.floor(+inp.value)||1,1,max));
+  q('#c1').onclick=()=>{inp.value=1};q('#ch').onclick=()=>{inp.value=Math.max(1,Math.floor(max/2))};q('#ca').onclick=()=>{inp.value=max};
+  q('#cy').onclick=ok;q('#cn').onclick=()=>done(null);inp.onkeydown=e=>{if(e.key==='Enter')ok()}})};
+const isStack=it=>!!it&&(it.kind==='potion'||it.kind==='mat'||it.kind==='rune');
 UI.open=function(title,html,hooks){
   const bg=$('modalbg');bg.innerHTML='<div class="win"><div class="hd"><span>'+title+'</span><span class="x" id="wx">'+ic('close','#ccc',16)+'</span></div><div class="bd" id="wbd"></div></div>';
   bg.classList.add('on');UI.modal=title;$('wbd').innerHTML=html;$('wx').onclick=UI.close;
@@ -426,14 +433,14 @@ UI.tradeInvite=(from,tid)=>{$('invtx').textContent=from+'님이 거래를 신청
 /* ---------- direct trade ---------- */
 function tradeCancelLocal(){if(UI.trade){clearInterval(UI.tradeTimer);const id=UI.trade.id;UI.trade=null;API.call('tradeCancel',id).catch(()=>{})}}
 function openTrade(tid,other){
-  UI.trade={id:tid,other,t:null,myGold:0,myItems:[]};
+  UI.trade={id:tid,other,t:null,myGold:0,myItems:[],myQty:{}};
   const render=()=>{
     const T=UI.trade&&UI.trade.t,pf=SES.pf;if(!UI.trade)return '';
     if(!T)return '<div class="dim">거래 정보를 불러오는 중…</div>';
     const meA=T.a===SES.name,my={gold:meA?T.a_gold:T.b_gold,items:meA?T.a_items:T.b_items,ok:meA?T.a_ok:T.b_ok},th={gold:meA?T.b_gold:T.a_gold,items:meA?T.b_items:T.a_items,ok:meA?T.b_ok:T.a_ok};
     if(T.status!=='open')return '<div class="card" style="text-align:center;padding:20px"><b>'+(T.status==='done'?'거래가 완료되었습니다.':'거래가 취소되었습니다.')+'</b></div>';
     const tab=INV_TABS.find(t=>t[0]===UI.trade.tab)||INV_TABS[0],inv=myItems().filter(i=>!i.eq&&!isBound(i)&&tab[2](i));
-    return '<div class="two"><div><b>내 제안</b> '+(my.ok?'<span class="grn">[확인함]</span>':'')+'<div class="card" style="margin:6px 0"><div class="row"><span class="dim">골드</span><input class="tx" id="tgold" type="number" min="0" value="'+UI.trade.myGold+'" style="width:140px"><button class="btn sm sec" data-a="tset">반영</button></div></div><div class="tabs" style="gap:4px;margin-bottom:6px">'+INV_TABS.map(t=>'<div class="tab '+(t===tab?'on':'')+'" style="padding:5px 9px" data-a="ttab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div class="list" style="max-height:34vh">'+(inv.length?inv.map(i=>itemRow(i,{sel:UI.trade.myItems.includes(i.id),a:'ttoggle'})).join(''):'<div class="dim">아이템 없음</div>')+'</div><div class="dim" style="margin-top:4px">선택한 아이템이 제안에 올라갑니다 (최대 8개).</div></div>'
+    return '<div class="two"><div><b>내 제안</b> '+(my.ok?'<span class="grn">[확인함]</span>':'')+'<div class="card" style="margin:6px 0"><div class="row"><span class="dim">골드</span><input class="tx" id="tgold" type="number" min="0" value="'+UI.trade.myGold+'" style="width:140px"><button class="btn sm sec" data-a="tset">반영</button></div></div><div class="tabs" style="gap:4px;margin-bottom:6px">'+INV_TABS.map(t=>'<div class="tab '+(t===tab?'on':'')+'" style="padding:5px 9px" data-a="ttab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div><div class="list" style="max-height:34vh">'+(inv.length?inv.map(i=>{const on=UI.trade.myItems.includes(i.id);return itemRow(i,{sel:on,a:'ttoggle',rt:on&&isStack(i)?'<b class="gold">'+Math.min(i.qty,UI.trade.myQty[i.id]||i.qty)+'개 올림</b>':''})}).join(''):'<div class="dim">아이템 없음</div>')+'</div><div class="dim" style="margin-top:4px">선택한 아이템이 제안에 올라갑니다 (최대 8종, 묶음은 개수 선택).</div></div>'
       +'<div><b>'+esc(other)+'님의 제안</b> '+(th.ok?'<span class="grn">[확인함]</span>':'')+'<div class="card" style="margin:6px 0"><span class="dim">골드</span> <b class="gold">'+fmtG(th.gold)+'</b></div><div class="list" style="max-height:34vh">'+(th.items.length?th.items.map(i=>itemRow(i,{a:'none'})).join(''):'<div class="dim">아이템 없음</div>')+'</div></div></div>'
       +'<hr><div class="row sp"><span class="dim">조건이 바뀌면 양쪽 확인이 초기화됩니다. 상대 제안을 꼭 확인하세요.</span><span><button class="btn" data-a="tok" '+(my.ok?'disabled':'')+'>확인</button> <button class="btn sec" data-a="tcancel">취소</button></span></div>';
   };
@@ -442,10 +449,23 @@ function openTrade(tid,other){
       if(T.status!=='open'){clearInterval(UI.tradeTimer);if(T.status==='done'){await API.resume(SES.name,SES.token);UI.refreshHud()}UI.trade=UI.trade;UI.rerender&&UI.rerender();UI.trade=null;return}
       const el=$('tgold');const keep=el&&document.activeElement===el;if(!keep&&UI.rerender)UI.rerender()}catch(e){clearInterval(UI.tradeTimer);UI.trade=null;UI.toast(errKo(e.message))}};
   UI.tradeTimer=setInterval(poll,1500);poll();
-  const push=async()=>{try{UI.trade.hold=Date.now()+2500;const g=Math.max(0,Math.floor(+($('tgold')?$('tgold').value:UI.trade.myGold)||0));UI.trade.myGold=g;UI.trade.t=await API.call('tradeSet',tid,g,UI.trade.myItems);UI.trade.sig=JSON.stringify(UI.trade.t);UI.trade.hold=0;UI.rerender()}catch(e){UI.trade&&(UI.trade.hold=0);UI.toast(errKo(e.message))}};
+  const push=async()=>{try{UI.trade.hold=Date.now()+2500;const g=Math.max(0,Math.floor(+($('tgold')?$('tgold').value:UI.trade.myGold)||0));UI.trade.myGold=g;const q={};for(const id of UI.trade.myItems){const it=byId(id);if(isStack(it))q[id]=Math.min(it.qty,UI.trade.myQty[id]||it.qty)}UI.trade.t=await API.call('tradeSet',tid,g,UI.trade.myItems,q);UI.trade.sig=JSON.stringify(UI.trade.t);UI.trade.hold=0;UI.rerender()}catch(e){UI.trade&&(UI.trade.hold=0);UI.toast(errKo(e.message))}};
   UI.handlers.tset=push;
   UI.handlers.ttab=v=>{const g=$('tgold');if(g)UI.trade.myGold=Math.max(0,Math.floor(+g.value||0));UI.trade.tab=v;UI.rerender()};
-  UI.handlers.ttoggle=v=>{const id=+v,a=UI.trade.myItems,i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length<8)a.push(id);else{UI.toast('최대 8개까지 올릴 수 있습니다');return}UI.trade.hold=Date.now()+2500;UI.rerender();push()};
+  UI.handlers.ttoggle=async v=>{
+    const id=+v,T=UI.trade;if(!T)return;const a=T.myItems,i=a.indexOf(id);
+    if(i>=0){a.splice(i,1);delete T.myQty[id]}
+    else{
+      if(a.length>=8){UI.toast('최대 8종까지 올릴 수 있습니다');return}
+      const it=byId(id);
+      if(isStack(it)&&it.qty>1){
+        const n=await UI.askNum(itemName(it)+'\n몇 개를 올릴까요? (보유 '+it.qty+'개)',it.qty);
+        if(n==null||UI.trade!==T||a.includes(id)||a.length>=8)return;T.myQty[id]=n;
+      }
+      a.push(id);
+    }
+    T.hold=Date.now()+2500;UI.rerender();push();
+  };
   UI.handlers.tok=async()=>{try{const r=await API.call('tradeOk',tid);if(r.error)UI.toast(errKo(r.error));if(r.trade)UI.trade.t=r.trade;UI.refreshHud();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
   UI.handlers.tcancel=()=>{UI.close()};
 }

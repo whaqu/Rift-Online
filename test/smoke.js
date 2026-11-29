@@ -743,8 +743,14 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     g.P.face=1.2;const ad=g.aimDir();T(Math.abs(ad.x-Math.sin(1.2))<1e-6&&Math.abs(ad.z-Math.cos(1.2))<1e-6,'keyboard mode aims where the character faces');
     window.onKeyPress('o',{});T(g.save.kbMode===false,'O switches back');
     window.onKeyPress('p',{});T(g.UI.modal==='파티 · 플레이어','P opens the party page');g.UI.close();
-    g.openTrade(1,'x');g.UI.trade.t={a:g.SES.name,b:'x',status:'open',a_gold:0,b_gold:0,a_items:[],b_items:[],a_ok:false,b_ok:false};
-    for(const t of g.INV_TABS){g.UI.handlers.ttab(t[0]);T(g.UI.trade&&g.UI.trade.tab===t[0],'trade tab '+t[0])}g.UI.close();await sleep(5);
+    const call0=g.API.call,fake={a:g.SES.name,b:'x',status:'open',a_gold:0,b_gold:0,a_items:[],b_items:[],a_ok:false,b_ok:false};let sentQty=null;
+    g.API.call=async(n,...a)=>{if(n==='tradeGet')return fake;if(n==='tradeSet'){sentQty=a[3];return fake}if(n==='tradeCancel')return fake;return call0.call(g.API,n,...a)};
+    g.openTrade(1,'x');g.UI.trade.t=fake;
+    for(const t of g.INV_TABS){g.UI.handlers.ttab(t[0]);T(g.UI.trade&&g.UI.trade.tab===t[0],'trade tab '+t[0])}
+    {const st=g.SES.pf.items.find(i=>(i.kind==='potion'||i.kind==='mat')&&i.qty>1&&!i.listed);
+      if(st){const ask=g.UI.askNum;g.UI.askNum=async()=>1;const tr=g.UI.trade;g.UI.handlers.ttoggle(st.id);await sleep(1);T(tr.myItems.includes(st.id)&&sentQty&&sentQty[st.id]===1,'trade a chosen number from a stack');
+        g.UI.askNum=async()=>null;tr.myItems.length=0;await g.UI.handlers.ttoggle(st.id);T(!tr.myItems.includes(st.id),'cancelled number keeps the item out');g.UI.askNum=ask}
+      else console.log('trade stack test skipped')}g.UI.close();await sleep(5);g.API.call=call0;
   }
   { // every region has its own dungeon: entry, scenery, waves, boss, offline rewards
     const ids=['meadow','forest','ember','crystal','storm','void','snow','desert','sky'],D=g.DG;

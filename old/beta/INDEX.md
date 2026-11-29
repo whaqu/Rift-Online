@@ -17,3 +17,4 @@
 - b16_trade-tabs-kb-mode : 거래 창 가방 탭, P키 마우스&키보드/키보드 모드 전환(파티 키는 O)
 - b17_mode-key-O : 조작 모드 전환은 O, 파티는 P 유지
 - b18_kb-glide-smooth : 키보드 모드 암살자 활공 방향 전환을 부드럽게
+- b19_trade-quantity : 거래할 때 묶음 아이템(물약·재료·룬)은 개수를 정해서 올림
