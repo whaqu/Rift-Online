@@ -7030,9 +7030,9 @@ function duelFocus(){
   return a&&b&&a.got&&b.got?{x:(a.x+b.x)/2,z:(a.z+b.z)/2}:DU;
 }
 
-/* ---------------- world boss: every day 12:10~12:20 (KST). Lv.10~49 and Lv.50+ each have their own boss with a server-shared hp.
+/* ---------------- world boss: every day 12:10~13:00 (KST), until it is killed. Lv.10~49 and Lv.50+ each have their own boss with a server-shared hp.
    Each client draws a standing boss and its own attacks; damage is reported every 2 s and the server decides hp / ranking / rewards. ---------------- */
-const WB_MIN=10,WB_HI=50,WB_LEN=600;
+const WB_MIN=10,WB_HI=50,WB_LEN=3000;
 const WBDEF={
   1:{name:'초원의 폭군',lv:25,x:0,z:-110,where:'마을 북쪽 멀리',model:'forest',at:'skel',sc:3.2,r:2.2,col:0x7fe0d0,cd:3.4,tel:1.25,n:4,nova:12,hit:{slam:.22,rain:.14,shot:.1}},
   2:{name:'멸망의 거신',lv:99,x:0,z:110,where:'마을 남쪽 멀리',model:'void',at:'phantom',sc:4,r:2.6,col:0xff3a5a,cd:1.7,tel:.9,n:9,nova:28,hit:{slam:.75,rain:.6,shot:.35,met:.92},met:11}
