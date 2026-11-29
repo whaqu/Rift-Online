@@ -3994,6 +3994,7 @@ function dealMob(m,base,o){
   if(heavy)hitStop(.055);
   const kk={kx:o.kx||0,kz:o.kz||0,kb:o.noKb?0:(o.kb||0)};
   if(S.grace)hidGrace(1);
+  if(m.mark!=null)m.mark+=d;   // death mark: remember what was dealt to this target
   if(m.duel){duelHitOut(m,d);if(kk.kb)duelPushOut(kk.kx,kk.kz,kk.kb*.22);return}
   if(m.ghost){m.hp=Math.max(1,m.hp-d);netSendHit(m,d,kk)}
   else applyMobDmg(m,d,kk,SES.name);
@@ -4601,7 +4602,7 @@ const RDEF={
   cryomancer:['눈보라',14,'snow','따라다니는 눈보라가 5초간 주변을 얼립니다.'],
   sniper:['궤도 저격',11,'bow','가장 강한 적에 조준점을 찍고 큰 한 발을 내리꽂습니다.'],
   hunter:['사냥매',14,'star','매가 6초간 적을 번갈아 덮칩니다.'],
-  assassin:['사신의 표식',12,'close','대상의 뒤를 잡아 표식을 새기고 3초 뒤 그동안 준 피해를 한 번 더 터뜨립니다.'],
+  assassin:['사신의 표식',12,'close','대상의 뒤를 찌르고 낙인을 새깁니다. 3초 뒤 분신 7체가 난도질하고 낫이 떨어져 그동안 준 피해의 1.5배(최소 공격력 8배)를 터뜨립니다. 체력 30% 이하면 2배. 대상이 쓰러지면 낙인이 옆의 적에게 옮겨갑니다(2번까지).'],
   trickster:['분신술',14,'people','적을 유인하는 분신을 남깁니다. 3초 뒤 폭발합니다.'],
   priest:['홀리 웨폰',22,'sword','파티원 모두(자신 포함)의 공격에 성광 추가 피해와 빛의 폭발을 부여합니다.'],
   crusader:['홀리 웨폰',22,'sword','파티원 모두(자신 포함)의 공격에 성광 추가 피해와 빛의 폭발을 부여합니다.'],
@@ -4726,6 +4727,54 @@ function shadowBehind(m,hex){
   smokeAt(x0,z0,1.2);blinkTo(m.x+dx/d*((m.r||.6)+1),m.z+dz/d*((m.r||.6)+1));if(DU.on)duelClampXZ(P);
   P.face=Math.atan2(m.x-P.x,m.z-P.z);P.iframes=Math.max(P.iframes,.3);
   shadowCopy(x0,z0,Math.atan2(dx,dz),.3,hex);smokeAt(P.x,P.z,1);sfx('dash');netFx('shadow',{x:x0,z:z0,x2:P.x,z2:P.z,c:hex});
+}
+
+/* ---------- death mark ---------- */
+const MARK_T=3,MARK_COL=0xff2a6a,MARK_PIPS=8;
+/* jumps: how many more times the brand moves on to a new victim when the marked one falls */
+function deathMark(c,m,jumps){
+  m.mark=0;let x=m.x,z=m.z,lit=0;
+  const r=(m.r||.6)+1,g=grp(x,0,z),ring=grp(0,0,0,g),sky=grp(0,3.9+(m.r||.6),0,g);
+  flatDisc(g,r,0x30000f,.5,.1);flatRing(g,r,MARK_COL,.9);flatRing(g,r*.62,0xffffff,.45,.16);
+  const pips=[];for(let i=0;i<MARK_PIPS;i++){const a=i/MARK_PIPS*TAU,p=part(ring,'box',MARK_COL,.14,.62,.14,Math.cos(a)*r,.7,Math.sin(a)*r,1);p.visible=false;pips.push(p)}
+  /* the hanging scythe */
+  part(sky,'box',0x1a0a14,.14,2.4,.14,0,0,0);const blade=part(sky,'torus',MARK_COL,.8,.8,1.6,-.62,.9,0,1);blade.rotation.z=.5;part(sky,'ball',0xffffff,.3,.3,.3,0,1.2,0,1);
+  act(MARK_T,(t,dt)=>{
+    if(!valid(m))return true;
+    x=m.x;z=m.z;g.position.set(x,0,z);ring.rotation.y+=dt*(2+t*3);sky.rotation.y+=dt*2.5;sky.rotation.z=Math.sin(t*6)*.18;
+    const n=Math.min(MARK_PIPS,Math.floor((m.mark||0)/Math.max(1,c.atk)));
+    while(lit<n){pips[lit++].visible=true;sfx('hit')}
+    sky.scale.setScalar(1+lit*.08+(t>MARK_T-.6?(t-MARK_T+.6):0));
+  },()=>{
+    const dealt=m.mark||0;delete m.mark;
+    if(valid(m))deathExecute(c,m,dealt,jumps);else markJump(c,x,z,jumps);
+  },g);
+}
+function markJump(c,x,z,jumps){
+  if(jumps<=0)return;const n=nearTo(x,z,11);if(!n||n.mark!=null)return;
+  bladeLine(x,z,n.x,n.z,MARK_COL,.3,.35);smokeAt(x,z,1);dmgNum(n.x,3.4,n.z,'표식 전이','info');deathMark(c,n,jumps-1);
+}
+function deathExecute(c,m,dealt,jumps){
+  let x=m.x,z=m.z,k=0,acc=.07;const g=grp(x,0,z);flatDisc(g,5,0x16000a,.6,.09);flatRing(g,5,MARK_COL,.7);
+  act(.55,(t,dt)=>{
+    if(valid(m)){x=m.x;z=m.z;g.position.set(x,0,z)}
+    for(acc+=dt;acc>=.07&&k<7;acc-=.07,k++){   // seven shadows, seven cuts, from all around
+      const a=k*2.7,cs=Math.cos(a),sn=Math.sin(a);
+      shadowCopy(x+cs*2.8,z+sn*2.8,Math.atan2(-cs,-sn),.35,MARK_COL);
+      bladeLine(x+cs*3.6,z+sn*3.6,x-cs*3.6,z-sn*3.6,MARK_COL,.3,.28,.8+k*.12);bladeLine(x+cs*2.4,z+sn*2.4,x-cs*2.4,z-sn*2.4,0xffffff,.09,.16,.8+k*.12);
+      if(valid(m))sHit(c,m,.7,{noProc:true});sfx('slash',.7);
+    }
+  },()=>{   // the scythe comes down
+    if(valid(m)){
+      x=m.x;z=m.z;const low=m.hp<m.maxHp*.3,dmg=Math.max(c.atk*8*c.m,dealt*1.5)*(low?2:1);
+      dealMob(m,dmg,{crit:false,big:true,noProc:true});elemHit(m,c.el,c.atk);dmgNum(x,4,z,low?'처형!':'낙인 폭발','info');
+    }
+    sArea(c,x,z,5,3,{noProc:true});
+    const f=Math.atan2(x-P.x,z-P.z);slashArc(x,z,f,6,4.2,MARK_COL,.4);slashArc(x,z,f,5,4.2,0xffffff,.22);
+    cutX(x,z,5,MARK_COL,0);cutX(x,z,3.4,MARK_COL,.08);shockRing(x,z,6,MARK_COL,.4);burst(x,1.2,z,balOn()?14:30,MARK_COL,11,.55,8);
+    smokeAt(x,z,2.6);sfx('slash');sfx('boom');cam.shake=Math.max(cam.shake,.85);hitStop(.14);netFx('slash',{x,z,f,r:6,a:4.2,c:1});
+    if(!valid(m))markJump(c,x,z,jumps);
+  },g);
 }
 
 /* ---------- helpers ---------- */
@@ -5130,16 +5179,11 @@ const SK={
       if(dive&&d<1.2){sHit(c,target,1.5,{x:P.x,z:P.z,freeze:.5});burst(target.x,1.4,target.z,10,0xffe0a0,6,.35,8);sfx('slash');cd=.45;target=null}},null,g);
     sfx('dash');
   },
-  assassin(c){
+  assassin(c){   // backstab -> brand -> after MARK_T the shadows cut him apart and a scythe finishes
     const m=aimMob(14);if(!m){UI.toast('가까운 대상이 없습니다');return false}
-    shadowBehind(m,0xff2a6a);cutX(m.x,m.z,2.2,0xff2a6a,0);
-    const hp0=m.hp,g=grp(m.x,0,m.z);const x1=part(g,'box',0xff2a6a,.2,1.6,.2,0,3.6,0,1),x2=part(g,'box',0xff2a6a,.2,1.6,.2,0,3.6,0,1);x1.rotation.z=.8;x2.rotation.z=-.8;flatRing(g,m.r+.8,0xff2a6a,.8);
-    sHit(c,m,1.2,{});
-    act(3,()=>{if(!valid(m))return true;g.position.set(m.x,0,m.z)},()=>{
-      const dealt=Math.max(0,hp0-Math.max(0,m.hp)),x=g.position.x,z=g.position.z;
-      if(valid(m)){const dmg=Math.max(c.atk*4*c.m,dealt);dealMob(m,dmg,{crit:false,big:true,noProc:true});elemHit(m,c.el,c.atk)}
-      sArea(c,x,z,3.5,2,{noProc:true});cutX(x,z,3.6,0xff2a6a,0);cutX(x,z,2.4,0xff2a6a,.07);shockRing(x,z,3.5,0xff2a6a,.25);sfx('slash');cam.shake=Math.max(cam.shake,.6)},g);
-    sfx('crit');
+    shadowBehind(m,MARK_COL);cutX(m.x,m.z,2.6,MARK_COL,0);bladeLine(P.x,P.z,m.x*2-P.x,m.z*2-P.z,MARK_COL,.4,.25);
+    sHit(c,m,2.4,{crit:true,big:true});hitStop(.09);
+    deathMark(c,m,2);sfx('crit');
   },
   trickster(c){
     const x=P.x,z=P.z,g=grp(x,0,z);const body=part(g,'cyl',0x6a3a9a,1,1.7,1,0,.9,0,.5),head=part(g,'ball',0x9a6ad0,.9,.9,.9,0,2.2,0,.5);flatRing(g,1.3,c.col,.8);

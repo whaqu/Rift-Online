@@ -648,6 +648,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     }
     {await setup('rogue');const m=dummy(0,6);aim(0,6);g.P.stealth=3;g.P.atkCd=0;const hp=m.hp,z0=g.P.z;g.doAttack();run(30);T(g.P.z>m.z&&m.hp<hp,'ambush from stealth strikes from behind');
       await setup('rogue');dummy(0,5);aim(0,5);g.P.qNext=0;g.trySkill('q');let up=0,gone=false;for(let i=0;i<80;i++){g.movePlayer(.01);if(g.P.leap){up=Math.max(up,g.P.leap.h||0);gone=gone||!!g.P.leap.vanish}}T(up===0&&gone,'assassin Q stays low and vanishes instead of hopping');run(200)}
+    {await setup('assassin');g.SES.pf.level=40;const m=dummy(0,5),n=dummy(3,6);aim(0,5);g.trySkill('r');T(m.mark===0||m.mark>0,'death mark brands the target');const h0=m.hp;g.dealMob(m,1000,{crit:false});T(m.mark>0,'mark records damage '+m.mark);m.dead=true;run(40);T(n.mark!=null,'mark moves to the next victim');const h1=n.hp;run(900);T(n.hp<h1&&n.mark==null&&g.ACTS.length===0,'mark executes '+Math.round(h1-n.hp))}
     T(fxs.size===50,'50 distinct skill behaviours: '+fxs.size);
     await setup('rogue');T(g.JOBS.rogue.name==='암살자'&&g.JOBS.assassin.name!=='암살자','rogue renamed');
     let m=dummy(0,2);aim(0,2);g.trySkill('e');T(g.P.stealth>0,'stealth');g.doAttack();T(!(g.P.stealth>0),'attack leaves stealth');

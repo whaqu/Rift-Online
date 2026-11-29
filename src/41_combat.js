@@ -46,6 +46,7 @@ function dealMob(m,base,o){
   if(heavy)hitStop(.055);
   const kk={kx:o.kx||0,kz:o.kz||0,kb:o.noKb?0:(o.kb||0)};
   if(S.grace)hidGrace(1);
+  if(m.mark!=null)m.mark+=d;   // death mark: remember what was dealt to this target
   if(m.duel){duelHitOut(m,d);if(kk.kb)duelPushOut(kk.kx,kk.kz,kk.kb*.22);return}
   if(m.ghost){m.hp=Math.max(1,m.hp-d);netSendHit(m,d,kk)}
   else applyMobDmg(m,d,kk,SES.name);
