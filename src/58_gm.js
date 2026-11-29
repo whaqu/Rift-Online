@@ -14,16 +14,21 @@ async function gmApply(fn,...a){
 }
 function openGM(){
   if(!SES.pf||!(SES.pf.admin||SES.pf.semi))return;
-  let tab='job',cls=SES.pf.cls,wt=0,tier=8,enh=20,ench=[],busy=false,sp='',qty=1,rg=3,atier=8,aset='plate',aenh=0;
+  let tab='job',cls=SES.pf.cls,wt=0,tier=8,enh=20,ench=[],busy=false,cto='',sp='',qty=1,rg=3,atier=8,aset='plate',aenh=0;
   const run=async(fn,msg)=>{if(busy)return;busy=true;try{await fn();sfx('equip');UI.toast(msg)}catch(e){UI.toast(errKo(e.message))}busy=false;UI.rerender&&UI.rerender()};
   const btn=(a,v,label,on)=>'<button class="btn sm '+(on?'':'sec')+'" data-a="'+a+'" data-v="'+v+'">'+label+'</button>';
   const line=(title,body)=>'<div class="dim" style="margin:8px 0 4px">'+title+'</div><div class="row wrap" style="gap:6px">'+body+'</div>';
   const base=()=>sp||cls+'_'+tier+(wt?'_'+wt:'');
   const crafted=RECIPES.filter(r=>r.base&&!isArmorBase(r.base)).map(r=>r.base);
   UI.page('GM 패널',()=>{
-    let h='<div class="tabs">'+(SES.pf.admin?[['job','직업'],['weapon','무기'],['item','아이템'],['grow','성장'],['acc','계정']]:[['job','직업']]).map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="gmtab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>';
-    h+='<div style="max-height:58vh;overflow:auto">'+(tab==='grow'||tab==='acc'||tab==='item'?'':line('계열',CLASSES.filter(k=>SES.pf.admin||k!=='rogue').map(k=>btn('gmcls',k,CLS[k].name,k===cls)).join('')));
-    if(tab==='item'){
+    let h='<div class="tabs">'+(SES.pf.admin?[['job','직업'],['weapon','무기'],['item','아이템'],['cut','컷신'],['grow','성장'],['acc','계정']]:[['job','직업']]).map(t=>'<div class="tab '+(tab===t[0]?'on':'')+'" data-a="gmtab" data-v="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>';
+    h+='<div style="max-height:58vh;overflow:auto">'+(tab==='grow'||tab==='acc'||tab==='item'||tab==='cut'?'':line('계열',CLASSES.filter(k=>SES.pf.admin||k!=='rogue').map(k=>btn('gmcls',k,CLS[k].name,k===cls)).join('')));
+    if(tab==='cut'){
+      const who=[SES.name].concat(Object.keys(NET.peers||{}).filter(n=>n!==SES.name));if(!who.includes(cto))cto=SES.name;
+      h+='<div class="dim" style="margin-top:8px">전직서 전달 컷신을 보여줍니다. 아이템은 지급되지 않습니다. 목록에는 접속 중인 사람이 나옵니다.</div>';
+      h+=line('보여줄 사람',who.map(n=>btn('gmcto',esc(n),esc(n===SES.name?n+' (나)':n),n===cto)).join(''));
+      h+=line('컷신 보내기',Object.keys(HIDDEN).map(k=>btn('gmcut',k,HIDDEN[k].name,true)).join(''));
+    }else if(tab==='item'){
       h+='<div class="dim" style="margin-top:8px">누르면 바로 가방에 들어옵니다. 무기는 [무기] 탭에서 받습니다.</div>';
       h+=line('개수 (물약·재료·룬)',[1,10,100,999].map(i=>btn('gmqty',i,'×'+i,i===qty)).join(''));
       h+=line('방어구 등급',[1,2,3,4,5,6,7,8].map(i=>btn('gmatier',i,i+'등급',i===atier)).join(''));
@@ -77,6 +82,11 @@ function openGM(){
   UI.handlers.gmpot=v=>give('potion',v,qty,0,POTIONS[v].name);
   UI.handlers.gmmat=v=>give('mat',v,qty,0,MATS[v].name);
   UI.handlers.gmrune=v=>give('rune',v,qty,SPECIAL_RUNE[v]?1:rg,RUNES[v].name);
+  UI.handlers.gmcto=v=>{cto=v;UI.rerender()};
+  UI.handlers.gmcut=async v=>{
+    if(cto===SES.name){hidCutscene(v);return}
+    run(async()=>{await API.call('gmCutscene',cto,v);netSend('cut',{to:cto})},cto+'님에게 '+HIDDEN[v].name+' 컷신을 보냈습니다');
+  };
   UI.handlers.gmhid=v=>run(()=>gmApply('gmHidden',v),v?HIDDEN[v].name+'(으)로 바꿨습니다':'히든 클래스를 없앴습니다');
   UI.handlers.gmjob=v=>run(()=>gmApply('gmJob',v),JOBS[v].name+'(으)로 바꿨습니다');
   UI.handlers.gmgrow=v=>run(()=>gmApply('gmGrowth',v==='1'),v==='1'?'강화·벌목 숙련 만렙':'강화를 초기화했습니다');

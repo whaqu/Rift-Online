@@ -28,9 +28,26 @@ function netKill(m){
 }
 function netChatSend(ch,text){
   text=String(text||'').slice(0,80);if(!text)return;
-  UI.chatAdd(SES.name,text,ch);
-  netSend('c',{n:SES.name,m:text,ch,p:NET.party?NET.party.id:null});
+  const mid=Date.now().toString(36)+Math.random().toString(36).slice(2,8),pid=NET.party?NET.party.id:null;
+  chatSeen(mid);UI.chatAdd(SES.name,text,ch);
+  netSend('c',{n:SES.name,m:text,ch,p:pid,i:mid});
+  API.call('chatSend',text,ch==='party'?'party':'all',pid,mid).catch(()=>{});   // kept so others can catch up
 }
+/* messages missed while the tab was in the background (phones drop the socket there) */
+const CHAT={seen:new Set(),away:0,busy:false};
+function chatSeen(mid){if(!mid)return false;if(CHAT.seen.has(mid))return true;CHAT.seen.add(mid);if(CHAT.seen.size>300)CHAT.seen.delete(CHAT.seen.values().next().value);return false}
+async function chatCatch(secs){
+  if(CHAT.busy||!SES.pf||G.mode!=='play')return;CHAT.busy=true;
+  try{const l=await API.call('chatSince',Math.ceil(secs),NET.party?NET.party.id:NET.rejoin||null);
+    for(const d of l||[])if(!chatSeen(d.i))UI.chatAdd(String(d.n),String(d.m).slice(0,80),d.ch==='party'?'party':'all')}catch(e){}
+  CHAT.busy=false;
+}
+function chatVisibility(){
+  if(document.hidden){if(!CHAT.away)CHAT.away=Date.now();return}
+  if(!CHAT.away)return;const from=CHAT.away;CHAT.away=0;
+  const run=()=>chatCatch((Date.now()-from)/1000+5);run();setTimeout(run,5000);   // again once the channel is back
+}
+if(document.addEventListener)document.addEventListener('visibilitychange',chatVisibility);
 
 async function netInit(){
   if(NET.tried||GUARD.tripped)return;NET.tried=true;
@@ -89,7 +106,7 @@ function netJoin(i){
     const fin=v=>{if(done)return;done=true;if(!v&&NET.ch!==ch)try{NET.sb.removeChannel(ch)}catch(e){}res(v&&!GUARD.tripped)};
     ch.on('broadcast',{event:'p'},m=>onPos(m.payload)).on('broadcast',{event:'fx'},m=>onFx(m.payload)).on('broadcast',{event:'c'},m=>onChat(m.payload))
       .on('broadcast',{event:'pi'},m=>onPInvite(m.payload)).on('broadcast',{event:'pa'},m=>onPAccept(m.payload)).on('broadcast',{event:'ps'},m=>onPState(m.payload)).on('broadcast',{event:'pl'},m=>onPLeave(m.payload)).on('broadcast',{event:'pq'},m=>onPQuery(m.payload))
-      .on('broadcast',{event:'ti'},m=>onTInvite(m.payload)).on('broadcast',{event:'es'},m=>onSnap(m.payload)).on('broadcast',{event:'ed'},m=>onHit(m.payload))
+      .on('broadcast',{event:'cut'},m=>{if(m.payload&&m.payload.to===SES.name)cutTake()}).on('broadcast',{event:'ti'},m=>onTInvite(m.payload)).on('broadcast',{event:'es'},m=>onSnap(m.payload)).on('broadcast',{event:'ed'},m=>onHit(m.payload))
       .on('broadcast',{event:'ek'},m=>onKillCredit(m.payload)).on('broadcast',{event:'ev'},m=>onEnemyEv(m.payload)).on('broadcast',{event:'dg'},m=>onDgEv(m.payload)).on('broadcast',{event:'dq'},m=>onDuelAsk(m.payload)).on('broadcast',{event:'da'},m=>onDuelYes(m.payload)).on('broadcast',{event:'dx'},m=>onDuelNo(m.payload)).on('broadcast',{event:'dh'},m=>onDuelHit(m.payload)).on('broadcast',{event:'de'},m=>onDuelEnd(m.payload)).on('broadcast',{event:'dr'},m=>onDuelRecorded(m.payload)).on('broadcast',{event:'cb'},m=>onCb(m.payload)).on('broadcast',{event:'ch'},m=>onCh(m.payload))
       .on('presence',{event:'sync'},()=>{syncPeers();if(!done){let n=0;try{n=Object.keys(ch.presenceState()).length}catch(e){}
         if(n>SHARD_MAX&&i<6){fin(false)}else{NET.ch=ch;NET.on=true;NET.shard=i;fin(true)}}})
@@ -145,7 +162,7 @@ function onFx(d){
   else if(d.k==='nova'){shockRing(+d.x,+d.z,clamp(+d.r||4,1,12),+d.c||0xffffff,.45)}
   else if(d.k==='ground'){shockRing(+d.x,+d.z,clamp(+d.r||4,1,10),+d.c||0xffffff,.6)}
 }
-function onChat(d){if(!d||typeof d.n!=='string'||typeof d.m!=='string')return;if(d.ch==='party'&&!(NET.party&&NET.party.id===d.p))return;UI.chatAdd(d.n,d.m.slice(0,80),d.ch==='party'?'party':d.ch==='sys'?'sys':'all')}
+function onChat(d){if(!d||typeof d.n!=='string'||typeof d.m!=='string')return;if(d.ch==='party'&&!(NET.party&&NET.party.id===d.p))return;if(typeof d.i==='string'&&chatSeen(d.i))return;UI.chatAdd(d.n,d.m.slice(0,80),d.ch==='party'?'party':d.ch==='sys'?'sys':'all')}
 
 /* ---------- party ---------- */
 function partyInvite(name){

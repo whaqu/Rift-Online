@@ -393,6 +393,9 @@ async function dgOnEnd(st){
   if(!DG.on||DG.id!==id)return;
   let rw=null,err=null;
   try{const r=await API.call('dgEnd',id,rank);rw=r.rewards}catch(e){err=e.message}
+  /* a hidden class scroll: its messenger delivers it before the result screen */
+  const hr=(rw||[]).find(r=>r.t==='hidden');
+  if(hr&&POTIONS[hr.base]){try{await hidCutscene(POTIONS[hr.base].hid)}catch(e){console.error('cutscene',e);cutFinish()}if(!DG.on||DG.id!==id)return}
   DG.res={st,rank,rw,err};
   try{derive();UI.refreshHud()}catch(e){}
   dgResults();

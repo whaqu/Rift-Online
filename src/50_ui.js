@@ -19,6 +19,7 @@ UI.chatAdd=(n,m,ch)=>{
   const log=$('chatlog'),d=document.createElement('div');d.className=ch||'all';
   d.innerHTML=ch==='sys'?'<span class="sys">'+esc(m)+'</span>':'<span class="n">'+(ch==='party'?'[파티] ':'')+esc(n)+'</span> '+esc(m);
   log.appendChild(d);while(log.children.length>40)log.removeChild(log.children[0]);
+  log.scrollTop=log.scrollHeight;
   clearTimeout(UI.chatFade);
 };
 

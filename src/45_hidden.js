@@ -436,3 +436,95 @@ function hidHud(){
   if(!b){if(!h)return;b=hidHud.b=document.createElement('button');b.className='mbtn';b.id='hidbtn';b.onclick=()=>openHidden();b.style.cssText='font-weight:800;padding:6px 10px;border-radius:10px;border:1px solid;background:#1c2136;cursor:pointer;pointer-events:auto';box.appendChild(b)}
   b.style.display=h?'':'none';if(h){b.style.color=b.style.borderColor=h.col;b.textContent=h.name}
 }
+
+/* ---------------- scroll cutscene: a wall breaks behind the hero and the matching angel brings the scroll ----------------
+   While CUT is set the game loop only runs this (see frame()). It gives nothing by itself, so the GM can replay it to anyone. */
+let CUT=null;
+const CUT_LINES={
+  angel:['당신의 걸음을 지켜보았어요.','다친 이들을 위해, 이 이야기를 당신에게 맡길게요.'],
+  fallen:['하늘의 규칙 따위는 잊어라.','힘이 필요하겠지. 받아라, 대가는 네가 감당해라.'],
+  arch:['자격을 증명한 자여.','천상의 군단의 이름으로, 이것을 네게 내린다.']
+};
+const CUT_END=10;
+function hidCutscene(kind){
+  if(!HIDDEN[kind]||!P||G.mode!=='play'||CUT)return Promise.resolve(false);
+  if(UI.modal)UI.close();
+  const h=HIDDEN[kind],col=parseInt(h.col.slice(1),16),dark=kind==='fallen',x0=P.x,z0=P.z,wz=z0-7.5;
+  const root=grp(x0,0,0);entG.add(root);
+  /* the wall */
+  const geo=new THREE.BoxGeometry(1.46,1.06,.8),mats=[M(0xd8d2e6,{roughness:.8}),M(0xc2bcd4,{roughness:.8}),M(0xe8e2f0,{roughness:.8})],blocks=[];
+  for(let r=0;r<7;r++)for(let c=0;c<10;c++){const bx=(c-4.5)*1.5+(r%2?.4:-.35),by=.55+r*1.1,m=new THREE.Mesh(geo,mats[(r*3+c*5)%3]);m.position.set(bx,by,wz);m.castShadow=true;root.add(m);
+    blocks.push({m,bx,by,fly:Math.abs(bx)<4.4&&by<7,v:null})}
+  const cm=EM(col,1.8),cracks=[];
+  for(const[cx,cy,len,rz]of[[0,3.4,3.2,.2],[-.9,4.4,2.2,-.9],[1.1,4.2,2.4,1],[-.7,2.1,2.6,1.2],[.9,2.2,2,-1.1],[-2,3.4,1.6,1.5],[2.1,3.2,1.8,-1.5],[.2,5.5,1.7,-.2]]){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.09,len,.06),cm);m.position.set(cx,cy,wz+.45);m.rotation.z=rz;m.visible=false;root.add(m);cracks.push(m)}
+  const back=glow(col,14,.0);back.position.set(0,3.4,wz-1.5);root.add(back);
+  /* the messenger */
+  const a=makeHeroFor('warrior','h_'+kind,col);a.g.position.set(0,0,wz-3.5);a.g.rotation.y=0;a.g.visible=false;root.add(a.g);
+  /* the scroll */
+  const sc=grp(0,0,0,root),paper=M(dark?0x2a1830:0xfff2cc,{emissive:dark?0x4a1060:0x806020,emissiveIntensity:.5}),cap=EM(col,1.4);
+  const roll=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,1,10),paper);roll.rotation.z=Math.PI/2;sc.add(roll);
+  for(const s of[-1,1]){const k=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.1,10),cap);k.rotation.z=Math.PI/2;k.position.x=s*.54;sc.add(k)}
+  const sg=glow(col,3,.6);sc.add(sg);sc.visible=false;
+  /* letterbox, caption, skip */
+  const ui=document.createElement('div');ui.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;display:flex;flex-direction:column;justify-content:space-between;touch-action:none';
+  const bar='background:#000;height:11vh;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center';
+  const top=document.createElement('div');top.style.cssText=bar+';justify-content:flex-end';
+  const skip=document.createElement('button');skip.className='btn sm sec';skip.textContent='건너뛰기';top.appendChild(skip);
+  const cap2=document.createElement('div');cap2.style.cssText=bar+';height:17vh;color:#fff;font-weight:700;font-size:15px;line-height:1.5';
+  ui.appendChild(top);ui.appendChild(cap2);document.body.appendChild(ui);
+  P.vx=P.vz=P.ix=P.iz=0;P.face=Math.PI;UI.modal='cutscene';hideMobLabels();for(const n of WORLD.npcs)n.label.el.style.display='none';
+  return new Promise(res=>{
+    CUT={kind,t:0,x0,z0,wz,root,blocks,cracks,back,a,sc,ui,cap:cap2,col,said:{},geo,dg:DG.on,res,line:''};
+    skip.onclick=cutFinish;CUT.safety=setTimeout(cutFinish,30000);sfx('tele');
+  });
+}
+function cutFinish(){
+  const c=CUT;if(!c)return;CUT=null;clearTimeout(c.safety);
+  entG.remove(c.root);try{c.geo.dispose()}catch(e){}
+  try{document.body.removeChild(c.ui)}catch(e){}
+  if(UI.modal==='cutscene')UI.modal=null;
+  if(PM)PM.g.visible=true;
+  cam.x=P.x;cam.z=P.z;cam.shake=0;c.res(true);
+}
+function cutUpdate(dt){
+  const c=CUT;if(!c)return;
+  if(c.dg&&!DG.on){cutFinish();return}
+  c.t+=dt;const t=c.t,x0=c.x0,z0=c.z0,wz=c.wz,once=(k,at,f)=>{if(t>=at&&!c.said[k]){c.said[k]=1;f()}},ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+  const say=s=>{if(c.line!==s){c.line=s;c.cap.textContent=s}},name=HIDDEN[c.kind].name;
+  /* hero stays put, watching the wall */
+  if(PM){PM.g.visible=true;PM.g.position.set(x0,0,z0);PM.g.rotation.y=Math.PI;animHeroFor(PM,G.t,0,-1,false,1)}
+  for(const[k,at,n]of[['c1',.9,2],['c2',1.5,5],['c3',2.1,8]])once(k,at,()=>{for(let i=0;i<n;i++)c.cracks[i].visible=true;cam.shake=.4;sfx('bigHit');burst(x0,3.4,wz+.6,14,c.col,6,.6,6)});
+  if(t<2.7){c.back.material.opacity=ease((t-.9)/1.8)*.5;if(t>.9){say('벽 너머에서 빛이 새어 나온다…')}}
+  once('break',2.7,()=>{
+    for(const b of c.blocks)if(b.fly){const dx=b.bx||.1,dy=b.by-3.2;b.v={x:dx*(1.6+Math.random()*1.8),y:dy*1.4+2+Math.random()*5,z:3+Math.random()*9,rx:(Math.random()-.5)*9,rz:(Math.random()-.5)*9}}
+    for(const m of c.cracks)m.visible=false;
+    c.a.g.visible=true;cam.shake=1.1;sfx('boom');sfx('level');boom(x0,wz+1,5,c.col,.8);pillar(x0,wz-2,c.col,22,1.4);burst(x0,3,wz+.5,60,0xe8e2f0,11,1,12)});
+  for(const b of c.blocks)if(b.v&&b.m.visible){const p=b.m.position;p.x+=b.v.x*dt;p.y+=b.v.y*dt;p.z+=b.v.z*dt;b.v.y-=18*dt;b.m.rotation.x+=b.v.rx*dt;b.m.rotation.z+=b.v.rz*dt;
+    if(p.y<.4){p.y=.4;b.v.y*=-.3;b.v.x*=.7;b.v.z*=.7;b.v.rx*=.6;b.v.rz*=.6}if(t>5.2)b.m.visible=false}
+  if(t>=2.7){
+    c.back.material.opacity=Math.max(.25,.75-(t-2.7)*.3);
+    const k=ease((t-3)/2.6),az=lerp(wz-3.5,z0-3.4,k);c.a.g.position.set(0,.5*(1-k),az);animHeroFor(c.a,G.t,k<1?3:0,-1,false,1);
+    if(Math.random()<dt*18)emit(x0+rnd(-2,2),rnd(1,5),az+rnd(-1,1),0,c.kind==='fallen'?-1.2:-.6,0,1.2,c.col,0);
+  }
+  if(t>3.4&&t<6)say(name+' : "'+CUT_LINES[c.kind][0]+'"');
+  if(t>=6&&t<8.4){
+    say(name+' : "'+CUT_LINES[c.kind][1]+'"');
+    once('sc',6,()=>sfx('sparkle'));
+    const k=ease((t-6.5)/1.7);c.sc.visible=true;c.sc.position.set(0,lerp(2.9,2,k)+Math.sin(k*Math.PI)*1.1,lerp(z0-2.6,z0-.7,k));c.sc.rotation.y=Math.sin(t*2)*.4;
+  }
+  once('got',8.4,()=>{c.sc.visible=false;sfx('level');sfx('sparkle');shockRing(x0,z0,5,c.col,.7);pillar(x0,z0,c.col,14,1.1);burst(x0,2,z0,40,c.col,8,.9,3)});
+  if(t>=8.4)say('『'+HIDDEN[c.kind].itemName+'』');
+  /* camera: low and behind the hero, slowly pushing in */
+  const far=camera.aspect<.8?1.55:camera.aspect<1.45?1.2:1,push=ease(t/8),sx=(Math.random()-.5)*cam.shake*.5,sy=(Math.random()-.5)*cam.shake*.5;
+  cam.shake=Math.max(0,cam.shake-dt*2);
+  camera.position.set(x0+lerp(4.5,1.8,push)+sx,lerp(7,4.6,push)*(far>1.4?1.15:1)+sy,z0+lerp(12,9,push)*far);camera.lookAt(x0,2.6,z0-4.5);camera.updateMatrixWorld();
+  sun.position.set(x0-12,26,z0+10);sun.target.position.set(x0,0,z0-5);
+  if(t>=CUT_END)cutFinish();
+}
+/* a cutscene the GM sent to this player (checked on a realtime nudge and every 30 s); waits while fighting a duel or trading */
+async function cutTake(){
+  if(!SES.pf||!P||G.mode!=='play'||CUT||DU.on||(UI.trade&&UI.modal))return;
+  try{const k=await API.call('cutTake');if(k&&HIDDEN[k])await hidCutscene(k)}catch(e){}
+}
+if(typeof window!=='undefined'&&!window.__RW_TEST)setInterval(()=>{cutTake()},30000);
