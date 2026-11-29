@@ -723,7 +723,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       T(W.mob&&W.st.active&&g.MOBS.includes(W.mob),'world boss appears at 12:10');
       T(W.mob&&Math.hypot(W.mob.x,W.mob.z)>100,'world boss stands far from town');
       if(W.mob){
-        g.P.x=W.mob.x+5;g.P.z=W.mob.z;const hp0=W.st.hp;g.applyMobDmg2(W.mob,90000);W.poll=0;step(2);await sleep(5);
+        g.P.x=W.mob.x+5;g.P.z=W.mob.z;const hp0=W.st.hp;g.applyMobDmg2(W.mob,400000);W.poll=0;step(2);await sleep(5);
         T(W.st.hp<hp0&&W.st.mine>0,'world boss damage is shared through the server');
         g.P.iframes=0;for(let i=0;i<200;i++){g.P.iframes=1e9;g.frame(.05)}
         const k='rw_local_db_v1',db=JSON.parse(localStorage.getItem(k)),gd=g.SES.pf.gold;db.wb.t[W.st.tier].hp=1;localStorage.setItem(k,JSON.stringify(db));

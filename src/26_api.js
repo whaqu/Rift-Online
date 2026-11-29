@@ -216,11 +216,11 @@ const LocalAPI=(()=>{
     wbSync(n,t,dmg){
       rd();const a=auth(n,t);if(a.level<WB_MIN)E('LOW_LEVEL');
       const d=today(),sec=Math.floor(wbSec()),act=sec>=0&&sec<WB_LEN;if(!db.wb||db.wb.d!==d)db.wb={d,t:{},m:{}};
-      let me=db.wb.m[n];const tr=me?me.tier:a.level>=WB_HI?2:1,unit=tr===2?6000000:250*a.level*a.level;
+      let me=db.wb.m[n];const tr=me?me.tier:a.level>=WB_HI?2:1,unit=tr===2?30000000:250*a.level*a.level;
       if(act&&!db.wb.t[tr])db.wb.t[tr]={hp:unit,max:unit,n:0};
       const b=db.wb.t[tr];let add=Math.max(0,Math.floor(dmg||0));const cap=tr===2?200000:8000;
       if(b&&act&&add>0&&b.hp>0){
-        if(!me){const own=tr===2?(b.n?4000000:6000000):b.n?Math.round(unit*.7):unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
+        if(!me){const own=tr===2?(b.n?15000000:30000000):b.n?Math.round(unit*.7):unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
         add=Math.min(add,me.ts?Math.floor(cap*Math.min(10,(Date.now()-me.ts)/1000)):cap*3,b.hp);me.dmg+=add;me.ts=Date.now();b.hp-=add;
       }
       wr();

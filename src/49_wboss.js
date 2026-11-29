@@ -3,7 +3,7 @@
 const WB_MIN=10,WB_HI=50,WB_LEN=3000;
 const WBDEF={
   1:{name:'초원의 폭군',lv:25,x:0,z:-110,where:'마을 북쪽 멀리',model:'forest',at:'skel',sc:3.2,r:2.2,col:0x7fe0d0,cd:3.4,tel:1.25,n:4,nova:12,hit:{slam:.22,rain:.14,shot:.1}},
-  2:{name:'멸망의 거신',lv:99,x:0,z:110,where:'마을 남쪽 멀리',model:'void',at:'phantom',sc:4,r:2.6,col:0xff3a5a,cd:1.7,tel:.9,n:9,nova:28,hit:{slam:.75,rain:.6,shot:.35,met:.92},met:11}
+  2:{name:'멸망의 거신',lv:99,x:0,z:110,where:'마을 남쪽 멀리',model:'void',at:'phantom',sc:4,r:2.6,col:0xff3a5a,cd:1.2,tel:.9,n:9,nova:28,hit:{slam:.75,rain:.6,shot:.35,met:.92},met:8}
 };
 const WB={st:null,mob:null,pend:0,sent:0,poll:0,busy:false,atk:2,met:6,pi:0,day:'',said:{},first:false,claiming:false,noClaim:false,skew:0,el:null,hud:'',seen:false};
 const wbNow=()=>Date.now()+WB.skew+9*3600e3;
