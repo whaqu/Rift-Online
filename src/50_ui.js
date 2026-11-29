@@ -235,12 +235,14 @@ function openShop(){
   flushGather();
   let tab='buy',qty=1,aset='plate',atier=1;
   UI.page('상점',()=>{
-    const pf=SES.pf;let h='<div class="row sp" style="margin-bottom:8px"><div class="tabs" style="margin:0"><div class="tab '+(tab==='buy'?'on':'')+'" data-a="stab" data-v="buy">구매</div><div class="tab '+(tab==='armor'?'on':'')+'" data-a="stab" data-v="armor">방어구</div><div class="tab '+(tab==='sell'?'on':'')+'" data-a="stab" data-v="sell">판매</div></div><span class="gold">'+fmtG(pf.gold)+'</span></div>';
+    const pf=SES.pf;let h='<div class="row sp" style="margin-bottom:8px"><div class="tabs" style="margin:0"><div class="tab '+(tab==='buy'?'on':'')+'" data-a="stab" data-v="buy">구매</div><div class="tab '+(tab==='box'?'on':'')+'" data-a="stab" data-v="box">상자</div><div class="tab '+(tab==='armor'?'on':'')+'" data-a="stab" data-v="armor">방어구</div><div class="tab '+(tab==='sell'?'on':'')+'" data-a="stab" data-v="sell">판매</div></div><span class="gold">'+fmtG(pf.gold)+'</span></div>';
     if(tab==='buy'){
       h+='<div class="row" style="margin-bottom:6px"><span class="dim">수량</span>'+[1,5,10,20].map(n=>'<button class="btn sm '+(qty===n?'':'sec')+'" data-a="sqty" data-v="'+n+'">'+n+'</button>').join('')+'</div><div class="list" style="max-height:56vh">';
       for(const b of [...POTION_ORDER,'tp','rr','er','wr']){const p=POTIONS[b];h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty?'disabled':'')+'>구매</button></div></div>'}
       for(const t of[2,3,4])for(let ty=0;ty<3;ty++){const b=pf.cls+'_'+t+(ty?'_'+ty:'');h+='<div class="item" style="--tc:'+TIER_COL[t-1]+'">'+ico(ic(WICON[pf.cls],TIER_COL[t-1],26),TIER_COL[t-1])+'<div><div class="nm" style="color:'+TIER_COL[t-1]+'">'+wName(b)+'</div><div class="sub">공격력 '+WATK[t-1]+' · '+WTMOD[ty].n+' · '+KCLS[pf.cls]+' 전용</div></div><div class="rt"><div class="gold">'+fmtG(WVALUE[t-1])+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<WVALUE[t-1]?'disabled':'')+'>구매</button></div></div>'}
       h+='</div>';
+    }else if(tab==='box'){
+      h+=boxHtml();
     }else if(tab==='armor'){
       h+='<div class="row wrap" style="margin-bottom:6px">'+ASET_KEYS.map(k=>'<button class="btn sm '+(aset===k?'':'sec')+'" data-a="aset" data-v="'+k+'">'+ASETS[k].n+'</button>').join('')+'<span class="dim" style="margin:0 4px 0 10px">등급</span>'+[1,2,3,4].map(n=>'<button class="btn sm '+(atier===n?'':'sec')+'" data-a="atier" data-v="'+n+'">'+n+'</button>').join('')+'</div>'
         +'<div class="dim" style="margin-bottom:6px">'+ASETS[aset].n+': '+ASETS[aset].d+' · 2세트 '+SETB[aset][0]+' / 4세트 '+SETB[aset][1]+'</div><div class="list" style="max-height:50vh">';
@@ -397,6 +399,7 @@ function openAuction(tab0,preItem){
 
 /* ---------- party / players ---------- */
 function openParty(){
+  if(TW.on)return UI.toast('리프트 탑에서는 사용할 수 없습니다');
   if(TEST.on)return UI.toast(errKo('TEST_MODE'));
   UI.page('파티 · 플레이어',()=>{
     let h='';
@@ -507,7 +510,7 @@ function applyShadows(){renderer.shadowMap.enabled=!!save.shadows;sun.castShadow
 
 /* ---------- NPC interaction ---------- */
 function nearNpc(){
-  if(TEST.on)return null;
+  if(TEST.on||TW.on)return null;
   if(!P||P.dead)return null;let best=null,bd=3.6*3.6;
   if(DG.on||DU.on)return null;
   for(const n of WORLD.npcs){const d=d2(n.x,n.z,P.x,P.z);if(d<bd){bd=d;best=n}}

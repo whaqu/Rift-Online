@@ -421,7 +421,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(g.DG.res&&g.DG.res.rank===1&&g.DG.res.rw&&g.DG.res.rw.length>=2,'rank 1 reward received '+JSON.stringify(g.DG.res&&g.DG.res.rw));
     T(g.SES.pf.gold>gold0,'dungeon gold paid');
     g.UI.close();g.dgLeave('x');step(3);
-    T(!g.DG.on&&Math.hypot(g.P.x,g.P.z)<100&&g.MOBS.length===0,'left dungeon back to the world');
+    T(!g.DG.on&&Math.hypot(g.P.x,g.P.z)<100&&g.MOBS.length===0,'left dungeon back to the world '+[g.DG.on,g.P.x|0,g.P.z|0,g.MOBS.length]);
     let e3='';try{await g.API.call('dgEnd','meadow',1)}catch(e){e3=e.message}T(e3==='NO_RUN','a finished run cannot be claimed twice');
     g.P.iframes=1e9;
   }
@@ -865,6 +865,23 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(acc()===before&&g.SES.pf.level===lv&&g.SES.pf.xp===xp,'the account is exactly as before');
     g.TEST.on=false;g.TEST.hp=0;g.testClear();g.TS.box=null;await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close();
   }
+  { // lucky box, rift tower, bounties, debug-world exhibit
+    await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close();
+    const K='rw_local_db_v1',rich=()=>{const d=JSON.parse(localStorage.getItem(K));d.acc[g.SES.name].gold=1e7;d.acc[g.SES.name].level=99;localStorage.setItem(K,JSON.stringify(d))};rich();
+    for(const k of Object.keys(g.BOXES)){const r=await g.API.call('box',k,10);T(r.got.length===10&&r.profile.gold<1e7,'box opens '+k)}
+    g.openShop();g.UI.handlers.stab('box');T(g.UI.modal==='상점','shop box tab');await g.UI.handlers.boxopen('box1:1');g.UI.close();
+    await g.openChallenge('tower');g.UI.handlers.chtab('bounty');g.UI.handlers.chtab('tower');T(g.UI.modal==='도전','challenge window');
+    g.P.x=0;g.P.z=7;await g.UI.handlers.twgo('1');T(g.TW.on&&g.TW.floor===1&&g.MOBS.length>0,'tower starts');
+    step(20,.05);T(g.MOBS.every(m=>Math.hypot(m.x,m.z)<=23),'tower monsters stay in the arena');
+    for(const m of g.MOBS){m.spawning=false;g.applyMobDmg(m,m.maxHp*5)}
+    g.P.iframes=999;step(140,.05);await sleep(30);T(g.TW.floor===1&&g.TW.ph==='next'||g.TW.floor===2,'floor 1 cleared and reported '+g.TW.ph);
+    step(40,.05);T(g.TW.floor===2&&g.MOBS.length>0,'floor 2 follows');
+    g.towerExit();step(3);T(!g.TW.on&&g.MOBS.length===0||!g.TW.on,'tower exit');
+    const b=await g.API.call('bountyAct',null);T(b.list.length===3,'three bounties');
+    g.testBegin();g.enterGame();step(10,.05);const n=g.MOBS.filter(m=>m.exhibit).length,all=g.testList();T(n===all.field.length+all.boss.length+all.world.length,'every monster is on display '+n);
+    const first=g.MOBS.find(m=>m.exhibit);first.spawning=false;g.applyMobDmg(first,first.maxHp*3);step(70,.05);T(g.MOBS.filter(m=>m.exhibit&&!m.dead).length===n,'a killed exhibit comes back');
+    g.testClear();g.TEST.on=false;g.TS.box=null;g.TS.heroes=[];
+  }
   {
     await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close&&g.UI.close();
     g.guardProbe();T(!g.GUARD.tripped,'no trip without developer tools');
@@ -980,6 +997,11 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     g.save.balance=true;g.balEntities();T(m.omni.pieces.every(p=>!p.visible)&&m.omni.glows.every(x=>!x.visible),'balance mode drops a far aura\'s pieces');
     g.save.balance=false;g.balEntities();T(m.omni.pieces.every(p=>p.visible)&&m.omni.glows.every(x=>x.visible),'turning balance mode off restores them');
     g.save.balance=near;delete N.peers['원거리'];
+  }
+  { // new content: crafted gear
+    const news=g.RECIPES.filter(r=>/_4$/.test(r.base||''));T(news.length===10,'ten new recipes '+news.length);
+    T(g.RECIPES.every(r=>g.craftMatch(g.recipeCells(r))===r),'every recipe has its own shape');
+    for(const r of news){const armor=/^(body|gloves)/.test(r.base);const v=armor?g.armorDef(r.base,0):g.weaponAtk(r.base,0);T(Number.isFinite(v)&&v>0&&!/undefined/.test(armor?g.armorName(r.base):g.wName(r.base)),'crafted stats '+r.base+' '+v)}
   }
   { // one session per account: a newer login logs this one out (must stay last: the game stops)
     g.UI.close();const me=g.SES.name,K='rw_local_db_v1';

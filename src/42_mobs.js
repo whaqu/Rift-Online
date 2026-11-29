@@ -105,7 +105,7 @@ function applyMobDmg(m,d,kk,by){
   if(m.hp<=0)killMob(m);
 }
 function killMob(m){
-  if(m.dead||m.wb)return;m.dead=true;retire(m,m.elite?.5:.28);
+  if(m.dead||m.wb)return;m.dead=true;if(m.exhibit)(TS.back||(TS.back=[])).push({spot:m.exhibit,t:2.5});retire(m,m.elite?.5:.28);
   sfxAt(m.elite?'die_big':(m.def.mat==='slime'||m.type==='bomber')?'pop':'die',m.x,m.z);if(m.elite)hitStop(.09);
   burst(m.x,1.2,m.z,m.elite?44:14,m.def.col,8,.7,8);burst(m.x,1.2,m.z,6,0xffffff,5,.4,6);flashDisc(m.x,m.z,m.r*1.6,m.def.col,.3);shockRing(m.x,m.z,m.r*2.4,m.def.col,.3);
   if(m.elite){shockRing(m.x,m.z,6,0xffd24a,.6);cam.shake=Math.max(cam.shake,.5);sfx('boom')}
@@ -140,7 +140,7 @@ function updateMobAuth(m,dt,T){
       if(m.wx||m.wz){stepM(m,m.wx,m.wz,m.spd*.35,dt);faceM(m,m.wx,m.wz,dt,6);m.moving=true}
     }
   }
-  if(!m.fly||m.dg)pushOut(m,m.r*.7);
+  if(!m.fly||m.dg||TW.on)pushOut(m,m.r*.7);
   if(m.dg)return;
   const d=Math.hypot(m.x,m.z);if(d<20.5){const k=20.5/(d||1);m.x*=k;m.z*=k}
   if(d>WORLD_R-2){m.x*=(WORLD_R-2)/d;m.z*=(WORLD_R-2)/d}
@@ -316,7 +316,7 @@ function updateMobs(dt){
   const auth=isAuth();
   if(auth){
     const A=allPos(),T=targets();
-    if(!TEST.on){if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A)}
+    if(!TEST.on&&!TW.on){if(DG.on)dgTick(dt,A);else if(!DU.on)updateSpawns(dt,A)}
     for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;if(TEST.on)testTickMob(m,dt);else updateMobAuth(m,dt,T)}
     // soft separation
     for(let i=0;i<MOBS.length&&!TEST.on;i++){const a=MOBS[i];if(a.dead||a.fly||a.ghost||a.wb)continue;
@@ -329,7 +329,7 @@ function updateMobs(dt){
       if(m.type==='slime'){m.hop=m.moving?.2:0}}
   }
   for(const m of MOBS){if(m.dead)continue;if(!TEST.on)contactCheck(m);tintMob(m);animMob(m,dt)}
-  updateDying(dt);compactMobs();
+  updateDying(dt);compactMobs();if(TEST.on)testCull(dt);
   updateMobLabels();
 }
 function updateMobLabels(){

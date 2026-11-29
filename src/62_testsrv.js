@@ -14,6 +14,7 @@ function testEnter(){
   const lg=new THREE.PlaneGeometry(.08,TEST_R*2+4),lm=new THREE.MeshBasicMaterial({color:0xb9bdc9});
   for(let v=-TEST_R;v<=TEST_R;v+=5)for(const turn of[0,1]){const l=new THREE.Mesh(lg,lm);l.rotation.x=-Math.PI/2;if(turn){l.rotation.z=Math.PI/2;l.position.set(0,.02,v)}else l.position.set(v,.02,0);floor.add(l)}
   TS.floor=floor;P.x=0;P.z=8;cam.x=0;cam.z=8;P.hp=S.maxHp;
+  testExhibit();
   try{$('mini').style.display='none'}catch(e){}
   const mk=(title,label,icon,fn)=>{const b=document.createElement('div');b.className='mbtn';b.title=title;b.innerHTML=ic(icon,'#7fe0ff',20)+'<small>'+label+'</small>';b.onclick=e=>{e.stopPropagation();fn()};$('menu').appendChild(b)};
   mk('테스트 도구','테스트','star',()=>{if(!UI.modal)openTest()});
@@ -43,8 +44,8 @@ function testList(){
   const field=Object.keys(MDEF).filter(k=>k!=='dgboss'&&k!=='wboss').map(k=>({id:'m:'+k,name:MDEF[k].n}));
   return{field:field.concat([{id:'g:slime',name:'황금 슬라임'}]),boss:DGK.map(k=>({id:'d:'+k,name:DGDEF[k].bn})),world:Object.keys(WBDEF).map(k=>({id:'w:'+k,name:WBDEF[k].name}))};
 }
-function testSpawn(id){
-  if(MOBS.filter(m=>!m.dead).length>=30){UI.toast('몹은 30마리까지 소환할 수 있습니다');return null}
+function testSpawn(id,quiet){
+  if(!quiet&&MOBS.filter(m=>!m.dead&&!m.exhibit).length>=30){UI.toast('몹은 30마리까지 소환할 수 있습니다');return null}
   const[kind,k]=id.split(':');
   const fx=Math.sin(P.face),fz=Math.cos(P.face),far=kind==='d'||kind==='w'?9:6,jit=MOBS.length?rnd(-3,3):0;
   const x=clamp(P.x+fx*far+fz*jit,-TEST_R+3,TEST_R-3),z=clamp(P.z+fz*far-fx*jit,-TEST_R+3,TEST_R-3);
@@ -57,7 +58,38 @@ function testSpawn(id){
   m.test=true;m.dmg=m.dmg||mobDmg(m.ml)*m.def.dmgM;m.hx=m.x;m.hz=m.z;
   return m;
 }
-function testClear(){for(const m of MOBS)if(!m.dead)removeMob(m,false);compactMobs();TS.dmg=[]}
+/* ---- like Minecraft's debug world: every monster stands in its own spot on a grid, every weapon of my class in a row ---- */
+function testGrid(){
+  const l=testList(),out=[];let z=-4;
+  const rows=(list,cols,dx,dz)=>{list.forEach((o,i)=>out.push({id:o.id,x:(i%cols-(cols-1)/2)*dx,z:z-Math.floor(i/cols)*dz}));z-=Math.ceil(list.length/cols)*dz+4};
+  rows(l.field,7,8,9);rows(l.boss,5,14,14);rows(l.world,3,18,16);return out;
+}
+function testPlace(spot){
+  const lv=TS.lv,el=TS.elite,face=P.face,x0=P.x,z0=P.z;
+  TS.lv=99;TS.elite=false;P.x=0;P.z=0;P.face=0;const m=testSpawn(spot.id,true);P.x=x0;P.z=z0;P.face=face;TS.lv=lv;TS.elite=el;
+  if(!m)return null;m.exhibit=spot;m.x=m.hx=spot.x;m.z=m.hz=spot.z;m.m.g.position.x=spot.x;m.m.g.position.z=spot.z;
+  try{m.m.g.traverse(c=>{if(c.isMesh)c.castShadow=false})}catch(e){}
+  return m;
+}
+function testExhibit(){
+  testClear();for(const s of testGrid())testPlace(s);
+  if(TS.shelf)scene.remove(TS.shelf);
+  const cls=SES.pf.cls,shelf=new THREE.Group();scene.add(shelf);TS.shelf=shelf;TS.heroes=[];
+  const bases=WATK.map((v,i)=>cls+'_'+(i+1)).concat(RECIPES.filter(r=>r.base&&!isArmorBase(r.base)&&wCan(r.base,cls)&&wTier(r.base)<=10).map(r=>r.base));
+  bases.forEach((b,i)=>{try{
+    const h=makeHeroFor(lookCls(cls,curJob(),b),curJob(),CLS[cls].col);applyWeaponLook(h,b);h.g.position.set(38+(i%2)*6,0,6-Math.floor(i/2)*7);h.g.rotation.y=-Math.PI/2;shelf.add(h.g);TS.heroes.push({o:h,base:b});
+    try{const c=document.createElement('canvas');c.width=256;c.height=48;const q=c.getContext('2d');q.font='bold 24px sans-serif';q.textAlign='center';q.lineWidth=5;q.strokeStyle='#000';q.strokeText(wName(b),128,32);q.fillStyle='#fff';q.fillText(wName(b),128,32);
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.set(5,.94,1);sp.position.y=3.6;h.g.add(sp)}catch(e){}
+  }catch(e){console.error('exhibit',b,e)}});
+}
+/* only what is near is drawn (shorter in balance mode); killed exhibits come back after a moment */
+function testCull(dt){
+  const r=balOn()?34:60,r2=r*r;
+  for(const m of MOBS)if(!m.dead){const on=d2(m.x,m.z,P.x,P.z)<r2;if(!on||m.type!=='phantom')m.m.g.visible=on}
+  for(const h of TS.heroes||[]){const p=h.o.g.position,on=d2(p.x,p.z,P.x,P.z)<r2;h.o.g.visible=on;if(on&&!balOn())animHeroFor(h.o,G.t,0,-1,false,1)}
+  const q=TS.back||(TS.back=[]);for(let i=q.length-1;i>=0;i--){q[i].t-=dt;if(q[i].t<=0){const s=q[i].spot;q.splice(i,1);testPlace(s)}}
+}
+function testClear(){TS.back=[];for(const m of MOBS)if(!m.dead)removeMob(m,false);compactMobs();TS.dmg=[]}
 function testSetHp(v){TEST.hp=v>0?clamp(Math.floor(v),1,999999999):0;derive();P.hp=S.maxHp;if(P.dead)respawn();UI.refreshHud()}
 /* nearest summoned monster hits once, through armour and buffs */
 function testHurt(){
@@ -115,7 +147,7 @@ function openTest(){
     if(tab==='spawn'){
       const l=testList(),list=a=>a.map(o=>btn('tsspawn',o.id,esc(o.name),false)).join('');
       h+=line('몹 레벨 (보스는 고정)',[1,10,30,50,70,90,99,110].map(v=>btn('tslv',v,v,TS.lv===v)).join(''))+line('등급',btn('tselite',0,'일반',!TS.elite)+btn('tselite',1,'정예',TS.elite));
-      h+=line('몬스터',list(l.field))+line('던전 보스',list(l.boss))+line('월드 보스',list(l.world))+line('정리',btn('tsclear',0,'모두 지우기',true));
+      h+=line('몬스터',list(l.field))+line('던전 보스',list(l.boss))+line('월드 보스',list(l.world))+line('전시장',btn('tsshow',0,'전시장 다시 만들기',true)+btn('tsclear',0,'모두 지우기',false));
     }else if(tab==='hp'){
       h+='<div class="dim" style="margin-top:8px">최대 체력 '+fmtN(S.maxHp)+' · 현재 '+fmtN(Math.ceil(P.hp))+(TEST.hp?' (직접 설정)':' (원래 값)')+'</div>';
       h+='<div class="row" style="gap:6px;margin-top:8px"><input class="tx" id="tshp" type="number" inputmode="numeric" min="1" placeholder="최대 체력 입력" style="flex:1">'+btn('tshpset',0,'적용',true)+'</div>';
@@ -130,6 +162,7 @@ function openTest(){
   UI.handlers.tstab=v=>{tab=v;UI.rerender()};UI.handlers.tssub=v=>{sub=v;UI.rerender()};
   UI.handlers.tslv=v=>{TS.lv=+v;UI.rerender()};UI.handlers.tselite=v=>{TS.elite=!!+v;UI.rerender()};
   UI.handlers.tsspawn=v=>{const m=testSpawn(v);if(m){UI.toast((m.bn||m.def.n)+' 소환',900);testHud()}};
+  UI.handlers.tsshow=()=>{testExhibit();testHud();UI.toast('전시장을 다시 만들었습니다',900)};
   UI.handlers.tsclear=()=>{testClear();testHud()};
   UI.handlers.tshpset=()=>{const el=$('tshp');if(el&&+el.value>0){testSetHp(+el.value);UI.rerender()}};
   UI.handlers.tshpv=v=>{testSetHp(+v);UI.rerender()};

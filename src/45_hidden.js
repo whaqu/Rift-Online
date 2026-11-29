@@ -518,7 +518,7 @@ function cutUpdate(dt){
   if(c.dg&&!DG.on){cutFinish();return}
   c.t+=dt;const t=c.t,x0=c.x0,z0=c.z0,wz=c.wz,once=(k,at,f)=>{if(t>=at&&!c.said[k]){c.said[k]=1;f()}},ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
   const say=s=>{if(c.line!==s){c.line=s;c.cap.textContent=s}},name=HIDDEN[c.kind].name;
-  const B=CUT_BREAK,flash=v=>{c.fl=v};
+  const pk=balOn()?.35:1,B=CUT_BREAK,flash=v=>{c.fl=v};
   /* hero stays put, watching the wall */
   if(PM){PM.g.visible=true;PM.g.position.set(x0,0,z0);PM.g.rotation.y=Math.PI;animHeroFor(PM,G.t,0,-1,false,1)}
   /* build-up: rumble, braziers, cracks */
@@ -530,8 +530,8 @@ function cutUpdate(dt){
     const k=ease((t-1.4)/(B-1.4));c.back.material.opacity=k*.6;
     c.leaks.forEach((m,i)=>{m.material.opacity=k*(.18+.1*Math.sin(t*9+i*2))});
     cam.shake=Math.max(cam.shake,k*.3);say('거대한 벽 너머에서 무언가 깨어난다…');
-    if(Math.random()<dt*40)emit(x0+rnd(-6,6),rnd(6,10),wz+1,0,-3,0,1,0xcfc8dc,0);
-    if(Math.random()<dt*30)emit(x0+rnd(-4,4),.2,z0-3.6+rnd(-3,3),0,2.5,0,1.2,c.col,0);
+    if(Math.random()<dt*40*pk)emit(x0+rnd(-6,6),rnd(6,10),wz+1,0,-3,0,1,0xcfc8dc,0);
+    if(Math.random()<dt*30*pk)emit(x0+rnd(-4,4),.2,z0-3.6+rnd(-3,3),0,2.5,0,1.2,c.col,0);
   }
   const ck=ease((t-.8)/2);c.circM.opacity=ck*.7;c.ringA.rotation.y+=dt*(t>B?1.6:.7);c.ringB.rotation.y-=dt*(t>B?2.2:.9);
   /* the wall comes down */
@@ -552,7 +552,7 @@ function cutUpdate(dt){
     const k=ease((t-B-.4)/3.6);ay=lerp(5,.7,k)+Math.sin(t*1.8)*.18;az=lerp(wz-4,z0-4.4,k);
     c.a.g.position.set(0,ay,az);c.a.g.scale.setScalar(c.base*lerp(1.2,1.75,k));animHeroFor(c.a,G.t,0,-1,false,1);
     c.halo.position.set(0,ay+3.2,az-3);c.halo.rotation.z+=dt*.35;c.rayM.opacity=.22+.08*Math.sin(t*4);
-    for(let i=0;i<2;i++)if(Math.random()<dt*22)emit(x0+rnd(-7,7),rnd(5,10),z0+rnd(-9,2),rnd(-.4,.4),c.kind==='fallen'?-2:-1.3,0,2,i?c.col:(c.kind==='fallen'?0x2a0a3a:0xffffff),0);
+    for(let i=0;i<2;i++)if(Math.random()<dt*22*pk)emit(x0+rnd(-7,7),rnd(5,10),z0+rnd(-9,2),rnd(-.4,.4),c.kind==='fallen'?-2:-1.3,0,2,i?c.col:(c.kind==='fallen'?0x2a0a3a:0xffffff),0);
   }
   const ti=t>B+.7&&t<B+3.8?Math.min(1,(t-B-.7)/.4,(B+3.8-t)/.5):0;c.title.style.opacity=ti;
   once('ttl',B+.7,()=>{sfx('level');cam.shake=.6});
@@ -562,7 +562,7 @@ function cutUpdate(dt){
   /* the scroll comes down to the hero, circled by light */
   once('sc',9.6,()=>{sfx('sparkle');burst(x0,5,z0-3.4,30,c.col,5,.9,0)});
   const on=t>=9.6&&t<11.8,sk=ease((t-9.8)/1.9),sy_=lerp(5.4,2.1,sk)+Math.sin(sk*Math.PI)*.8,sz=lerp(z0-3.4,z0-.8,sk);
-  c.sc.visible=on;if(on){c.sc.position.set(0,sy_,sz);c.sc.rotation.y=Math.sin(t*2)*.4;c.sc.scale.setScalar(lerp(1.7,1.1,sk));if(Math.random()<dt*35)emit(x0+rnd(-.4,.4),sy_,sz,0,-.8,0,.7,c.col,0)}
+  c.sc.visible=on;if(on){c.sc.position.set(0,sy_,sz);c.sc.rotation.y=Math.sin(t*2)*.4;c.sc.scale.setScalar(lerp(1.7,1.1,sk));if(Math.random()<dt*35*pk)emit(x0+rnd(-.4,.4),sy_,sz,0,-.8,0,.7,c.col,0)}
   c.orbs.forEach((o,i)=>{o.visible=on;const q=t*5+i*Math.PI/3,r=lerp(2,.5,sk);o.position.set(Math.cos(q)*r,sy_+Math.sin(q*1.5)*.4,sz+Math.sin(q)*r)});
   once('got',11.8,()=>{flash(.8);cam.shake=1;sfx('level');sfx('sparkle');sfx('boom');shockRing(x0,z0,6,c.col,.8);shockRing(x0,z0,10,0xffffff,1);pillar(x0,z0,c.col,24,1.6);burst(x0,2,z0,70,c.col,10,1.2,3)});
   if(t>=11.8)say('『'+HIDDEN[c.kind].itemName+'』을(를) 받았습니다');

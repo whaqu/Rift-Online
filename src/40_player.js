@@ -1,7 +1,7 @@
 /* ---------------- player: stats, movement, attacks, skills ---------------- */
 const G={mode:'boot',t:0,ts:1,last:performance.now()};
 let P=null,PM=null,S=null;
-const inTown=(x,z)=>!TEST.on&&x*x+z*z<19*19;
+const inTown=(x,z)=>!TEST.on&&!TW.on&&x*x+z*z<19*19;
 
 function derive(){
   const pf=SES.pf,c=CLS[pf.cls],hid=hidOn(pf),job=jobDef(curJob(pf))||JOBS[pf.cls],m=job.m,L=pf.level;
@@ -327,6 +327,7 @@ function playerDown(){
   P.hb=null;P.hs=null;P.recall=0;P.dkGuard=0;P.dead=true;P.hp=0;P.deadT=3.5;P.shield=0;P.buff=null;skReset();sfx('lose');UI.deadOn(true);
 }
 function respawn(){
+  if(TW.on){towerExit('리프트 탑에서 돌아왔습니다');return}
   if(TEST.on){P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);return}
   if(DG.on){dgRespawn();return}
   P.dead=false;P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
@@ -336,6 +337,7 @@ function respawn(){
 /* ----- town recall (C): 3 s channel, cancelled by moving, dashing, skills, damage or death ----- */
 const RECALL_T=3;
 function startRecall(){
+  if(TW.on){UI.toast('위쪽 \'포기\' 버튼으로 나갈 수 있습니다');return}
   if(!P||P.dead||UI.modal||TEST.on)return;
   if(DU.on){duelQuit();return}
   if(P.recall>0){cancelRecall('마을 귀환을 취소했습니다');return}

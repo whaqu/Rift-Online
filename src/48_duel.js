@@ -4,7 +4,7 @@
 const DUEL_HP=100,DUEL_TIME=120,DUEL_POINT=300;
 const DU={on:false,role:null,id:null,a:null,b:null,opp:null,x:1300,z:0,R:13,ph:'idle',t:0,pt:0,prox:null,out:0,flush:0,back:null,pend:null,ask:null,arena:null,hud:null,seen:0};
 const DUATMO={bg:0x8ab8e6,sky:0xdcecff,gr:0x6a7a58,hi:.72,sun:.72,sc:0xfff2d6,rc:0x9ab8ff,ri:.4,fd:.0034};
-const duFree=()=>!DU.on&&!DG.on&&!NET.party&&P&&!P.dead;
+const duFree=()=>!TW.on&&!DU.on&&!DG.on&&!NET.party&&P&&!P.dead;
 function duelClampXZ(e){const dx=e.x-DU.x,dz=e.z-DU.z,d=Math.hypot(dx,dz),lim=DU.R-.8;if(d>lim){e.x=DU.x+dx*lim/d;e.z=DU.z+dz*lim/d}}
 /* who is drawn: inside a duel only its two fighters, outside nobody who is fighting */
 function duelShows(n){return DU.on?(n===DU.a||n===DU.b):!(NET.peers[n]&&NET.peers[n].du)}
