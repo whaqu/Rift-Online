@@ -718,7 +718,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   { // world boss: 12:10 KST, shared hp, reward once
     const W=g.WB,skewTo=s=>{W.skew=0;W.skew=(s-g.wbSec())*1000},lv=g.SES.pf.level,wait=async()=>{for(let i=0;i<6;i++){step(30,.1);await sleep(3)}};
     g.UI.close();g.P.dead=false;skewTo(-3600);step(5);T(!W.mob,'no world boss outside the window');
-    if(lv>=10){
+    if(lv>=50){
       skewTo(5);W.poll=0;await wait();g.P.iframes=1e9;
       T(W.mob&&W.st.active&&g.MOBS.includes(W.mob),'world boss appears at 12:10');
       T(W.mob&&Math.hypot(W.mob.x,W.mob.z)>100,'world boss stands far from town');

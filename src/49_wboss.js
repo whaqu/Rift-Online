@@ -1,8 +1,7 @@
-/* ---------------- world boss: every day 12:10~13:00 (KST), until it is killed. Lv.10~49 and Lv.50+ each have their own boss with a server-shared hp.
+/* ---------------- world boss: every day 12:10~13:00 (KST), until it is killed. Lv.50+ only, with a server-shared hp.
    Each client draws a standing boss and its own attacks; damage is reported every 2 s and the server decides hp / ranking / rewards. ---------------- */
-const WB_MIN=10,WB_HI=50,WB_LEN=3000;
+const WB_MIN=50,WB_LEN=3000;
 const WBDEF={
-  1:{name:'초원의 폭군',lv:25,x:0,z:-110,where:'마을 북쪽 멀리',model:'forest',at:'skel',sc:3.2,r:2.2,col:0x7fe0d0,cd:3.4,tel:1.25,n:4,nova:12,hit:{slam:.22,rain:.14,shot:.1}},
   2:{name:'멸망의 거신',lv:99,x:0,z:110,where:'마을 남쪽 멀리',model:'void',at:'phantom',sc:4,r:2.6,col:0xff3a5a,cd:1.2,tel:.9,n:9,nova:28,hit:{slam:.75,rain:.6,shot:.35,met:.92},met:8}
 };
 const WB={st:null,mob:null,pend:0,sent:0,poll:0,busy:false,atk:2,met:6,pi:0,day:'',said:{},first:false,claiming:false,noClaim:false,skew:0,el:null,hud:'',seen:false};
@@ -68,7 +67,7 @@ function wbUpdate(dt){
   if(!SES.pf||SES.pf.level<WB_MIN){if(WB.mob)wbRemove(false);wbHud(false);return}
   const sec=wbSec(),day=new Date(wbNow()).toISOString().slice(0,10),who=SES.name+day;
   if(WB.day!==who){WB.day=who;WB.st=null;WB.said={};WB.first=false;WB.noClaim=false;WB.seen=false;WB.pend=WB.sent=0}
-  const D=WBDEF[SES.pf.level>=WB_HI?2:1];
+  const D=WBDEF[2];
   if(sec>=-60&&sec<0&&!WB.said.soon){WB.said.soon=true;UI.toast('1분 뒤 '+D.where+'에 월드 보스가 나타납니다!',4000)}
   const near=sec>=-5&&sec<WB_LEN+30;
   WB.poll-=dt;

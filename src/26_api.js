@@ -216,11 +216,11 @@ const LocalAPI=(()=>{
     wbSync(n,t,dmg){
       rd();const a=auth(n,t);if(a.level<WB_MIN)E('LOW_LEVEL');
       const d=today(),sec=Math.floor(wbSec()),act=sec>=0&&sec<WB_LEN;if(!db.wb||db.wb.d!==d)db.wb={d,t:{},m:{}};
-      let me=db.wb.m[n];const tr=me?me.tier:a.level>=WB_HI?2:1,unit=tr===2?30000000:250*a.level*a.level;
+      let me=db.wb.m[n];const tr=2,unit=30000000;
       if(act&&!db.wb.t[tr])db.wb.t[tr]={hp:unit,max:unit,n:0};
-      const b=db.wb.t[tr];let add=Math.max(0,Math.floor(dmg||0));const cap=tr===2?200000:8000;
+      const b=db.wb.t[tr];let add=Math.max(0,Math.floor(dmg||0));const cap=200000;
       if(b&&act&&add>0&&b.hp>0){
-        if(!me){const own=tr===2?(b.n?15000000:30000000):b.n?Math.round(unit*.7):unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
+        if(!me){const own=b.n?15000000:unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
         add=Math.min(add,me.ts?Math.floor(cap*Math.min(10,(Date.now()-me.ts)/1000)):cap*3,b.hp);me.dmg+=add;me.ts=Date.now();b.hp-=add;
       }
       wr();
@@ -235,7 +235,8 @@ const LocalAPI=(()=>{
       if(n!==LOCAL_SEMI){
         const pot=hi?'hp3':'hp2',pn=hi?10:5;give(n,'potion',pot,pn);rw.push({t:'potion',base:pot,n:pn});
         if(hi)for(let i=0;i<2;i++){const er=REGION_RUNE[Math.floor(rnd01()*9)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
-        if(rk===1){const cn=hi?2:1,rb=hi?'sky':'meadow';give(n,'mat','core',cn);give(n,'rune',rb,1,2);rw.push({t:'mat',base:'core',n:cn},{t:'rune',base:rb,g:2,n:1})}
+        if(rk===1){const cn=hi?2:1,rb=hi?'sky':'meadow';give(n,'mat','core',cn);give(n,'rune',rb,1,2);rw.push({t:'mat',base:'core',n:cn},{t:'rune',base:rb,g:2,n:1});
+          if(hi&&rnd01()<.3){give(n,'rune','all',1,1);rw.push({t:'rune',base:'all',g:1,n:1})}}
       }
       wr();return{rewards:rw,rank:rk,profile:pf(a)};
     },

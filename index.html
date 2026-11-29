@@ -1932,11 +1932,11 @@ const LocalAPI=(()=>{
     wbSync(n,t,dmg){
       rd();const a=auth(n,t);if(a.level<WB_MIN)E('LOW_LEVEL');
       const d=today(),sec=Math.floor(wbSec()),act=sec>=0&&sec<WB_LEN;if(!db.wb||db.wb.d!==d)db.wb={d,t:{},m:{}};
-      let me=db.wb.m[n];const tr=me?me.tier:a.level>=WB_HI?2:1,unit=tr===2?30000000:250*a.level*a.level;
+      let me=db.wb.m[n];const tr=2,unit=30000000;
       if(act&&!db.wb.t[tr])db.wb.t[tr]={hp:unit,max:unit,n:0};
-      const b=db.wb.t[tr];let add=Math.max(0,Math.floor(dmg||0));const cap=tr===2?200000:8000;
+      const b=db.wb.t[tr];let add=Math.max(0,Math.floor(dmg||0));const cap=200000;
       if(b&&act&&add>0&&b.hp>0){
-        if(!me){const own=tr===2?(b.n?15000000:30000000):b.n?Math.round(unit*.7):unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
+        if(!me){const own=b.n?15000000:unit;if(b.n){b.hp+=own;b.max+=own}else{b.hp=b.max=own}b.n++;me=db.wb.m[n]={tier:tr,dmg:0,ts:0,claimed:false}}
         add=Math.min(add,me.ts?Math.floor(cap*Math.min(10,(Date.now()-me.ts)/1000)):cap*3,b.hp);me.dmg+=add;me.ts=Date.now();b.hp-=add;
       }
       wr();
@@ -1951,7 +1951,8 @@ const LocalAPI=(()=>{
       if(n!==LOCAL_SEMI){
         const pot=hi?'hp3':'hp2',pn=hi?10:5;give(n,'potion',pot,pn);rw.push({t:'potion',base:pot,n:pn});
         if(hi)for(let i=0;i<2;i++){const er=REGION_RUNE[Math.floor(rnd01()*9)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
-        if(rk===1){const cn=hi?2:1,rb=hi?'sky':'meadow';give(n,'mat','core',cn);give(n,'rune',rb,1,2);rw.push({t:'mat',base:'core',n:cn},{t:'rune',base:rb,g:2,n:1})}
+        if(rk===1){const cn=hi?2:1,rb=hi?'sky':'meadow';give(n,'mat','core',cn);give(n,'rune',rb,1,2);rw.push({t:'mat',base:'core',n:cn},{t:'rune',base:rb,g:2,n:1});
+          if(hi&&rnd01()<.3){give(n,'rune','all',1,1);rw.push({t:'rune',base:'all',g:1,n:1})}}
       }
       wr();return{rewards:rw,rank:rk,profile:pf(a)};
     },
@@ -7030,11 +7031,10 @@ function duelFocus(){
   return a&&b&&a.got&&b.got?{x:(a.x+b.x)/2,z:(a.z+b.z)/2}:DU;
 }
 
-/* ---------------- world boss: every day 12:10~13:00 (KST), until it is killed. Lv.10~49 and Lv.50+ each have their own boss with a server-shared hp.
+/* ---------------- world boss: every day 12:10~13:00 (KST), until it is killed. Lv.50+ only, with a server-shared hp.
    Each client draws a standing boss and its own attacks; damage is reported every 2 s and the server decides hp / ranking / rewards. ---------------- */
-const WB_MIN=10,WB_HI=50,WB_LEN=3000;
+const WB_MIN=50,WB_LEN=3000;
 const WBDEF={
-  1:{name:'초원의 폭군',lv:25,x:0,z:-110,where:'마을 북쪽 멀리',model:'forest',at:'skel',sc:3.2,r:2.2,col:0x7fe0d0,cd:3.4,tel:1.25,n:4,nova:12,hit:{slam:.22,rain:.14,shot:.1}},
   2:{name:'멸망의 거신',lv:99,x:0,z:110,where:'마을 남쪽 멀리',model:'void',at:'phantom',sc:4,r:2.6,col:0xff3a5a,cd:1.2,tel:.9,n:9,nova:28,hit:{slam:.75,rain:.6,shot:.35,met:.92},met:8}
 };
 const WB={st:null,mob:null,pend:0,sent:0,poll:0,busy:false,atk:2,met:6,pi:0,day:'',said:{},first:false,claiming:false,noClaim:false,skew:0,el:null,hud:'',seen:false};
@@ -7100,7 +7100,7 @@ function wbUpdate(dt){
   if(!SES.pf||SES.pf.level<WB_MIN){if(WB.mob)wbRemove(false);wbHud(false);return}
   const sec=wbSec(),day=new Date(wbNow()).toISOString().slice(0,10),who=SES.name+day;
   if(WB.day!==who){WB.day=who;WB.st=null;WB.said={};WB.first=false;WB.noClaim=false;WB.seen=false;WB.pend=WB.sent=0}
-  const D=WBDEF[SES.pf.level>=WB_HI?2:1];
+  const D=WBDEF[2];
   if(sec>=-60&&sec<0&&!WB.said.soon){WB.said.soon=true;UI.toast('1분 뒤 '+D.where+'에 월드 보스가 나타납니다!',4000)}
   const near=sec>=-5&&sec<WB_LEN+30;
   WB.poll-=dt;
