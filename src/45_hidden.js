@@ -499,7 +499,7 @@ function hidCutscene(kind){
   const skip=document.createElement('button');skip.className='btn sm sec';skip.textContent='건너뛰기';top.appendChild(skip);top.style.position='relative';
   const cap2=document.createElement('div');cap2.style.cssText=bar+';height:17vh;color:#fff;font-weight:700;font-size:15px;line-height:1.5';cap2.style.position='relative';
   ui.appendChild(shade);ui.appendChild(flash);ui.appendChild(title);ui.appendChild(top);ui.appendChild(cap2);document.body.appendChild(ui);
-  P.vx=P.vz=P.ix=P.iz=0;P.face=Math.PI;UI.modal='cutscene';hideMobLabels();for(const n of WORLD.npcs)n.label.el.style.display='none';
+  P.vx=P.vz=P.ix=P.iz=0;P.face=Math.PI;UI.modal='cutscene';hideMobLabels();for(const n of WORLD.npcs)n.label.el.style.display='none';if(TPORT.obj)TPORT.obj.label.el.style.display='none';
   return new Promise(res=>{
     CUT={kind,t:0,x0,z0,wz,root,blocks,cracks,back,a,sc,ui,cap:cap2,col,said:{},own,base,flash,title,halo,circle,circM,ringA,ringB,leaks,lamps,orbs,rayM,dg:DG.on,res,line:''};
     skip.onclick=cutFinish;CUT.safety=setTimeout(cutFinish,30000);sfx('tele');

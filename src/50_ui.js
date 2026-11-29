@@ -654,6 +654,7 @@ function drawMini(){
       g.font='bold 17px sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';
       const t=DGDEF[p.dg].name.replace(/ 던전$/,''),ty=y<40?y+28:y-17;g.strokeText(t,x,ty);g.fillStyle='#ffe9a0';g.fillText(t,x,ty)}
   }
+  if(!DG.on&&!TW.on&&!TEST.on){const x=px(TPORT.x),y=pz(TPORT.z);g.fillStyle='#000';g.beginPath();g.arc(x,y,8,0,TAU);g.fill();g.fillStyle='#b88aff';g.beginPath();g.arc(x,y,5.5,0,TAU);g.fill()}
   const gt=guideTarget();if(gt){let dx=gt.x-P.x,dz=gt.z-P.z;const k=Math.min(1,90/(Math.hypot(dx,dz)||1));dx=cx+dx*k*sc;dz=cx+dz*k*sc;
     g.strokeStyle='#ffd24a';g.lineWidth=3;g.beginPath();g.moveTo(cx,cx);g.lineTo(dx,dz);g.stroke();g.fillStyle='#ffd24a';g.beginPath();g.arc(dx,dz,8,0,TAU);g.fill()}
   g.fillStyle='#ffd24a';g.beginPath();g.arc(px(P.x),pz(P.z),5,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();

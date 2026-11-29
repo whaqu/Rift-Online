@@ -870,12 +870,17 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     const K='rw_local_db_v1',rich=()=>{const d=JSON.parse(localStorage.getItem(K));d.acc[g.SES.name].gold=1e7;d.acc[g.SES.name].level=99;localStorage.setItem(K,JSON.stringify(d))};rich();
     for(const k of Object.keys(g.BOXES)){const r=await g.API.call('box',k,10);T(r.got.length===10&&r.profile.gold<1e7,'box opens '+k)}
     g.openShop();g.UI.handlers.stab('box');T(g.UI.modal==='상점','shop box tab');await g.UI.handlers.boxopen('box1:1');g.UI.close();
-    await g.openChallenge('tower');g.UI.handlers.chtab('bounty');g.UI.handlers.chtab('tower');T(g.UI.modal==='도전','challenge window');
+    await g.openChallenge('bounty');T(g.UI.modal==='현상금','bounty window');g.UI.close();
+    g.P.x=0;g.P.z=7;step(3);g.P.x=g.TPORT.x;g.P.z=g.TPORT.z;step(3);await sleep(30);T(g.UI.modal==='리프트 탑','walking into the north portal opens the tower');g.UI.close();step(3);T(!g.UI.modal,'portal does not reopen while standing in it');
+    await g.openChallenge('tower');
     g.P.x=0;g.P.z=7;await g.UI.handlers.twgo('1');T(g.TW.on&&g.TW.floor===1&&g.MOBS.length>0,'tower starts');
     step(20,.05);T(g.MOBS.every(m=>Math.hypot(m.x,m.z)<=23),'tower monsters stay in the arena');
     for(const m of g.MOBS){m.spawning=false;g.applyMobDmg(m,m.maxHp*5)}
     g.P.iframes=999;step(140,.05);await sleep(30);T(g.TW.floor===1&&g.TW.ph==='next'||g.TW.floor===2,'floor 1 cleared and reported '+g.TW.ph);
-    step(40,.05);T(g.TW.floor===2&&g.MOBS.length>0,'floor 2 follows');
+    step(40,.05);T(g.TW.floor===1&&g.TW.ph==='stairs'&&g.TW.fx.stair.visible,'stairs appear after a clear '+g.TW.ph);
+    step(40,.05);T(g.TW.floor===1,'nothing happens until you climb');g.P.x=1;g.P.z=-10;step(10,.05);T(g.TW.ph==='climb','stepping on the stairs starts the climb');step(60,.05);
+    T(g.TW.floor===2&&g.MOBS.length>0&&g.P.z>10,'floor 2 follows after climbing');
+    g.save.balance=true;step(3);T(!g.TW.fx.decor.visible,'balance mode drops the tower decor');g.save.balance=false;
     g.towerExit();step(3);T(!g.TW.on&&g.MOBS.length===0||!g.TW.on,'tower exit');
     const b=await g.API.call('bountyAct',null);T(b.list.length===3,'three bounties');
     g.testBegin();g.enterGame();step(10,.05);const n=g.MOBS.filter(m=>m.exhibit).length,all=g.testList();T(n===all.field.length+all.boss.length+all.world.length,'every monster is on display '+n);
