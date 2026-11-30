@@ -32,8 +32,9 @@ async function wbSync(){
 async function wbClaim(){
   WB.claiming=true;
   try{
-    const r=await API.call('wbClaim');
+    WB.lv0=SES.pf.level;const r=await API.call('wbClaim');
     if(WB.st)WB.st.claimed=true;
+    if(r.profile&&P&&SES.pf.level>(WB.lv0||SES.pf.level))onLevelUp();
     derive();UI.refreshHud();sfx('level');
     const st=WB.st||{top:[]};
     UI.page('월드 보스 처치!',()=>'<div id="dgres" style="--mc:#ffd24a"><div class="rk"><b>'+r.rank+'</b><div>'+(r.rank===1?'기여도 1위! 최고의 활약':r.rank+'위 · 수고하셨습니다')+'</div></div><div class="rw">'+(r.rewards||[]).map(dgRwCard).join('')+'</div><div class="dim" style="margin:12px 0 4px;text-align:center">기여도 순위</div>'+(st.top||[]).map(x=>'<div class="sr'+(x[0]===SES.name?' me':'')+'"><span>'+esc(x[0])+'</span><span>'+fmtN(x[1])+'</span></div>').join('')+'</div>');

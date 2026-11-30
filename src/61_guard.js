@@ -6,7 +6,7 @@ const GUARD_MS=100,GUARD_EVERY=1000;
 let guardTimer=0;
 // rewards not sent yet, frozen as text before the pause so later edits don't count
 function guardSnap(){
-  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',n:KB[k]})}
+  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',d:p[4]||'',n:KB[k]})}
   return JSON.stringify({k:arr,w:Math.min(30,GAT.pend.weed),d:Math.min(30,GAT.pend.wood)});
 }
 // must run before GUARD.tripped is set: each call passes the block while it starts

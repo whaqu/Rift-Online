@@ -268,7 +268,7 @@ function openShop(){
     const pf=SES.pf;let h='<div class="row sp" style="margin-bottom:8px"><div class="tabs" style="margin:0"><div class="tab '+(tab==='buy'?'on':'')+'" data-a="stab" data-v="buy">구매</div><div class="tab '+(tab==='box'?'on':'')+'" data-a="stab" data-v="box">상자</div><div class="tab '+(tab==='armor'?'on':'')+'" data-a="stab" data-v="armor">방어구</div><div class="tab '+(tab==='sell'?'on':'')+'" data-a="stab" data-v="sell">판매</div></div><span class="gold">'+fmtG(pf.gold)+'</span></div>';
     if(tab==='buy'){
       h+='<div class="row" style="margin-bottom:6px"><span class="dim">수량</span>'+[1,5,10,20].map(n=>'<button class="btn sm '+(qty===n?'':'sec')+'" data-a="sqty" data-v="'+n+'">'+n+'</button>').join('')+'</div><div class="list" style="max-height:56vh">';
-      for(const b of [...POTION_ORDER,'tp','rr','er','wr','ward']){const p=POTIONS[b];const m=b==='ward'?5:1;h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty*m)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty*m?'disabled':'')+'>구매</button></div></div>'}
+      for(const b of [...POTION_ORDER,'xp1','xp2','xp3','tp','rr','er','wr','ward']){const p=POTIONS[b];const m=b==='ward'?5:1;h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty*m)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty*m?'disabled':'')+'>구매</button></div></div>'}
       for(const t of[2,3,4])for(let ty=0;ty<3;ty++){const b=pf.cls+'_'+t+(ty?'_'+ty:'');h+='<div class="item" style="--tc:'+TIER_COL[t-1]+'">'+ico(ic(WICON[pf.cls],TIER_COL[t-1],26),TIER_COL[t-1])+'<div><div class="nm" style="color:'+TIER_COL[t-1]+'">'+wName(b)+'</div><div class="sub">공격력 '+WATK[t-1]+' · '+WTMOD[ty].n+' · '+KCLS[pf.cls]+' 전용</div></div><div class="rt"><div class="gold">'+fmtG(WVALUE[t-1])+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<WVALUE[t-1]?'disabled':'')+'>구매</button></div></div>'}
       h+='</div>';
     }else if(tab==='box'){
@@ -572,7 +572,7 @@ function nearNpc(){
 function interact(){
   if(UI.modal)return;const n=nearNpc();if(!n)return;
   flushKills();flushGather();
-  ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,quest:()=>openQuest(n.line)})[n.kind]();
+  ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,board:openBoard,quest:()=>openQuest(n.line)})[n.kind]();
 }
 
 /* ---------- key settings ---------- */

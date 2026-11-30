@@ -140,17 +140,19 @@ function registerKill(m){
   if(TEST.on||TW.on){comboHit(m);return}
   /* elite-only dungeons: an elite counts as 3 normal kills, so rewards stay about what the old crowds gave */
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
-  const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0);KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
+  const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0)+'|'+(DG.on?DG.id:'');KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
   if(m.golden){UI.feedText('황금 슬라임 처치! 골드가 쏟아집니다','#ffd24a');shockRing(m.x,m.z,5,0xffd24a,.6);for(let i=0;i<40;i++)emit(m.x,1,m.z,rnd(-7,7),rnd(5,13),rnd(-7,7),1.1,0xffd24a,22);sfx('level')}
-  const gold=Math.floor((2+m.ml*1.6)*(el?5:1))*w,xp=(6+m.ml*4)*(el?6:1)*w;
+  const gold=Math.floor((2+m.ml*1.6)*(el?5:1))*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=(6+m.ml*4)*(el?6:1)*w*bst;
   dmgNum(m.x,m.r*1.5+2.2,m.z,'+'+fmtN(xp)+' XP','xp');
   const n=Math.min(8,Math.ceil(gold/6));for(let i=0;i<n;i++)emit(m.x,1,m.z,rnd(-4,4),rnd(4,9),rnd(-4,4),.8,0xffd24a,22);
   if(KBn>=12)flushKills();
 }
+/* is the daily XP boost running for the dungeon the player is in right now? */
+function xpBoostOn(){return !!(DG.on&&BOARD.dg&&DG.id===BOARD.dg&&SES.pf&&SES.pf.level>=XP_BOOST.minLv&&!SES.pf.semi)}
 async function flushKills(){
   if(TEST.on)return;
   if(claiming||!KBn||!SES.token)return;
-  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',n:KB[k]})}
+  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',d:p[4]||'',n:KB[k]})}
   for(const k in KB)delete KB[k];KBn=0;claiming=true;KBt=0;
   const before=SES.pf.level;
   try{

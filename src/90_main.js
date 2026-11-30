@@ -36,7 +36,7 @@ function enterGame(){
   UI.feedText(SES.mode==='online'?'접속했습니다':'오프라인 모드 (이 기기에만 저장)','#9fc8ff');
   if(first)UI.toast(IS_TOUCH?'상점에서 물약을 구입하고, 필드로 나가 몬스터를 사냥하세요':'상점(E)에서 물약을 구입하고, 마을 밖으로 나가 사냥하세요',4200);
   if(!IS_TOUCH)canvas.focus();
-  dailyOnEnter();
+  dailyOnEnter();loadBoard();
   if(perkOf(SES.pf).pts>0)UI.toast('능력치 강화 포인트가 '+perkOf(SES.pf).pts+'개 있습니다 (왼쪽 위 프로필을 눌러 선택)',4200);
 }
 

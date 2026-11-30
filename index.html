@@ -1639,6 +1639,9 @@ const POTIONS={
   rr:{name:'룬의 복원서',kind:'restore',price:100000,col:'#7dffd0',desc:'사용해 무기를 고르면 그 무기의 룬이 사라지지 않고 가방으로 돌아옵니다'},
   er:{name:'인첸트의 숨결 복원서',kind:'erestore',price:100000,col:'#9ad0ff',desc:'사용해 무기를 고르면 그 무기의 인첸트가 모두 사라집니다 (강화·룬은 유지)'},
   wr:{name:'무기의 복원서',kind:'wrestore',price:150000,col:'#ffb86a',desc:'사용해 제작한 무기를 고르면 무기가 분해되고 제작 재료가 가방으로 돌아옵니다'},
+  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
+  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
+  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
   ward:{name:'인첸트 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'인첸트 2→3단계 강화에 실패해도 단계가 떨어지지 않게 합니다. 강화 창에서 체크하면 실패 시 1개 소모. 5개 묶음 50,000G (수량은 묶음 수)'}
 };
 /* crafting table: 5x5 shaped recipes (Minecraft style, the shape may sit anywhere it fits).
@@ -1705,6 +1708,14 @@ const MATS={
 const GAT_MAX=20,gatLvOf=xp=>Math.min(GAT_MAX,1+Math.floor(Math.sqrt(Math.max(0,xp||0)/25))),gatNeed=lv=>25*lv*lv;
 const gatSpeed=lv=>1+.1*(lv-1),gatDouble=lv=>.015*(lv-1);
 const itemPrice=it=>it.kind==='rune'?runePrice(it.base,it.enh):isGear(it)?sellValue(it):it.kind==='mat'?(MATS[it.base]?MATS[it.base].price:0):Math.floor(POTIONS[it.base].price*.25);
+/* daily XP boost dungeon (set by the server board) and the hidden-class trials; keep HTRIAL in step with rw_hq_steps */
+const XP_BOOST={mult:3,minLv:30,xpPotionDay:10};
+const BOARD={dg:null,day:null};
+const HTRIAL={
+  angel:{name:'천사의 길들임',steps:[{k:'zone',z:9,t:300,txt:'천공 지역 몬스터 처치'},{k:'dungeon',dg:'sky',t:1,txt:'천공 신전 던전 클리어'}]},
+  fallen:{name:'타락천사의 시험',steps:[{k:'zone',z:10,t:300,txt:'태초의 심연 몬스터 처치'},{k:'dungeon',dg:'abyss',t:1,txt:'심연 던전 클리어'}]},
+  arch:{name:'대천사의 심판',steps:[{k:'elite',t:150,txt:'엘리트 몬스터 처치'},{k:'dungeon',dg:'sky',t:2,txt:'천공 신전 던전 클리어'}]}
+};
 const POTION_ORDER=['hp1','hp2','hp3','spd','atk','def'];
 const ENCH={
   burn:{name:'화염',d:'공격 시 화상 (초당 공격력의 {v}%)',per:25,col:'#ff7a2a'},
@@ -1915,7 +1926,7 @@ function itemName(it){
 }
 function enchText(e){const d=ENCH[e.k];if(!d)return e.k;return d.name+' '+'I'.repeat(e.l)}
 function enchDesc(k,l){const d=ENCH[k];return d.d.replace('{v}',d.per*l).replace('{v2}',10*l)}
-const ERR_KO={NO_WARD:'인첸트 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
+const ERR_KO={MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'인첸트 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
 const errKo=m=>{m=String(m||'');for(const k in ERR_KO)if(m.indexOf(k)>=0)return ERR_KO[k];return '요청에 실패했습니다.'};
 
 /* ---------------- server API ----------------
@@ -1967,6 +1978,12 @@ const LocalAPI=(()=>{
   const E=c=>{throw new Error(c)};
   const jobOK=id=>JOBS[id];
   const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  /* daily XP boost dungeon: one of the 4th-tier-and-up dungeons, picked by the date (the server does the same with its own hash) */
+  const BOOST_POOL=['crystal','storm','void','snow','desert','sky','abyss'];
+  const boostDg=d=>{let h=0;for(const c of 'boost'+d)h=(h*31+c.charCodeAt(0))>>>0;return BOOST_POOL[h%BOOST_POOL.length]};
+  /* hidden class trials: same steps as HTRIAL in 25_data.js */
+  function hqProg(a,k,z,dg,n){const q=a.hq;if(!q||n<=0)return;const st=HTRIAL[q.hid].steps;if(q.s>=st.length)return;const s=st[q.s];
+    if(s.k!==k||(k==='zone'&&s.z!==z)||(k==='dungeon'&&s.dg!==dg))return;q.p+=n;if(q.p>=s.t){q.s++;q.p=0}}
   const yday=()=>new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);
   const hashS=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
   function dqEnsure(a){
@@ -1985,7 +2002,7 @@ const LocalAPI=(()=>{
   function dqProg(a,k,z,n){qsProg(a,k,z,n);const dq=dqEnsure(a);for(const q of dq.q)if(q.k===k&&(k!=='zone'||q.z===z)&&!q.c)q.p=Math.min(q.t,q.p+n)}
   function pf(a){
     const d=today(),es=(a.last_daily===d||a.last_daily===yday())?(a.streak||0):0,dd=a.last_daily===d?(((a.streak||1)-1)%7)+1:(es%7)+1;
-    return{name:a.name,cls:a.cls,job:a.job,hidden:a.hidden||null,hiddenOn:!!a.hiddenOn,level:a.level,xp:a.xp,need:xpNeed(a.level),gold:a.gold,kills:a.kills,
+    return{name:a.name,cls:a.cls,job:a.job,hidden:a.hidden||null,hiddenOn:!!a.hiddenOn,hq:a.hq?{hid:a.hq.hid,s:a.hq.s,p:a.hq.p}:null,xpd:(a.xpp&&a.xpp.d===today())?a.xpp.n:0,level:a.level,xp:a.xp,need:xpNeed(a.level),gold:a.gold,kills:a.kills,
       duel:{w:0,l:0,pt:0},
       quest:JSON.parse(JSON.stringify(qsEnsure(a))),semi:a.name===LOCAL_SEMI,admin:a.name===LOCAL_GM,daily:{ready:a.last_daily!==d,streak:es,day:dd},gather:{xp:a.gat_xp||0,lv:gatLvOf(a.gat_xp||0)},perks:(()=>{const k=Object.assign({a:0,h:0,c:0},a.perks||{});k.pts=Math.max(0,a.level-1-k.a-k.h-k.c);return k})(),dq:JSON.parse(JSON.stringify(dqEnsure(a))),
       items:db.items.filter(i=>i.owner===a.name&&!i.gone).map(i=>({id:i.id,kind:i.kind,base:i.base,enh:i.enh,ench:i.ench,qty:i.qty,eq:i.eq,listed:i.listed,rune:i.rune||null}))};
@@ -2039,15 +2056,16 @@ const LocalAPI=(()=>{
     },
     login(name,pass){rd();seedMarket();const a=db.acc[name];if(!a||a.pass!==pass)E('BAD_LOGIN');a.token='t'+Math.random().toString(36).slice(2);wr();return{token:a.token,profile:pf(a)}},
     load(n,t){rd();return pf(auth(n,t))},
+    board(n,t){rd();auth(n,t);const d=today();return{dg:boostDg(d),mult:XP_BOOST.mult,minLv:XP_BOOST.minLv,day:d}},
     ping(n,t){rd();const a=db.acc[n];return !!a&&a.token===t},
     claim(n,t,kills){
-      rd();const a=auth(n,t);const night=isNightL(),nm=night?1.3:1;const mc=[0,0,0,0,0,0,0,0,0,0,0];let cores=0;let tk=Math.min(80,(a.tokens==null?60:a.tokens)+(Date.now()-(a.ts||Date.now()))/1000*2.5);let gx=0,xx=0,got=0;const drops=[];
+      rd();const a=auth(n,t);const night=isNightL(),nm=night?1.3:1;const mc=[0,0,0,0,0,0,0,0,0,0,0];let cores=0;let tk=Math.min(80,(a.tokens==null?60:a.tokens)+(Date.now()-(a.ts||Date.now()))/1000*2.5);let gx=0,xx=0,got=0,boosted=false;const drops=[];
       if(!a.gq_ts||Date.now()-a.gq_ts>30*60e3){a.gq_n=0;a.gq_ts=Date.now()}
       const zc=[0,0,0,0,0,0,0,0,0,0,0],ze=zc.slice();let ec=0;
       for(const k of kills||[]){
         let zz=clamp(k.z|0||1,1,10);if(zz===10&&a.level<89)zz=9;const z=zz,el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
         const lo=[1,8,16,26,40,60,70,78,88,99][z-1],hi=[10,18,28,42,62,72,80,89,99,110][z-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
-        tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;xx+=Math.floor(nn*(6+ml*4)*(el?6:1)*nm);gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm);
+        tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
         for(let i=0;i<nn;i++){if(el){mc[mz]+=2+Math.floor(rnd01()*3);if(rnd01()<.25)cores++}else if(rnd01()<.25)mc[mz]++}
@@ -2063,11 +2081,11 @@ const LocalAPI=(()=>{
       if(n!==LOCAL_SEMI){for(let i=1;i<=10;i++)if(mc[i]>0){give(n,'mat','m'+i,mc[i]);drops.push({kind:'mat',base:'m'+i,qty:mc[i]})}
         if(cores>0){give(n,'mat','core',cores);drops.push({kind:'mat',base:'core',qty:cores})}}
       a.tokens=tk;a.ts=Date.now();a.gold+=gx;a.kills+=got;
-      if(got>0){dqProg(a,'any',0,got);for(let i=1;i<=10;i++)if(zc[i]>0)dqProg(a,'zone',i,zc[i]);if(ec>0)dqProg(a,'elite',0,ec)}
+      if(got>0){dqProg(a,'any',0,got);for(let i=1;i<=10;i++)if(zc[i]>0)dqProg(a,'zone',i,zc[i]);if(ec>0)dqProg(a,'elite',0,ec);for(let i=1;i<=10;i++)if(zc[i]>0)hqProg(a,'zone',i,null,zc[i]);if(ec>0)hqProg(a,'elite',0,null,ec)}
       if(got>0&&a.level>=75)for(const q of bountyEnsure(a).list)q.prog=Math.min(q.need,q.prog+(q.zone?(q.elite?ze[q.zone]:zc[q.zone]):ze[8]+ze[9]+ze[10]));
       applyXp(a,xx);wr();
       if(n===LOCAL_SEMI)drops.length=0;
-      return{gold:gx,xp:xx,n:got,drops,night,profile:pf(a)};
+      return{gold:gx,xp:xx,n:got,drops,night,boost:boosted,profile:pf(a)};
     },
     quest(n,t,line,act){
       rd();const a=auth(n,t),q=qsEnsure(a),s=q[line];if(!s||(act!=='accept'&&act!=='claim'))E('BAD_ARGS');
@@ -2145,8 +2163,9 @@ const LocalAPI=(()=>{
       }
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
-      if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
-      wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
+      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xp1',xn);rw.push({t:'potion',base:'xp1',n:xn})}}
+      if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&!a.hq&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
+      hqProg(a,'dungeon',0,dg,1);wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
     },
     wbSync(n,t,dmg){
@@ -2168,6 +2187,7 @@ const LocalAPI=(()=>{
       const b=w.t[me.tier];if(b.hp>0||me.dmg<Math.floor(b.max/100))E('NO_RUN');me.claimed=true;
       const rk=1+Object.values(w.m).filter(x=>x.tier===me.tier&&x.dmg>me.dmg).length,hi=me.tier===2,rw=[];
       const gd=(hi?[120000,80000,60000,50000,40000]:[15000,10000,8000,6000,5000])[Math.min(rk,5)-1];a.gold+=gd;rw.push({t:'gold',n:gd});
+      if(a.level<99&&n!==LOCAL_SEMI){const xv=Math.floor(xpNeed(a.level)*[.15,.12,.10,.08,.06][Math.min(rk,5)-1]*(hi?1:.5));applyXp(a,xv);rw.push({t:'xp',n:xv})}
       if(n!==LOCAL_SEMI){
         const pot=hi?'hp3':'hp2',pn=hi?10:5;give(n,'potion',pot,pn);rw.push({t:'potion',base:pot,n:pn});
         if(hi)for(let i=0;i<2;i++){const er=REGION_RUNE[Math.floor(rnd01()*9)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
@@ -2245,8 +2265,13 @@ const LocalAPI=(()=>{
       wr();return pf(a);
     },
     usePotion(n,t,base){
-      rd();const a=auth(n,t);if(base==='rr'||base==='er'||base==='wr'||String(base).startsWith('hc_'))E('BAD_ARGS');const it=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base===base&&!i.listed&&!i.gone&&i.qty>0);if(!it)E('NO_POTION');
-      it.qty--;if(it.qty<=0)it.gone=true;if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,profile:pf(a)};
+      rd();const a=auth(n,t);if(base==='rr'||base==='er'||base==='wr'||String(base).startsWith('hc_'))E('BAD_ARGS');
+      const isx=/^xp[1-3]$/.test(base);let used=0,gain=0;
+      if(isx){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL');used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
+      const it=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base===base&&!i.listed&&!i.gone&&i.qty>0);if(!it)E('NO_POTION');
+      it.qty--;if(it.qty<=0)it.gone=true;
+      if(isx){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);a.xpp={d:today(),n:used+1}}
+      else if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,xp:gain,profile:pf(a)};
     },
     enhance(n,t,id){semiLock(n);
       rd();const a=auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&(i.kind==='weapon'||i.kind==='armor')&&!i.gone);if(!it||it.listed)E('BAD_ITEM');
@@ -2306,9 +2331,13 @@ const LocalAPI=(()=>{
       give(n,'weapon',a.cls+'_1',1).eq=true;give(n,'potion','hp1',5);wr();return pf(a);
     },
     hiddenLearn(n,t,id){
-      rd();const a=auth(n,t);if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level<HIDDEN_LV)E('LOW_LEVEL');if(a.hidden)E('HAS_HIDDEN');
+      rd();const a=auth(n,t);if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level<HIDDEN_LV)E('LOW_LEVEL');if(a.hidden||a.hq)E('HAS_HIDDEN');
       const it=db.items.find(i=>i.id===id&&i.owner===n&&!i.gone&&!i.listed&&isBound(i));if(!it)E('BAD_ITEM');
-      const hid=POTIONS[it.base].hid;dropScrolls(n);a.hidden=hid;a.hiddenOn=true;a.hiddenAt=Date.now();wr();return pf(a);
+      const hid=POTIONS[it.base].hid;dropScrolls(n);a.hq={hid,s:0,p:0};wr();return pf(a);
+    },
+    hiddenFinish(n,t){
+      rd();const a=auth(n,t);if(!a.hq)E('BAD_ARGS');if(a.hidden)E('HAS_HIDDEN');if(a.hq.s<HTRIAL[a.hq.hid].steps.length)E('NOT_READY');
+      a.hidden=a.hq.hid;a.hiddenOn=true;a.hiddenAt=Date.now();a.hq=null;wr();return pf(a);
     },
     hiddenSwap(n,t,on){
       rd();const a=auth(n,t);if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(!a.hidden)E('BAD_ARGS');if(!!a.hiddenOn===!!on)return pf(a);
@@ -2352,7 +2381,7 @@ const LocalAPI=(()=>{
 })();
 
 /* ---------- unified client wrapper ---------- */
-const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant_v2',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
+const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',board:'rw_board',hiddenFinish:'rw_hidden_finish',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant_v2',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
   aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set_qty',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmItem:'rw_gm_item',gmCutscene:'rw_gm_cutscene',gmPendingSet:'rw_gm_pending_set',gmPendingClear:'rw_gm_pending_clear',cutTake:'rw_cut_take',box:'rw_box',towerAct:'rw_tower_act',bountyAct:'rw_bounty_act',chatSend:'rw_chat_send',chatSince:'rw_chat_since',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
 const ARGS={
   duelLose:a=>({p_winner:a[0],p_id:a[1]}),
@@ -2360,7 +2389,7 @@ const ARGS={
   enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1],p_ward:!!a[2]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
   aucCancel:a=>({p_id:a[0]}),aucBuy:a=>({p_id:a[0]}),tradeOpen:a=>({p_target:a[0]}),tradeGet:a=>({p_id:a[0]}),tradeSet:a=>({p_id:a[0],p_gold:a[1],p_items:a[2],p_qty:a[3]||{}}),
   tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmPendingSet:a=>({p_target:a[0],p_dg:a[1],p_items:a[2]}),gmPendingClear:a=>({p_target:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmItem:a=>({p_kind:a[0],p_base:a[1],p_qty:a[2],p_enh:a[3]}),gmCutscene:a=>({p_target:a[0],p_kind:a[1]}),cutTake:()=>({}),box:a=>({p_kind:a[0],p_qty:a[1]}),towerAct:a=>({p_act:a[0],p_floor:a[1]}),bountyAct:a=>({p_claim:a[0]}),chatSend:a=>({p_msg:a[0],p_ch:a[1],p_party:a[2],p_mid:a[3]}),chatSince:a=>({p_secs:a[0],p_party:a[1]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
-  hiddenLearn:a=>({p_item:a[0]}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})
+  hiddenLearn:a=>({p_item:a[0]}),hiddenFinish:()=>({}),board:()=>({}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})
 };
 const API={
   async probe(){
@@ -4317,6 +4346,12 @@ function usePotionKey(base){
   if(pd.kind==='restore'){openRestore();return}
   if(pd.kind==='wrestore'){openWeaponRestore();return}
   if(pd.kind==='erestore'){openEnchRestore();return}
+  if(pd.kind==='xp'){
+    if(SES.pf.semi){UI.toast(errKo('SEMI_LOCKED'));return}
+    if(SES.pf.level>=99){UI.toast(errKo('MAX_LEVEL'));return}
+    const lv=SES.pf.level;
+    API.call('usePotion',base).then(r=>{if(r&&r.xp){dmgNum(P.x,3,P.z,'+'+fmtN(r.xp)+' XP','xp');sfx('level');shockRing(P.x,P.z,3,0x7dffa8,.6)}if(SES.pf.level>lv)onLevelUp();UI.refreshHud();UI.afterProfile&&UI.afterProfile()}).catch(e=>UI.toast(errKo(e.message)));
+    return}
   if(pd.kind==='hp'){if(P.pot.hp>0)return;if(P.hp>=S.maxHp){UI.toast('체력이 가득 찼습니다');return}P.pot.hp=2.5;healP(Math.round(S.maxHp*pd.pct));sfx('level')}
   else{const k=base;if(P.pot[k]>0){UI.toast('이미 효과가 적용 중입니다');return}P.pot[k]=30;dmgNum(P.x,3,P.z,pd.name,'info');sfx('card');burst(P.x,1,P.z,16,0xffffff,5,.5,2)}
   it.qty--;if(it.qty<=0)SES.pf.items=SES.pf.items.filter(i=>i!==it);
@@ -4466,17 +4501,19 @@ function registerKill(m){
   if(TEST.on||TW.on){comboHit(m);return}
   /* elite-only dungeons: an elite counts as 3 normal kills, so rewards stay about what the old crowds gave */
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
-  const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0);KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
+  const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0)+'|'+(DG.on?DG.id:'');KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
   if(m.golden){UI.feedText('황금 슬라임 처치! 골드가 쏟아집니다','#ffd24a');shockRing(m.x,m.z,5,0xffd24a,.6);for(let i=0;i<40;i++)emit(m.x,1,m.z,rnd(-7,7),rnd(5,13),rnd(-7,7),1.1,0xffd24a,22);sfx('level')}
-  const gold=Math.floor((2+m.ml*1.6)*(el?5:1))*w,xp=(6+m.ml*4)*(el?6:1)*w;
+  const gold=Math.floor((2+m.ml*1.6)*(el?5:1))*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=(6+m.ml*4)*(el?6:1)*w*bst;
   dmgNum(m.x,m.r*1.5+2.2,m.z,'+'+fmtN(xp)+' XP','xp');
   const n=Math.min(8,Math.ceil(gold/6));for(let i=0;i<n;i++)emit(m.x,1,m.z,rnd(-4,4),rnd(4,9),rnd(-4,4),.8,0xffd24a,22);
   if(KBn>=12)flushKills();
 }
+/* is the daily XP boost running for the dungeon the player is in right now? */
+function xpBoostOn(){return !!(DG.on&&BOARD.dg&&DG.id===BOARD.dg&&SES.pf&&SES.pf.level>=XP_BOOST.minLv&&!SES.pf.semi)}
 async function flushKills(){
   if(TEST.on)return;
   if(claiming||!KBn||!SES.token)return;
-  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',n:KB[k]})}
+  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',d:p[4]||'',n:KB[k]})}
   for(const k in KB)delete KB[k];KBn=0;claiming=true;KBt=0;
   const before=SES.pf.level;
   try{
@@ -5913,7 +5950,7 @@ Object.assign(ICONS,{
 const HJOBS={};
 for(const k in HIDDEN){const h=HIDDEN[k],id='h_'+k;
   HJOBS[id]={name:h.name,tier:3,hid:k,m:h.m,desc:h.story};
-  POTIONS[h.item]={name:h.itemName,kind:'hidden',price:0,col:h.col,hid:k,desc:'Lv.'+HIDDEN_LV+'에 사용하면 히든 클래스 '+h.name+'(으)로 전직합니다. 거래·판매할 수 없습니다.'};
+  POTIONS[h.item]={name:h.itemName,kind:'hidden',price:0,col:h.col,hid:k,desc:'Lv.'+HIDDEN_LV+'에 사용하면 전직 시련을 시작하고, 시련을 마치면 히든 클래스 '+h.name+'(으)로 전직합니다. 거래·판매할 수 없습니다.'};
   JOB_COL[id]=parseInt(h.col.slice(1),16);
 }
 const jobDef=id=>HJOBS[id]||JOBS[id];
@@ -6265,6 +6302,7 @@ async function hidCall(method,arg,msg){
 function openHidden(){
   UI.page('히든 클래스',()=>{
     const pf=SES.pf,h=HIDDEN[pf.hidden];
+    if(!h&&pf.hq&&HTRIAL[pf.hq.hid])return hqPanel(pf);
     if(!h)return '<div class="card">히든 클래스가 없습니다.<div class="dim" style="margin-top:6px">Lv.'+HIDDEN_LV+'에 천공의 성역 던전 보상에서 아주 드물게 전직서를 얻습니다.</div></div>';
     const on=!!hidOn(pf);
     let s='<div class="card"><div class="row sp"><b style="font-size:18px;color:'+h.col+'">'+h.name+'</b><span class="dim">'+(on?'사용 중':'원래 직업 사용 중')+'</span></div><div class="dim" style="margin:4px 0">'+h.story+'</div><div style="font-size:12px">'
@@ -6274,25 +6312,53 @@ function openHidden(){
     s+='<div class="row sp" style="margin-top:10px;gap:8px"><button class="btn" data-a="hswap">'+(on?JOBS[pf.job].name+'(으)로 돌아가기':h.name+'(으)로 바꾸기')+'</button><button class="btn sm sec" data-a="hdrop">히든 클래스 포기</button></div>';
     return s;
   });
+  UI.handlers.hqfinish=hqFinish;
   UI.handlers.hswap=async()=>{if(await hidCall('hiddenSwap',!hidOn(SES.pf),'직업을 바꿨습니다'))UI.rerender()};
   UI.handlers.hdrop=async()=>{const h=HIDDEN[SES.pf.hidden];if(!h)return;
     if(!(await UI.confirm(h.name+'을(를) 포기할까요?\n다시 얻으려면 확률을 뚫어 전직서를 새로 얻어야 합니다.')))return;
     if(await hidCall('hiddenDrop',undefined,'히든 클래스를 포기했습니다'))UI.rerender()};
 }
+/* ---------- hidden class trial: scroll at Lv.99, then the matching quest, then the class ---------- */
+const hqSteps=pf=>pf.hq&&HTRIAL[pf.hq.hid]?HTRIAL[pf.hq.hid].steps:[];
+const hqDone=pf=>!!pf.hq&&pf.hq.s>=hqSteps(pf).length;
+function hqPanel(pf){
+  const q=HTRIAL[pf.hq.hid],hd=HIDDEN[pf.hq.hid],st=q.steps,done=hqDone(pf);
+  let h='<div class="card" style="border-color:'+hd.col+'"><b style="font-size:18px;color:'+hd.col+'">'+q.name+'</b><div class="dim" style="margin:4px 0 8px">전직서의 힘이 시험을 요구합니다. 모두 마치면 '+hd.name+'(으)로 전직합니다.</div>';
+  st.forEach((s,i)=>{
+    const cur=i===pf.hq.s&&!done,fin=i<pf.hq.s||done,p=cur?pf.hq.p:fin?s.t:0;
+    h+='<div style="margin-bottom:8px;opacity:'+(fin||cur?1:.45)+'"><div class="row sp"><b>'+(i+1)+'. '+s.txt+' '+s.t+(s.k==='dungeon'?'회':'마리')+'</b><span class="'+(fin?'grn':'dim')+'">'+(fin?'완료':p+' / '+s.t)+'</span></div><div class="qbar"><i style="width:'+Math.min(100,p/s.t*100)+'%"></i></div></div>';
+  });
+  h+='<div style="text-align:right;margin-top:8px"><button class="btn" data-a="hqfinish" '+(done?'':'disabled')+'>'+(done?hd.name+'(으)로 전직':'시련 진행 중')+'</button></div></div>';
+  return h;
+}
+let _hqSeen=null;
+/* tell the player when a trial step is finished */
+function hqWatch(){
+  const pf=SES.pf;if(!pf||!pf.hq){_hqSeen=null;return}
+  const k=pf.hq.hid+':'+pf.hq.s;
+  if(_hqSeen!==null&&_hqSeen!==k){UI.toast(hqDone(pf)?HTRIAL[pf.hq.hid].name+' 완료! 히든 클래스 창에서 전직하세요':HTRIAL[pf.hq.hid].name+' 다음 단계로!',3600);sfx('level')}
+  _hqSeen=k;
+}
+async function hqFinish(){
+  const pf=SES.pf;if(!hqDone(pf))return;
+  const hd=HIDDEN[pf.hq.hid];
+  if(await hidCall('hiddenFinish',undefined,hd.name+'(으)로 히든 전직!')){UI.rerender&&UI.rerender()}
+}
 async function hidLearn(itemId){
   const it=myItems().find(i=>i.id===+itemId),h=it&&isBound(it)&&HIDDEN[POTIONS[it.base].hid];if(!h)return;
   if(SES.pf.semi)return UI.toast('이 계정은 히든 클래스를 쓸 수 없습니다');
   if(SES.pf.level<HIDDEN_LV)return UI.toast('Lv.'+HIDDEN_LV+'부터 사용할 수 있습니다');
-  if(SES.pf.hidden)return UI.toast('히든 클래스는 하나만 가질 수 있습니다. 먼저 포기하세요');
-  if(!(await UI.confirm(h.itemName+'을(를) 사용해 '+h.name+'(으)로 히든 전직할까요?')))return;
-  if(await hidCall('hiddenLearn',it.id,h.name+'(으)로 히든 전직!'))UI.close();
+  if(SES.pf.hidden||SES.pf.hq)return UI.toast('히든 클래스는 하나만 가질 수 있습니다. 먼저 포기하세요');
+  if(!(await UI.confirm(h.itemName+'을(를) 사용할까요?\n전직 시련 「'+HTRIAL[POTIONS[it.base].hid].name+'」이 시작됩니다. 시련을 마치면 '+h.name+'(으)로 전직합니다.')))return;
+  if(await hidCall('hiddenLearn',it.id,'전직 시련 「'+HTRIAL[POTIONS[it.base].hid].name+'」 시작!')){UI.close();setTimeout(openHidden,300)}
 }
 /* a menu button that only appears once there is a hidden class */
 function hidHud(){
   const on=SES.pf&&HIDDEN[hidOn(SES.pf)];
   for(const k of['q','e','r','f'])for(const p of['sk-','tb-']){const el=$(p+k);if(el)el.style.boxShadow=on?'0 0 12px '+on.col+', inset 0 0 10px '+on.col:''}
   const box=$('menu');if(!box)return;let b=hidHud.b;
-  const h=SES.pf&&HIDDEN[SES.pf.hidden];
+  const h=SES.pf&&(HIDDEN[SES.pf.hidden]||(SES.pf.hq&&HTRIAL[SES.pf.hq.hid]?{name:'전직 시련',col:'#ffd24a'}:null));
+  hqWatch();
   if(!b){if(!h)return;b=hidHud.b=document.createElement('button');b.className='mbtn';b.id='hidbtn';b.onclick=()=>openHidden();b.style.cssText='font-weight:800;padding:6px 10px;border-radius:10px;border:1px solid;background:#1c2136;cursor:pointer;pointer-events:auto';box.appendChild(b)}
   b.style.display=h?'':'none';if(h){b.style.color=b.style.borderColor=h.col;b.textContent=h.name}
 }
@@ -6482,6 +6548,15 @@ function dgBuildPortals(){
       BX(.8,.1,.1,M(0x7a5a3a),-1,2.4,.2,g);BX(1.2,.08,.08,M(0x7a5a3a),.2,2.9,.2,g);
       const gl=glow(0xffd88a,2.2,.5);gl.position.set(0,3.6,.6);g.add(gl);addObst(0,-10,1.6);
       DGP.push({kind:'map',name:'마을 지도',x:0,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('마을 지도','st')})}
+    // event board next to the map: today's XP boost dungeon
+    {const g=grp(6.6,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
+      for(const sx of[-1.3,1.3])CY(.13,.15,3,wood,sx,1.5,0,g,6);
+      BX(3.4,2.1,.18,M(0x23324a),0,2.5,0,g);BX(3.0,1.7,.1,M(0xf0e3b8),0,2.5,.12,g);
+      BX(2.6,.32,.08,M(0xd9a21e,{metalness:.4}),0,3.1,.2,g);
+      for(const[x,y]of[[-.9,2.4],[.2,2.1],[.9,2.7]])BX(.55,.42,.05,M(0xfff8dc),x,y,.2,g);
+      const st=EM(0xffd24a,1.6);SP(.18,st,0,3.75,.1,g,6,5);SP(.12,st,-.5,3.65,.1,g,6,5);SP(.12,st,.5,3.65,.1,g,6,5);
+      const gl=glow(0x7dffa8,2.4,.5);gl.position.set(0,3.9,.6);g.add(gl);addObst(6.6,-10,1.4);
+      DGP.push({kind:'board',name:'이벤트 게시판',x:6.6,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('이벤트 게시판','st')})}
   }catch(e){console.error('portals',e)}
 }
 
@@ -6711,6 +6786,7 @@ function dgBossAI(m,dt,dx,dz,d){
 /* ---------- entering / leaving ---------- */
 function dgEnter(id){
   const def=DGDEF[id],A=dgBuildArena();
+  if(BOARD.dg===id&&SES.pf&&SES.pf.level>=XP_BOOST.minLv&&!SES.pf.semi)setTimeout(()=>UI.toast('오늘의 경험치 부스트 던전! 처치 경험치 x'+XP_BOOST.mult,3600),600);
   if(GUIDE.id)guideStop();
   DG.on=true;DG.id=id;DG.zone=Object.assign({},ZONES[def.zid],{name:def.name,lo:def.need,hi:def.need+12});
   DG.ph='intro';DG.pt=3.5;DG.t=0;DG.wave=0;DG.sub=0;DG.p2=false;DG.dmg={};DG.deaths=0;DG.boss=null;DG.res=null;DG.begin=Date.now();DG.alive=0;DG.bh=100;DG.lastSt=0;
@@ -6846,6 +6922,7 @@ async function dgOnEnd(st){
 }
 function dgRwText(r){
   if(r.t==='gold')return '골드 +'+fmtN(r.n);
+  if(r.t==='xp')return '경험치 +'+fmtN(r.n);
   if(r.t==='hidden')return '히든 · '+(POTIONS[r.base]?POTIONS[r.base].name:r.base);
   if(r.t==='weapon')return '무기 · '+wName(r.base);
   if(r.t==='potion')return (POTIONS[r.base]?POTIONS[r.base].name:r.base)+' x'+r.n;
@@ -6856,6 +6933,7 @@ function dgRwText(r){
 function dgRwCard(r){
   let col='#ffd24a',ico=ic('star',col,26),nm='',sub='';
   if(r.t==='gold'){nm=fmtN(r.n)+' G';sub='골드'}
+  else if(r.t==='xp'){col='#7dffa8';ico=ic('star',col,26);nm='+'+fmtN(r.n)+' XP';sub='경험치'}
   else if(r.t==='hidden'){const p=POTIONS[r.base]||{};col=p.col||'#ffd24a';ico=ic('star',col,26);nm=p.name||r.base;sub='히든 전직서'}
   else if(r.t==='weapon'){col=gcol(r.base);ico=ic(WICON[wCls(r.base)],col,26);nm=wName(r.base);sub='무기'}
   else if(r.t==='potion'){const p=POTIONS[r.base]||{};col=p.col||'#ff5a6a';ico=ic('potion',col,26);nm=(p.name||r.base)+' x'+r.n;sub='물약'}
@@ -6984,7 +7062,7 @@ function dgUpdate(dt){
   if(DGP.length&&!DG.on){
     for(const p of DGP){
       const near=d2(p.x,p.z,P.x,P.z)<70*70;
-      if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z)}else if(p.label.el)p.label.el.style.display='none';
+      if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z);if(p.kind==='portal'&&p.label.el){const tx=DGDEF[p.dg].name+(BOARD.dg===p.dg?' ★경험치 x'+XP_BOOST.mult:'');if(p._tx!==tx){p._tx=tx;p.label.el.textContent=tx}}}else if(p.label.el)p.label.el.style.display='none';
     }
   }
   else if(DG.on)for(const p of DGP)if(p.label.el)p.label.el.style.display='none';   // world portal name tags must not show inside
@@ -7070,6 +7148,30 @@ function guideUpdate(dt){
 }
 
 /* ---------- town map ---------- */
+/* ---------- event board: today's XP boost dungeon ---------- */
+const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+async function loadBoard(){
+  try{const r=await API.call('board');BOARD.dg=r.dg;BOARD.day=r.day;if(r.mult)XP_BOOST.mult=r.mult;if(r.minLv)XP_BOOST.minLv=r.minLv}catch(e){}
+}
+function openBoard(){
+  let loaded=false;
+  UI.page('이벤트 게시판',()=>{
+    const pf=SES.pf,id=BOARD.dg,def=id&&DGDEF[id];
+    let h='<div class="dim" style="margin-bottom:8px">매일 새벽 0시(한국 시간)에 바뀝니다.</div>';
+    if(!def)return h+'<div class="card">'+(loaded?'오늘의 정보를 불러오지 못했습니다.':'불러오는 중…')+'</div>';
+    const can=pf.level>=def.need||pf.level>=50,ok=pf.level>=XP_BOOST.minLv;
+    h+='<div class="card" style="border-color:#7dffa8"><div class="row sp"><b style="font-size:17px;color:#7dffa8">오늘의 경험치 부스트 던전</b><span class="gold">경험치 x'+XP_BOOST.mult+'</span></div>'
+      +'<div style="font-size:20px;font-weight:800;margin:8px 0;color:#'+def.ring.toString(16).padStart(6,'0')+'">'+def.name+'</div>'
+      +'<div class="dim" style="font-size:12px">Lv.'+XP_BOOST.minLv+' 이상만 적용 · 던전 안에서 몬스터를 처치하면 경험치 x'+XP_BOOST.mult+'<br>클리어하면 경험치 물약(소) 2개를 반드시 받습니다 (Lv.99 제외)</div>'
+      +'<div style="margin-top:8px" class="'+(ok?'grn':'red')+'">'+(ok?(can?'지금 입장할 수 있습니다':'입장 레벨 Lv.'+def.need+' (Lv.50부터는 모든 던전에 들어갈 수 있습니다)'):'Lv.'+XP_BOOST.minLv+'부터 적용됩니다')+'</div>'
+      +'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="bdguide">길 안내</button></div></div>';
+    h+='<div class="card"><b>경험치 물약</b><div class="dim" style="font-size:12px;margin-top:4px">상점에서 구입하거나 던전 클리어로 얻습니다. 오늘 사용 '+(pf.xpd||0)+' / '+XP_BOOST.xpPotionDay+'개</div></div>';
+    h+='<div class="card"><b>월드 보스</b><div class="dim" style="font-size:12px;margin-top:4px">처치에 기여하면 순위별로 경험치를 받습니다.</div></div>';
+    return h;
+  });
+  UI.handlers.bdguide=()=>{if(BOARD.dg){UI.close();guideToggle(BOARD.dg)}};
+  loadBoard().then(()=>{loaded=true;if(UI.rerender)UI.rerender()});
+}
 function openMap(){
   UI.handlers.guide=id=>{guideToggle(id);if(UI.rerender)UI.rerender();drawBigMap()};
   UI.page('지도',()=>'<div style="text-align:center"><canvas id="bigmap" width="720" height="720" style="width:100%;max-width:560px;border-radius:10px;border:1px solid #444"></canvas></div><div id="mapl" style="margin-top:8px;font-size:13px;line-height:1.7"></div>');
@@ -7536,8 +7638,9 @@ async function wbSync(){
 async function wbClaim(){
   WB.claiming=true;
   try{
-    const r=await API.call('wbClaim');
+    WB.lv0=SES.pf.level;const r=await API.call('wbClaim');
     if(WB.st)WB.st.claimed=true;
+    if(r.profile&&P&&SES.pf.level>(WB.lv0||SES.pf.level))onLevelUp();
     derive();UI.refreshHud();sfx('level');
     const st=WB.st||{top:[]};
     UI.page('월드 보스 처치!',()=>'<div id="dgres" style="--mc:#ffd24a"><div class="rk"><b>'+r.rank+'</b><div>'+(r.rank===1?'기여도 1위! 최고의 활약':r.rank+'위 · 수고하셨습니다')+'</div></div><div class="rw">'+(r.rewards||[]).map(dgRwCard).join('')+'</div><div class="dim" style="margin:12px 0 4px;text-align:center">기여도 순위</div>'+(st.top||[]).map(x=>'<div class="sr'+(x[0]===SES.name?' me':'')+'"><span>'+esc(x[0])+'</span><span>'+fmtN(x[1])+'</span></div>').join('')+'</div>');
@@ -7872,7 +7975,7 @@ function openShop(){
     const pf=SES.pf;let h='<div class="row sp" style="margin-bottom:8px"><div class="tabs" style="margin:0"><div class="tab '+(tab==='buy'?'on':'')+'" data-a="stab" data-v="buy">구매</div><div class="tab '+(tab==='box'?'on':'')+'" data-a="stab" data-v="box">상자</div><div class="tab '+(tab==='armor'?'on':'')+'" data-a="stab" data-v="armor">방어구</div><div class="tab '+(tab==='sell'?'on':'')+'" data-a="stab" data-v="sell">판매</div></div><span class="gold">'+fmtG(pf.gold)+'</span></div>';
     if(tab==='buy'){
       h+='<div class="row" style="margin-bottom:6px"><span class="dim">수량</span>'+[1,5,10,20].map(n=>'<button class="btn sm '+(qty===n?'':'sec')+'" data-a="sqty" data-v="'+n+'">'+n+'</button>').join('')+'</div><div class="list" style="max-height:56vh">';
-      for(const b of [...POTION_ORDER,'tp','rr','er','wr','ward']){const p=POTIONS[b];const m=b==='ward'?5:1;h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty*m)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty*m?'disabled':'')+'>구매</button></div></div>'}
+      for(const b of [...POTION_ORDER,'xp1','xp2','xp3','tp','rr','er','wr','ward']){const p=POTIONS[b];const m=b==='ward'?5:1;h+='<div class="item" style="--tc:'+p.col+'">'+ico(ic('potion',p.col,26),p.col)+'<div><div class="nm">'+p.name+'</div><div class="sub">'+(p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc)+'</div></div><div class="rt"><div class="gold">'+fmtG(p.price*qty*m)+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<p.price*qty*m?'disabled':'')+'>구매</button></div></div>'}
       for(const t of[2,3,4])for(let ty=0;ty<3;ty++){const b=pf.cls+'_'+t+(ty?'_'+ty:'');h+='<div class="item" style="--tc:'+TIER_COL[t-1]+'">'+ico(ic(WICON[pf.cls],TIER_COL[t-1],26),TIER_COL[t-1])+'<div><div class="nm" style="color:'+TIER_COL[t-1]+'">'+wName(b)+'</div><div class="sub">공격력 '+WATK[t-1]+' · '+WTMOD[ty].n+' · '+KCLS[pf.cls]+' 전용</div></div><div class="rt"><div class="gold">'+fmtG(WVALUE[t-1])+'</div><button class="btn sm" data-a="buy" data-v="'+b+'" '+(pf.gold<WVALUE[t-1]?'disabled':'')+'>구매</button></div></div>'}
       h+='</div>';
     }else if(tab==='box'){
@@ -8176,7 +8279,7 @@ function nearNpc(){
 function interact(){
   if(UI.modal)return;const n=nearNpc();if(!n)return;
   flushKills();flushGather();
-  ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,quest:()=>openQuest(n.line)})[n.kind]();
+  ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,board:openBoard,quest:()=>openQuest(n.line)})[n.kind]();
 }
 
 /* ---------- key settings ---------- */
@@ -9392,7 +9495,7 @@ const GUARD_MS=100,GUARD_EVERY=1000;
 let guardTimer=0;
 // rewards not sent yet, frozen as text before the pause so later edits don't count
 function guardSnap(){
-  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',n:KB[k]})}
+  const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',d:p[4]||'',n:KB[k]})}
   return JSON.stringify({k:arr,w:Math.min(30,GAT.pend.weed),d:Math.min(30,GAT.pend.wood)});
 }
 // must run before GUARD.tripped is set: each call passes the block while it starts
@@ -9671,7 +9774,7 @@ function enterGame(){
   UI.feedText(SES.mode==='online'?'접속했습니다':'오프라인 모드 (이 기기에만 저장)','#9fc8ff');
   if(first)UI.toast(IS_TOUCH?'상점에서 물약을 구입하고, 필드로 나가 몬스터를 사냥하세요':'상점(E)에서 물약을 구입하고, 마을 밖으로 나가 사냥하세요',4200);
   if(!IS_TOUCH)canvas.focus();
-  dailyOnEnter();
+  dailyOnEnter();loadBoard();
   if(perkOf(SES.pf).pts>0)UI.toast('능력치 강화 포인트가 '+perkOf(SES.pf).pts+'개 있습니다 (왼쪽 위 프로필을 눌러 선택)',4200);
 }
 

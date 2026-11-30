@@ -38,6 +38,15 @@ function dgBuildPortals(){
       BX(.8,.1,.1,M(0x7a5a3a),-1,2.4,.2,g);BX(1.2,.08,.08,M(0x7a5a3a),.2,2.9,.2,g);
       const gl=glow(0xffd88a,2.2,.5);gl.position.set(0,3.6,.6);g.add(gl);addObst(0,-10,1.6);
       DGP.push({kind:'map',name:'마을 지도',x:0,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('마을 지도','st')})}
+    // event board next to the map: today's XP boost dungeon
+    {const g=grp(6.6,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
+      for(const sx of[-1.3,1.3])CY(.13,.15,3,wood,sx,1.5,0,g,6);
+      BX(3.4,2.1,.18,M(0x23324a),0,2.5,0,g);BX(3.0,1.7,.1,M(0xf0e3b8),0,2.5,.12,g);
+      BX(2.6,.32,.08,M(0xd9a21e,{metalness:.4}),0,3.1,.2,g);
+      for(const[x,y]of[[-.9,2.4],[.2,2.1],[.9,2.7]])BX(.55,.42,.05,M(0xfff8dc),x,y,.2,g);
+      const st=EM(0xffd24a,1.6);SP(.18,st,0,3.75,.1,g,6,5);SP(.12,st,-.5,3.65,.1,g,6,5);SP(.12,st,.5,3.65,.1,g,6,5);
+      const gl=glow(0x7dffa8,2.4,.5);gl.position.set(0,3.9,.6);g.add(gl);addObst(6.6,-10,1.4);
+      DGP.push({kind:'board',name:'이벤트 게시판',x:6.6,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('이벤트 게시판','st')})}
   }catch(e){console.error('portals',e)}
 }
 
@@ -267,6 +276,7 @@ function dgBossAI(m,dt,dx,dz,d){
 /* ---------- entering / leaving ---------- */
 function dgEnter(id){
   const def=DGDEF[id],A=dgBuildArena();
+  if(BOARD.dg===id&&SES.pf&&SES.pf.level>=XP_BOOST.minLv&&!SES.pf.semi)setTimeout(()=>UI.toast('오늘의 경험치 부스트 던전! 처치 경험치 x'+XP_BOOST.mult,3600),600);
   if(GUIDE.id)guideStop();
   DG.on=true;DG.id=id;DG.zone=Object.assign({},ZONES[def.zid],{name:def.name,lo:def.need,hi:def.need+12});
   DG.ph='intro';DG.pt=3.5;DG.t=0;DG.wave=0;DG.sub=0;DG.p2=false;DG.dmg={};DG.deaths=0;DG.boss=null;DG.res=null;DG.begin=Date.now();DG.alive=0;DG.bh=100;DG.lastSt=0;
@@ -402,6 +412,7 @@ async function dgOnEnd(st){
 }
 function dgRwText(r){
   if(r.t==='gold')return '골드 +'+fmtN(r.n);
+  if(r.t==='xp')return '경험치 +'+fmtN(r.n);
   if(r.t==='hidden')return '히든 · '+(POTIONS[r.base]?POTIONS[r.base].name:r.base);
   if(r.t==='weapon')return '무기 · '+wName(r.base);
   if(r.t==='potion')return (POTIONS[r.base]?POTIONS[r.base].name:r.base)+' x'+r.n;
@@ -412,6 +423,7 @@ function dgRwText(r){
 function dgRwCard(r){
   let col='#ffd24a',ico=ic('star',col,26),nm='',sub='';
   if(r.t==='gold'){nm=fmtN(r.n)+' G';sub='골드'}
+  else if(r.t==='xp'){col='#7dffa8';ico=ic('star',col,26);nm='+'+fmtN(r.n)+' XP';sub='경험치'}
   else if(r.t==='hidden'){const p=POTIONS[r.base]||{};col=p.col||'#ffd24a';ico=ic('star',col,26);nm=p.name||r.base;sub='히든 전직서'}
   else if(r.t==='weapon'){col=gcol(r.base);ico=ic(WICON[wCls(r.base)],col,26);nm=wName(r.base);sub='무기'}
   else if(r.t==='potion'){const p=POTIONS[r.base]||{};col=p.col||'#ff5a6a';ico=ic('potion',col,26);nm=(p.name||r.base)+' x'+r.n;sub='물약'}
@@ -540,7 +552,7 @@ function dgUpdate(dt){
   if(DGP.length&&!DG.on){
     for(const p of DGP){
       const near=d2(p.x,p.z,P.x,P.z)<70*70;
-      if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z)}else if(p.label.el)p.label.el.style.display='none';
+      if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z);if(p.kind==='portal'&&p.label.el){const tx=DGDEF[p.dg].name+(BOARD.dg===p.dg?' ★경험치 x'+XP_BOOST.mult:'');if(p._tx!==tx){p._tx=tx;p.label.el.textContent=tx}}}else if(p.label.el)p.label.el.style.display='none';
     }
   }
   else if(DG.on)for(const p of DGP)if(p.label.el)p.label.el.style.display='none';   // world portal name tags must not show inside
@@ -626,6 +638,30 @@ function guideUpdate(dt){
 }
 
 /* ---------- town map ---------- */
+/* ---------- event board: today's XP boost dungeon ---------- */
+const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+async function loadBoard(){
+  try{const r=await API.call('board');BOARD.dg=r.dg;BOARD.day=r.day;if(r.mult)XP_BOOST.mult=r.mult;if(r.minLv)XP_BOOST.minLv=r.minLv}catch(e){}
+}
+function openBoard(){
+  let loaded=false;
+  UI.page('이벤트 게시판',()=>{
+    const pf=SES.pf,id=BOARD.dg,def=id&&DGDEF[id];
+    let h='<div class="dim" style="margin-bottom:8px">매일 새벽 0시(한국 시간)에 바뀝니다.</div>';
+    if(!def)return h+'<div class="card">'+(loaded?'오늘의 정보를 불러오지 못했습니다.':'불러오는 중…')+'</div>';
+    const can=pf.level>=def.need||pf.level>=50,ok=pf.level>=XP_BOOST.minLv;
+    h+='<div class="card" style="border-color:#7dffa8"><div class="row sp"><b style="font-size:17px;color:#7dffa8">오늘의 경험치 부스트 던전</b><span class="gold">경험치 x'+XP_BOOST.mult+'</span></div>'
+      +'<div style="font-size:20px;font-weight:800;margin:8px 0;color:#'+def.ring.toString(16).padStart(6,'0')+'">'+def.name+'</div>'
+      +'<div class="dim" style="font-size:12px">Lv.'+XP_BOOST.minLv+' 이상만 적용 · 던전 안에서 몬스터를 처치하면 경험치 x'+XP_BOOST.mult+'<br>클리어하면 경험치 물약(소) 2개를 반드시 받습니다 (Lv.99 제외)</div>'
+      +'<div style="margin-top:8px" class="'+(ok?'grn':'red')+'">'+(ok?(can?'지금 입장할 수 있습니다':'입장 레벨 Lv.'+def.need+' (Lv.50부터는 모든 던전에 들어갈 수 있습니다)'):'Lv.'+XP_BOOST.minLv+'부터 적용됩니다')+'</div>'
+      +'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="bdguide">길 안내</button></div></div>';
+    h+='<div class="card"><b>경험치 물약</b><div class="dim" style="font-size:12px;margin-top:4px">상점에서 구입하거나 던전 클리어로 얻습니다. 오늘 사용 '+(pf.xpd||0)+' / '+XP_BOOST.xpPotionDay+'개</div></div>';
+    h+='<div class="card"><b>월드 보스</b><div class="dim" style="font-size:12px;margin-top:4px">처치에 기여하면 순위별로 경험치를 받습니다.</div></div>';
+    return h;
+  });
+  UI.handlers.bdguide=()=>{if(BOARD.dg){UI.close();guideToggle(BOARD.dg)}};
+  loadBoard().then(()=>{loaded=true;if(UI.rerender)UI.rerender()});
+}
 function openMap(){
   UI.handlers.guide=id=>{guideToggle(id);if(UI.rerender)UI.rerender();drawBigMap()};
   UI.page('지도',()=>'<div style="text-align:center"><canvas id="bigmap" width="720" height="720" style="width:100%;max-width:560px;border-radius:10px;border:1px solid #444"></canvas></div><div id="mapl" style="margin-top:8px;font-size:13px;line-height:1.7"></div>');

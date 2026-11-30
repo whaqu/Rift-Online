@@ -420,6 +420,12 @@ function usePotionKey(base){
   if(pd.kind==='restore'){openRestore();return}
   if(pd.kind==='wrestore'){openWeaponRestore();return}
   if(pd.kind==='erestore'){openEnchRestore();return}
+  if(pd.kind==='xp'){
+    if(SES.pf.semi){UI.toast(errKo('SEMI_LOCKED'));return}
+    if(SES.pf.level>=99){UI.toast(errKo('MAX_LEVEL'));return}
+    const lv=SES.pf.level;
+    API.call('usePotion',base).then(r=>{if(r&&r.xp){dmgNum(P.x,3,P.z,'+'+fmtN(r.xp)+' XP','xp');sfx('level');shockRing(P.x,P.z,3,0x7dffa8,.6)}if(SES.pf.level>lv)onLevelUp();UI.refreshHud();UI.afterProfile&&UI.afterProfile()}).catch(e=>UI.toast(errKo(e.message)));
+    return}
   if(pd.kind==='hp'){if(P.pot.hp>0)return;if(P.hp>=S.maxHp){UI.toast('체력이 가득 찼습니다');return}P.pot.hp=2.5;healP(Math.round(S.maxHp*pd.pct));sfx('level')}
   else{const k=base;if(P.pot[k]>0){UI.toast('이미 효과가 적용 중입니다');return}P.pot[k]=30;dmgNum(P.x,3,P.z,pd.name,'info');sfx('card');burst(P.x,1,P.z,16,0xffffff,5,.5,2)}
   it.qty--;if(it.qty<=0)SES.pf.items=SES.pf.items.filter(i=>i!==it);

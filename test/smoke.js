@@ -350,9 +350,33 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(await err(()=>g.API.call('sell',it,1))==='BOUND_ITEM','the scroll cannot be sold');
     T(await err(()=>g.API.call('equip',bow))==='WRONG_CLASS','a warrior cannot hold a bow');
     await up(d=>{d.acc[me].level=99});
-    await g.API.call('hiddenLearn',it);g.derive();g.buildPlayerModel();
-    T(g.SES.pf.hidden==='arch'&&g.curJob()==='h_arch'&&g.S.hidden==='arch','learning switches to the hidden class');
-    T(!g.SES.pf.items.some(i=>g.isBound(i)),'other scrolls vanish once a class is learned');
+    await g.API.call('hiddenLearn',it);
+    T(!g.SES.pf.hidden&&g.SES.pf.hq&&g.SES.pf.hq.hid==='arch'&&g.SES.pf.hq.s===0,'the scroll starts the trial, no class yet');
+    T(!g.SES.pf.items.some(i=>g.isBound(i)),'other scrolls vanish once the trial starts');
+    T(await err(()=>g.API.call('hiddenFinish'))==='NOT_READY','the trial must be finished first');
+    // trial progress: elite kills, then two sky dungeon clears
+    await g.API.call('claim',[{z:9,ml:95,e:true,g:false,n:20}]);
+    T(g.SES.pf.hq.s===0&&g.SES.pf.hq.p>0,'elite kills advance step 1 '+JSON.stringify(g.SES.pf.hq));
+    await up(d=>{d.acc[me].hq={hid:'arch',s:1,p:0}});
+    await g.API.call('dgBegin','sky',false);await up(d=>{d.acc[me].dgRun.ts-=20000});await g.API.call('dgEnd','sky',1);
+    T(g.SES.pf.hq.s===1&&g.SES.pf.hq.p===1,'a sky clear counts for step 2 '+JSON.stringify(g.SES.pf.hq));
+    await up(d=>{d.acc[me].hq={hid:'arch',s:2,p:0}});
+    await g.API.call('hiddenFinish');g.derive();g.buildPlayerModel();
+    T(g.SES.pf.hidden==='arch'&&!g.SES.pf.hq&&g.curJob()==='h_arch'&&g.S.hidden==='arch','finishing the trial grants the hidden class');
+    {  // daily XP boost + experience potions
+      const b=await g.API.call('board');
+      T(['crystal','storm','void','snow','desert','sky','abyss'].includes(b.dg)&&b.mult===3&&b.minLv===30,'board picks a 4th-tier-or-higher dungeon');
+      const r1=await g.API.call('claim',[{z:1,ml:10,e:false,g:false,d:'',n:5}]),r2=await g.API.call('claim',[{z:1,ml:10,e:false,g:false,d:b.dg,n:5}]),r3=await g.API.call('claim',[{z:1,ml:10,e:false,g:false,d:b.dg==='crystal'?'storm':'crystal',n:5}]);
+      T(r2.boost&&!r1.boost&&!r3.boost&&r2.xp===r1.xp*3&&r3.xp===r1.xp,'boost triples XP only in the boost dungeon: '+r1.xp+' '+r2.xp+' '+r3.xp);
+      await up(d=>{const a=d.acc[me];a.level=40;a.xp=0;a.hidden=null;a.hiddenOn=false;d.items.push({id:d.nid++,owner:me,kind:'potion',base:'xp1',enh:0,ench:[],qty:11,eq:false,listed:false,gone:false})});
+      const need=g.SES.pf.need,r4=await g.API.call('usePotion','xp1');
+      T(r4.xp===Math.floor(need*.04)&&g.SES.pf.xp===r4.xp,'xp potion gives 4% of the level '+r4.xp+' '+need);
+      for(let i=0;i<9;i++)await g.API.call('usePotion','xp1');
+      T(await err(()=>g.API.call('usePotion','xp1'))==='XP_LIMIT','xp potions are limited to 10 a day');
+      await up(d=>{d.acc[me].level=99});
+      T(await err(()=>g.API.call('usePotion','xp1'))==='MAX_LEVEL','no xp potions at Lv.99');
+      await up(d=>{const a=d.acc[me];a.level=99;a.hidden='arch';a.hiddenOn=true});
+    }
     await g.API.call('equip',bow);g.derive();g.buildPlayerModel();T(g.S.atkCls==='archer','any weapon, fighting the weapon\'s way');
     for(const k of Object.keys(g.HIDDEN)){
       await up(d=>{d.acc[me].hidden=k;d.acc[me].hiddenOn=true});g.derive();g.buildPlayerModel();

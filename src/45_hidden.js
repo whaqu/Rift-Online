@@ -53,7 +53,7 @@ Object.assign(ICONS,{
 const HJOBS={};
 for(const k in HIDDEN){const h=HIDDEN[k],id='h_'+k;
   HJOBS[id]={name:h.name,tier:3,hid:k,m:h.m,desc:h.story};
-  POTIONS[h.item]={name:h.itemName,kind:'hidden',price:0,col:h.col,hid:k,desc:'Lv.'+HIDDEN_LV+'에 사용하면 히든 클래스 '+h.name+'(으)로 전직합니다. 거래·판매할 수 없습니다.'};
+  POTIONS[h.item]={name:h.itemName,kind:'hidden',price:0,col:h.col,hid:k,desc:'Lv.'+HIDDEN_LV+'에 사용하면 전직 시련을 시작하고, 시련을 마치면 히든 클래스 '+h.name+'(으)로 전직합니다. 거래·판매할 수 없습니다.'};
   JOB_COL[id]=parseInt(h.col.slice(1),16);
 }
 const jobDef=id=>HJOBS[id]||JOBS[id];
@@ -405,6 +405,7 @@ async function hidCall(method,arg,msg){
 function openHidden(){
   UI.page('히든 클래스',()=>{
     const pf=SES.pf,h=HIDDEN[pf.hidden];
+    if(!h&&pf.hq&&HTRIAL[pf.hq.hid])return hqPanel(pf);
     if(!h)return '<div class="card">히든 클래스가 없습니다.<div class="dim" style="margin-top:6px">Lv.'+HIDDEN_LV+'에 천공의 성역 던전 보상에서 아주 드물게 전직서를 얻습니다.</div></div>';
     const on=!!hidOn(pf);
     let s='<div class="card"><div class="row sp"><b style="font-size:18px;color:'+h.col+'">'+h.name+'</b><span class="dim">'+(on?'사용 중':'원래 직업 사용 중')+'</span></div><div class="dim" style="margin:4px 0">'+h.story+'</div><div style="font-size:12px">'
@@ -414,25 +415,53 @@ function openHidden(){
     s+='<div class="row sp" style="margin-top:10px;gap:8px"><button class="btn" data-a="hswap">'+(on?JOBS[pf.job].name+'(으)로 돌아가기':h.name+'(으)로 바꾸기')+'</button><button class="btn sm sec" data-a="hdrop">히든 클래스 포기</button></div>';
     return s;
   });
+  UI.handlers.hqfinish=hqFinish;
   UI.handlers.hswap=async()=>{if(await hidCall('hiddenSwap',!hidOn(SES.pf),'직업을 바꿨습니다'))UI.rerender()};
   UI.handlers.hdrop=async()=>{const h=HIDDEN[SES.pf.hidden];if(!h)return;
     if(!(await UI.confirm(h.name+'을(를) 포기할까요?\n다시 얻으려면 확률을 뚫어 전직서를 새로 얻어야 합니다.')))return;
     if(await hidCall('hiddenDrop',undefined,'히든 클래스를 포기했습니다'))UI.rerender()};
 }
+/* ---------- hidden class trial: scroll at Lv.99, then the matching quest, then the class ---------- */
+const hqSteps=pf=>pf.hq&&HTRIAL[pf.hq.hid]?HTRIAL[pf.hq.hid].steps:[];
+const hqDone=pf=>!!pf.hq&&pf.hq.s>=hqSteps(pf).length;
+function hqPanel(pf){
+  const q=HTRIAL[pf.hq.hid],hd=HIDDEN[pf.hq.hid],st=q.steps,done=hqDone(pf);
+  let h='<div class="card" style="border-color:'+hd.col+'"><b style="font-size:18px;color:'+hd.col+'">'+q.name+'</b><div class="dim" style="margin:4px 0 8px">전직서의 힘이 시험을 요구합니다. 모두 마치면 '+hd.name+'(으)로 전직합니다.</div>';
+  st.forEach((s,i)=>{
+    const cur=i===pf.hq.s&&!done,fin=i<pf.hq.s||done,p=cur?pf.hq.p:fin?s.t:0;
+    h+='<div style="margin-bottom:8px;opacity:'+(fin||cur?1:.45)+'"><div class="row sp"><b>'+(i+1)+'. '+s.txt+' '+s.t+(s.k==='dungeon'?'회':'마리')+'</b><span class="'+(fin?'grn':'dim')+'">'+(fin?'완료':p+' / '+s.t)+'</span></div><div class="qbar"><i style="width:'+Math.min(100,p/s.t*100)+'%"></i></div></div>';
+  });
+  h+='<div style="text-align:right;margin-top:8px"><button class="btn" data-a="hqfinish" '+(done?'':'disabled')+'>'+(done?hd.name+'(으)로 전직':'시련 진행 중')+'</button></div></div>';
+  return h;
+}
+let _hqSeen=null;
+/* tell the player when a trial step is finished */
+function hqWatch(){
+  const pf=SES.pf;if(!pf||!pf.hq){_hqSeen=null;return}
+  const k=pf.hq.hid+':'+pf.hq.s;
+  if(_hqSeen!==null&&_hqSeen!==k){UI.toast(hqDone(pf)?HTRIAL[pf.hq.hid].name+' 완료! 히든 클래스 창에서 전직하세요':HTRIAL[pf.hq.hid].name+' 다음 단계로!',3600);sfx('level')}
+  _hqSeen=k;
+}
+async function hqFinish(){
+  const pf=SES.pf;if(!hqDone(pf))return;
+  const hd=HIDDEN[pf.hq.hid];
+  if(await hidCall('hiddenFinish',undefined,hd.name+'(으)로 히든 전직!')){UI.rerender&&UI.rerender()}
+}
 async function hidLearn(itemId){
   const it=myItems().find(i=>i.id===+itemId),h=it&&isBound(it)&&HIDDEN[POTIONS[it.base].hid];if(!h)return;
   if(SES.pf.semi)return UI.toast('이 계정은 히든 클래스를 쓸 수 없습니다');
   if(SES.pf.level<HIDDEN_LV)return UI.toast('Lv.'+HIDDEN_LV+'부터 사용할 수 있습니다');
-  if(SES.pf.hidden)return UI.toast('히든 클래스는 하나만 가질 수 있습니다. 먼저 포기하세요');
-  if(!(await UI.confirm(h.itemName+'을(를) 사용해 '+h.name+'(으)로 히든 전직할까요?')))return;
-  if(await hidCall('hiddenLearn',it.id,h.name+'(으)로 히든 전직!'))UI.close();
+  if(SES.pf.hidden||SES.pf.hq)return UI.toast('히든 클래스는 하나만 가질 수 있습니다. 먼저 포기하세요');
+  if(!(await UI.confirm(h.itemName+'을(를) 사용할까요?\n전직 시련 「'+HTRIAL[POTIONS[it.base].hid].name+'」이 시작됩니다. 시련을 마치면 '+h.name+'(으)로 전직합니다.')))return;
+  if(await hidCall('hiddenLearn',it.id,'전직 시련 「'+HTRIAL[POTIONS[it.base].hid].name+'」 시작!')){UI.close();setTimeout(openHidden,300)}
 }
 /* a menu button that only appears once there is a hidden class */
 function hidHud(){
   const on=SES.pf&&HIDDEN[hidOn(SES.pf)];
   for(const k of['q','e','r','f'])for(const p of['sk-','tb-']){const el=$(p+k);if(el)el.style.boxShadow=on?'0 0 12px '+on.col+', inset 0 0 10px '+on.col:''}
   const box=$('menu');if(!box)return;let b=hidHud.b;
-  const h=SES.pf&&HIDDEN[SES.pf.hidden];
+  const h=SES.pf&&(HIDDEN[SES.pf.hidden]||(SES.pf.hq&&HTRIAL[SES.pf.hq.hid]?{name:'전직 시련',col:'#ffd24a'}:null));
+  hqWatch();
   if(!b){if(!h)return;b=hidHud.b=document.createElement('button');b.className='mbtn';b.id='hidbtn';b.onclick=()=>openHidden();b.style.cssText='font-weight:800;padding:6px 10px;border-radius:10px;border:1px solid;background:#1c2136;cursor:pointer;pointer-events:auto';box.appendChild(b)}
   b.style.display=h?'':'none';if(h){b.style.color=b.style.borderColor=h.col;b.textContent=h.name}
 }
