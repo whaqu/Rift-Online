@@ -1642,7 +1642,7 @@ const POTIONS={
   xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
   xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
   xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
-  ward:{name:'인첸트 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'인첸트 2→3단계 강화에 실패해도 단계가 떨어지지 않게 합니다. 강화 창에서 체크하면 실패 시 1개 소모. 5개 묶음 50,000G (수량은 묶음 수)'}
+  ward:{name:'강화 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'+7 이상 강화에 실패해도 강화 단계가 떨어지지 않게 합니다. 강화 창에서 체크하면 실패 시 1개 소모됩니다. 5개 묶음 50,000G (수량은 묶음 수)'}
 };
 /* crafting table: 5x5 shaped recipes (Minecraft style, the shape may sit anywhere it fits).
    To add one: add it here AND add the same id / ingredient totals to the server function rw_recipe */
@@ -1926,7 +1926,7 @@ function itemName(it){
 }
 function enchText(e){const d=ENCH[e.k];if(!d)return e.k;return d.name+' '+'I'.repeat(e.l)}
 function enchDesc(k,l){const d=ENCH[k];return d.d.replace('{v}',d.per*l).replace('{v2}',10*l)}
-const ERR_KO={MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'인첸트 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
+const ERR_KO={MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'강화 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
 const errKo=m=>{m=String(m||'');for(const k in ERR_KO)if(m.indexOf(k)>=0)return ERR_KO[k];return '요청에 실패했습니다.'};
 
 /* ---------------- server API ----------------
@@ -2273,14 +2273,15 @@ const LocalAPI=(()=>{
       if(isx){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);a.xpp={d:today(),n:used+1}}
       else if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,xp:gain,profile:pf(a)};
     },
-    enhance(n,t,id){semiLock(n);
+    enhance(n,t,id,useWard){semiLock(n);
       rd();const a=auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&(i.kind==='weapon'||i.kind==='armor')&&!i.gone);if(!it||it.listed)E('BAD_ITEM');
-      if(it.enh>=maxEnh(it))E('MAX_ENH');const cost=enhCost(it.base,it.enh);if(a.gold<cost)E('NO_GOLD');a.gold-=cost;
-      const rate=ENH_RATE[it.enh];let res;
-      if(rnd01()*100<rate){it.enh++;res='success'}else if(it.enh>=7){it.enh--;res='drop'}else res='fail';
+      if(it.enh>=maxEnh(it))E('MAX_ENH');const cost=enhCost(it.base,it.enh);if(a.gold<cost)E('NO_GOLD');
+      let w=null;if(useWard&&it.enh>=7){w=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base==='ward'&&!i.listed&&!i.gone&&i.qty>0);if(!w)E('NO_WARD')}
+      a.gold-=cost;const rate=ENH_RATE[it.enh];let res;
+      if(rnd01()*100<rate){it.enh++;res='success'}else if(it.enh>=7){if(w){w.qty--;if(w.qty<=0)w.gone=true;res='protected'}else{it.enh--;res='drop'}}else res='fail';
       wr();return{result:res,cost,rate,enh:it.enh,profile:pf(a)};
     },
-    enchant(n,t,id,slot,useWard){semiLock(n);
+    enchant(n,t,id,slot){semiLock(n);
       rd();const a=auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&i.kind==='weapon'&&!i.gone);if(!it||it.listed)E('BAD_ITEM');
       const cnt=it.ench.length;let cost,res;
       if(slot==null||slot<0){
@@ -2288,10 +2289,7 @@ const LocalAPI=(()=>{
         const av=Object.keys(ENCH).filter(k=>!it.ench.some(e=>e.k===k));it.ench=it.ench.concat([{k:av[Math.floor(rnd01()*av.length)],l:1}]);res='added';
       }else{
         if(slot>=cnt)E('BAD_SLOT');const e=it.ench[slot];if(e.l>=3)E('MAX_ENCH');cost=4000*e.l*e.l;if(a.gold<cost)E('NO_GOLD');
-        let w=null;if(useWard&&e.l>=2){w=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base==='ward'&&!i.listed&&!i.gone&&i.qty>0);if(!w)E('NO_WARD')}
-        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}
-        else if(e.l>=2){if(w){w.qty--;if(w.qty<=0)w.gone=true;res='protected'}else{it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l-1}:x);res='drop'}}
-        else res='fail';
+        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}else res='fail';
       }
       a.gold-=cost;wr();return{result:res,cost,profile:pf(a)};
     },
@@ -2381,12 +2379,12 @@ const LocalAPI=(()=>{
 })();
 
 /* ---------- unified client wrapper ---------- */
-const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',board:'rw_board',hiddenFinish:'rw_hidden_finish',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant_v2',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
+const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',board:'rw_board',hiddenFinish:'rw_hidden_finish',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance_v2',enchant:'rw_enchant_v2',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
   aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set_qty',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmItem:'rw_gm_item',gmCutscene:'rw_gm_cutscene',gmPendingSet:'rw_gm_pending_set',gmPendingClear:'rw_gm_pending_clear',cutTake:'rw_cut_take',box:'rw_box',towerAct:'rw_tower_act',bountyAct:'rw_bounty_act',chatSend:'rw_chat_send',chatSince:'rw_chat_since',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
 const ARGS={
   duelLose:a=>({p_winner:a[0],p_id:a[1]}),
   claim:(a)=>({p_kills:a[0]}),buy:a=>({p_base:a[0],p_qty:a[1]}),sell:a=>({p_item:a[0],p_qty:a[1]}),gather:a=>({p_weed:a[0],p_wood:a[1]}),equip:a=>({p_item:a[0]}),usePotion:a=>({p_base:a[0]}),
-  enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1],p_ward:!!a[2]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
+  enhance:a=>({p_item:a[0],p_ward:!!a[1]}),enchant:a=>({p_item:a[0],p_slot:a[1],p_ward:false}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
   aucCancel:a=>({p_id:a[0]}),aucBuy:a=>({p_id:a[0]}),tradeOpen:a=>({p_target:a[0]}),tradeGet:a=>({p_id:a[0]}),tradeSet:a=>({p_id:a[0],p_gold:a[1],p_items:a[2],p_qty:a[3]||{}}),
   tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmPendingSet:a=>({p_target:a[0],p_dg:a[1],p_items:a[2]}),gmPendingClear:a=>({p_target:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmItem:a=>({p_kind:a[0],p_base:a[1],p_qty:a[2],p_enh:a[3]}),gmCutscene:a=>({p_target:a[0],p_kind:a[1]}),cutTake:()=>({}),box:a=>({p_kind:a[0],p_qty:a[1]}),towerAct:a=>({p_act:a[0],p_floor:a[1]}),bountyAct:a=>({p_claim:a[0]}),chatSend:a=>({p_msg:a[0],p_ch:a[1],p_party:a[2],p_mid:a[3]}),chatSince:a=>({p_secs:a[0],p_party:a[1]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
   hiddenLearn:a=>({p_item:a[0]}),hiddenFinish:()=>({}),board:()=>({}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})
@@ -6541,22 +6539,22 @@ function dgBuildPortals(){
       DGP.push({kind:'portal',dg:id,name:def.name+' 입장',x:pos.x,z:pos.z,g,ring,disc,label:makeLabel(def.name,'st')});
     }
     // town map signboard
-    {const g=grp(0,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
+    {const g=grp(-1.5,0,-10,worldG);g.rotation.y=0;g.scale.setScalar(.7);const wood=M(0x6b4a2b);
       for(const sx of[-1.6,1.6])CY(.14,.16,3.2,wood,sx,1.6,0,g,6);
       BX(4.2,2.4,.18,M(0x3a2f22),0,2.6,0,g);BX(3.8,2.0,.1,M(0xd8c79a),0,2.6,.12,g);
       const pin=EM(0xe5483a,1.2);for(const[x,y]of[[-1,2.9],[.4,2.3],[1.2,3.1]])SP(.12,pin,x,y,.2,g,6,5);
       BX(.8,.1,.1,M(0x7a5a3a),-1,2.4,.2,g);BX(1.2,.08,.08,M(0x7a5a3a),.2,2.9,.2,g);
-      const gl=glow(0xffd88a,2.2,.5);gl.position.set(0,3.6,.6);g.add(gl);addObst(0,-10,1.6);
-      DGP.push({kind:'map',name:'마을 지도',x:0,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('마을 지도','st')})}
+      const gl=glow(0xffd88a,2.2,.5);gl.position.set(0,3.6,.6);g.add(gl);addObst(-1.5,-10,1.1);
+      DGP.push({kind:'map',name:'마을 지도',x:-1.5,z:-8.4,g,disc:{material:{opacity:0}},label:makeLabel('마을 지도','st')})}
     // event board next to the map: today's XP boost dungeon
-    {const g=grp(6.6,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
+    {const g=grp(1.7,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
       for(const sx of[-1.3,1.3])CY(.13,.15,3,wood,sx,1.5,0,g,6);
       BX(3.4,2.1,.18,M(0x23324a),0,2.5,0,g);BX(3.0,1.7,.1,M(0xf0e3b8),0,2.5,.12,g);
       BX(2.6,.32,.08,M(0xd9a21e,{metalness:.4}),0,3.1,.2,g);
       for(const[x,y]of[[-.9,2.4],[.2,2.1],[.9,2.7]])BX(.55,.42,.05,M(0xfff8dc),x,y,.2,g);
       const st=EM(0xffd24a,1.6);SP(.18,st,0,3.75,.1,g,6,5);SP(.12,st,-.5,3.65,.1,g,6,5);SP(.12,st,.5,3.65,.1,g,6,5);
-      const gl=glow(0x7dffa8,2.4,.5);gl.position.set(0,3.9,.6);g.add(gl);addObst(6.6,-10,1.4);
-      DGP.push({kind:'board',name:'이벤트 게시판',x:6.6,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('이벤트 게시판','st')})}
+      const gl=glow(0x7dffa8,2.4,.5);gl.position.set(0,3.9,.6);g.add(gl);addObst(1.7,-10,1.4);
+      DGP.push({kind:'board',name:'이벤트 게시판',x:1.7,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('이벤트 게시판','st')})}
   }catch(e){console.error('portals',e)}
 }
 
@@ -8033,9 +8031,11 @@ function openSmith(){
     h+='<div class="two"><div><div class="list" style="max-height:58vh">'+ws.map(w=>itemRow(w,{sel:w.id===selId,a:'wsel'})).join('')+'</div></div><div>';
     if(!it)h+='<div class="dim">장비가 없습니다.</div>';
     else if(tab==='enh'){
+      const wardN=myItems().filter(i=>i.kind==='potion'&&i.base==='ward'&&!i.listed).reduce((s,i)=>s+i.qty,0);if(!wardN)useWard=false;
       const maxed=it.enh>=maxEnh(it),cost=maxed?0:enhCost(it.base,it.enh),rate=maxed?0:ENH_RATE[it.enh],isA=it.kind==='armor',ev=(e)=>isA?armorDef(it.base,e):weaponAtk(it.base,e);
       h+='<div class="card"><div class="nm" style="font-size:16px;color:'+gcol(it.base)+'">'+esc(itemName(it))+'</div><div class="dim">'+(isA?'방어 ':'공격력 ')+fmtN(ev(it.enh))+(maxed?'':' → <span class="grn">'+fmtN(ev(it.enh+1))+'</span>')+'</div><hr>'
         +(maxed?'<div>최대 강화입니다.</div>':'<div class="kv"><span>성공 확률</span><span>'+rate+'%</span><span>비용</span><span class="gold">'+fmtG(cost)+'</span><span>실패 시</span><span>'+(it.enh>=7?'<span class="red">강화 단계 -1</span>':'변화 없음')+'</span></div>')
+        +(!maxed&&it.enh>=7?'<label class="row" style="margin-top:6px"><input type="checkbox" id="enhward" data-a="enhward" '+(useWard&&wardN?'checked':'')+(wardN?'':' disabled')+'> 실패 시 방어권 사용 <span class="dim">(보유 '+wardN+'개)</span></label>':'')
         +'<div style="margin:10px 0 4px;min-height:20px">'+msg+'</div><button class="btn" style="width:100%" data-a="enh" '+(maxed||pf.gold<cost?'disabled':'')+'>강화하기</button></div>';
     }else if(it.kind==='armor'){
       h+='<div class="card"><div class="nm" style="color:'+gcol(it.base)+'">'+esc(itemName(it))+'</div><div class="dim" style="margin-top:6px">인첸트는 무기에만 부여할 수 있습니다.</div></div>';
@@ -8044,13 +8044,10 @@ function openSmith(){
       h+='<div class="card"><div class="nm" style="color:'+gcol(it.base)+'">'+esc(itemName(it))+'</div><div class="dim" style="margin-bottom:6px">인첸트 슬롯 '+cnt+'/3 — 효과는 무작위로 부여됩니다.</div>';
       for(let i=0;i<3;i++){
         const e=it.ench[i];
-        if(e){const ucost=e.l>=3?0:4000*e.l*e.l;h+='<div class="item" style="cursor:default;margin-bottom:5px"><div><div class="nm" style="color:'+ENCH[e.k].col+'">'+enchText(e)+'</div><div class="sub">'+enchDesc(e.k,e.l)+'</div></div><div class="rt">'+(e.l>=3?'<span class="dim">최대</span>':'<div class="gold">'+fmtG(ucost)+'</div><button class="btn sm" data-a="encup" data-v="'+i+'" '+(pf.gold<ucost?'disabled':'')+'>강화 ('+(e.l===1?55:30)+'%)</button>')+'</div></div>'+(e.l===2?'<div class="sub" style="margin:-2px 0 6px 4px;color:#ff9a8a">실패하면 1단계로 하락합니다</div>':'')}
+        if(e){const ucost=e.l>=3?0:4000*e.l*e.l;h+='<div class="item" style="cursor:default;margin-bottom:5px"><div><div class="nm" style="color:'+ENCH[e.k].col+'">'+enchText(e)+'</div><div class="sub">'+enchDesc(e.k,e.l)+'</div></div><div class="rt">'+(e.l>=3?'<span class="dim">최대</span>':'<div class="gold">'+fmtG(ucost)+'</div><button class="btn sm" data-a="encup" data-v="'+i+'" '+(pf.gold<ucost?'disabled':'')+'>강화 ('+(e.l===1?55:30)+'%)</button>')+'</div></div>'}
         else if(i===cnt){const c=2500*(cnt+1)*(cnt+1);h+='<div class="item" style="cursor:default;margin-bottom:5px"><div class="dim">빈 슬롯</div><div class="rt"><div class="gold">'+fmtG(c)+'</div><button class="btn sm" data-a="encnew" '+(pf.gold<c?'disabled':'')+'>부여</button></div></div>'}
         else h+='<div class="item" style="cursor:default;margin-bottom:5px;opacity:.4"><div class="dim">잠김</div></div>';
       }
-      const wn=myItems().filter(i=>i.kind==='potion'&&i.base==='ward'&&!i.listed).reduce((s,i)=>s+i.qty,0);
-      if(!wn)useWard=false;
-      h+='<label class="row" style="margin-top:6px"><input type="checkbox" id="encward" data-a="encward" '+(useWard&&wn?'checked':'')+(wn?'':' disabled')+'> 실패 시 방어권 사용 <span class="dim">(보유 '+wn+'개, 2→3단계 강화에만 소모)</span></label>';
       h+='<div style="margin-top:6px;min-height:20px">'+msg+'</div></div>';
     }
     return h+'</div></div>';
@@ -8069,17 +8066,17 @@ function openSmith(){
     }catch(e){UI.toast(errKo(e.message))}finally{crafting=false}
   };
   UI.handlers.wsel=v=>{selId=+v;msg='';UI.rerender()};
+  UI.handlers.enhward=()=>{const c=document.getElementById('enhward');useWard=!!(c&&c.checked);UI.rerender()};
   UI.handlers.enh=async()=>{
     const it=byId(selId);if(!it)return;
-    try{const r=await API.call('enhance',selId);UI.refreshHud();
-      msg=r.result==='success'?'<b class="grn">강화 성공! +'+r.enh+'</b>':r.result==='drop'?'<b class="red">실패 — +'+r.enh+'로 하락</b>':'<b class="red">실패 (단계 유지)</b>';
+    try{const r=await API.call('enhance',selId,useWard&&it.enh>=7);UI.refreshHud();
+      msg=r.result==='success'?'<b class="grn">강화 성공! +'+r.enh+'</b>':r.result==='protected'?'<b class="grn">실패했지만 방어권으로 +'+r.enh+' 유지</b>':r.result==='drop'?'<b class="red">실패 — +'+r.enh+'로 하락</b>':'<b class="red">실패 (단계 유지)</b>';
       sfx(r.result==='success'?'enhOk':'enhFail');if(r.result==='success'){const a=P;shockRing(a.x,a.z,3,0xffe27a,.5)}
       derive();UI.rerender()}
     catch(e){UI.toast(errKo(e.message))}
   };
   UI.handlers.encnew=async()=>{try{const r=await API.call('enchant',selId,-1);const it=byId(selId);const e=it.ench[it.ench.length-1];msg='<b class="grn">'+enchText(e)+' 부여됨</b>';sfx('card');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
-  UI.handlers.encward=()=>{const c=document.getElementById('encward');useWard=!!(c&&c.checked);UI.rerender()};
-  UI.handlers.encup=async v=>{try{const r=await API.call('enchant',selId,+v,useWard);msg=r.result==='success'?'<b class="grn">인첸트 강화 성공</b>':r.result==='protected'?'<b class="grn">실패했지만 방어권으로 단계를 지켰습니다</b>':r.result==='drop'?'<b class="red">인첸트 강화 실패 — 1단계로 하락</b>':'<b class="red">인첸트 강화 실패</b>';sfx(r.result==='success'?'level':'hurt');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
+  UI.handlers.encup=async v=>{try{const r=await API.call('enchant',selId,+v);msg=r.result==='success'?'<b class="grn">인첸트 강화 성공</b>':'<b class="red">인첸트 강화 실패</b>';sfx(r.result==='success'?'level':'hurt');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
 }
 
 /* ---------- job advancement ---------- */

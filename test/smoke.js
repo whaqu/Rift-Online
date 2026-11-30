@@ -86,9 +86,18 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   T(g.SES.pf.items.find(i=>i.id===w.id).enh>=1,'enhance worked');
   await g.API.call("claim",[{z:1,ml:11,n:30,e:true}]);await g.API.call("claim",[{z:1,ml:11,n:30,e:true}]);
   try{await g.API.call('enchant',w.id,-1);T(g.SES.pf.items.find(i=>i.id===w.id).ench.length===1,'enchant added')}catch(e){T(false,'enchant '+e.message)}
-  try{ // ward is opt-in and only matters for level 2 -> 3
-    let e6='';try{await g.API.call('enchant',w.id,0,true)}catch(e){e6=e.message}
-    T(e6===''||e6==='NO_GOLD','ward flag at level 1 is ignored');
+  try{ // enhancement ward: opt-in, only at +7 and up, stops the level drop
+    const K='rw_local_db_v1',ed=async f=>{const d=JSON.parse(localStorage.getItem(K));f(d);localStorage.setItem(K,JSON.stringify(d));await g.API.resume(g.SES.name,g.SES.token)};
+    await ed(d=>{d.items.find(i=>i.id===w.id).enh=7;d.acc[g.SES.name].gold=1e12});
+    let e6='';try{await g.API.call('enhance',w.id,true)}catch(e){e6=e.message}
+    T(e6==='NO_WARD','ward flag without a ward is refused');
+    await ed(d=>{d.items.push({id:d.nid++,owner:g.SES.name,kind:'potion',base:'ward',enh:0,ench:[],qty:40,eq:false,listed:false,gone:false});d.items.find(i=>i.id===w.id).enh=7});
+    let drops=0,prot=0;for(let i=0;i<40;i++){const r=await g.API.call('enhance',w.id,true);if(r.result==='drop')drops++;if(r.result==='protected')prot++;if(g.SES.pf.items.find(x=>x.id===w.id).enh<7){drops++;break}}
+    T(drops===0&&prot>0,'ward stops the level drop '+prot);
+    await ed(d=>{d.items.find(i=>i.id===w.id).enh=7;d.items.forEach(i=>{if(i.base==='ward')i.gone=true})});
+    let dr=0;for(let i=0;i<60&&!dr;i++){await ed(d=>{d.items.find(x=>x.id===w.id).enh=7});const r=await g.API.call('enhance',w.id,false);if(r.result==='drop')dr=1}
+    T(dr===1,'without the checkbox a failure still drops the level');
+    await ed(d=>{d.items.find(i=>i.id===w.id).enh=2});
   }catch(e){T(false,'ward '+e.message)}
   g.derive();T(g.S.atk>0,'derive ok');
   // ---- armor, weapon kinds, zones 7-9 ----

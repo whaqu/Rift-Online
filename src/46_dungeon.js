@@ -31,22 +31,22 @@ function dgBuildPortals(){
       DGP.push({kind:'portal',dg:id,name:def.name+' 입장',x:pos.x,z:pos.z,g,ring,disc,label:makeLabel(def.name,'st')});
     }
     // town map signboard
-    {const g=grp(0,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
+    {const g=grp(-1.5,0,-10,worldG);g.rotation.y=0;g.scale.setScalar(.7);const wood=M(0x6b4a2b);
       for(const sx of[-1.6,1.6])CY(.14,.16,3.2,wood,sx,1.6,0,g,6);
       BX(4.2,2.4,.18,M(0x3a2f22),0,2.6,0,g);BX(3.8,2.0,.1,M(0xd8c79a),0,2.6,.12,g);
       const pin=EM(0xe5483a,1.2);for(const[x,y]of[[-1,2.9],[.4,2.3],[1.2,3.1]])SP(.12,pin,x,y,.2,g,6,5);
       BX(.8,.1,.1,M(0x7a5a3a),-1,2.4,.2,g);BX(1.2,.08,.08,M(0x7a5a3a),.2,2.9,.2,g);
-      const gl=glow(0xffd88a,2.2,.5);gl.position.set(0,3.6,.6);g.add(gl);addObst(0,-10,1.6);
-      DGP.push({kind:'map',name:'마을 지도',x:0,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('마을 지도','st')})}
+      const gl=glow(0xffd88a,2.2,.5);gl.position.set(0,3.6,.6);g.add(gl);addObst(-1.5,-10,1.1);
+      DGP.push({kind:'map',name:'마을 지도',x:-1.5,z:-8.4,g,disc:{material:{opacity:0}},label:makeLabel('마을 지도','st')})}
     // event board next to the map: today's XP boost dungeon
-    {const g=grp(6.6,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
+    {const g=grp(1.7,0,-10,worldG);g.rotation.y=0;const wood=M(0x6b4a2b);
       for(const sx of[-1.3,1.3])CY(.13,.15,3,wood,sx,1.5,0,g,6);
       BX(3.4,2.1,.18,M(0x23324a),0,2.5,0,g);BX(3.0,1.7,.1,M(0xf0e3b8),0,2.5,.12,g);
       BX(2.6,.32,.08,M(0xd9a21e,{metalness:.4}),0,3.1,.2,g);
       for(const[x,y]of[[-.9,2.4],[.2,2.1],[.9,2.7]])BX(.55,.42,.05,M(0xfff8dc),x,y,.2,g);
       const st=EM(0xffd24a,1.6);SP(.18,st,0,3.75,.1,g,6,5);SP(.12,st,-.5,3.65,.1,g,6,5);SP(.12,st,.5,3.65,.1,g,6,5);
-      const gl=glow(0x7dffa8,2.4,.5);gl.position.set(0,3.9,.6);g.add(gl);addObst(6.6,-10,1.4);
-      DGP.push({kind:'board',name:'이벤트 게시판',x:6.6,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('이벤트 게시판','st')})}
+      const gl=glow(0x7dffa8,2.4,.5);gl.position.set(0,3.9,.6);g.add(gl);addObst(1.7,-10,1.4);
+      DGP.push({kind:'board',name:'이벤트 게시판',x:1.7,z:-7.6,g,disc:{material:{opacity:0}},label:makeLabel('이벤트 게시판','st')})}
   }catch(e){console.error('portals',e)}
 }
 
