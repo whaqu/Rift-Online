@@ -232,7 +232,7 @@ const LocalAPI=(()=>{
       }
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
-      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xp1',xn);rw.push({t:'potion',base:'xp1',n:xn})}}
+      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
       if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&!a.hq&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
       hqProg(a,'dungeon',0,dg,1);wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
@@ -298,8 +298,8 @@ const LocalAPI=(()=>{
       if(act!=='info'){semiLock(n);if(a.level<TOWER_LV)E('LOW_LEVEL')}
       if(act==='start'){if(!(f===1||(f%5===1&&f<=T.best)))E('BAD_ARGS');T.cur=f-1}
       else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=4000+f*1000;a.gold+=gold;
-        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xp2',1)}
-        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xp3',1);give(n,'potion','hp3',5)}}}
+        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xq2',1)}
+        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xq3',1);give(n,'potion','hp3',5)}}}
       wr();return{best:T.best,paid:T.paid,cur:T.cur,gold,got:[],rank:T.best?[{name:n,best:T.best}]:[],profile:pf(a)};
     },
     bountyAct(n,t,claim){
@@ -337,11 +337,12 @@ const LocalAPI=(()=>{
     },
     usePotion(n,t,base){
       rd();const a=auth(n,t);if(base==='rr'||base==='er'||base==='wr'||String(base).startsWith('hc_'))E('BAD_ARGS');
-      const isx=/^xp[1-3]$/.test(base);let used=0,gain=0;
-      if(isx){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL');used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
+      const isx=/^xp[1-3]$/.test(base),isq=/^xq[1-3]$/.test(base);let used=0,gain=0;
+      if(isx||isq){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL')}
+      if(isx){used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
       const it=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base===base&&!i.listed&&!i.gone&&i.qty>0);if(!it)E('NO_POTION');
       it.qty--;if(it.qty<=0)it.gone=true;
-      if(isx){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);a.xpp={d:today(),n:used+1}}
+      if(isx||isq){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);if(isx)a.xpp={d:today(),n:used+1}}
       else if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,xp:gain,profile:pf(a)};
     },
     enhance(n,t,id,useWard){semiLock(n);

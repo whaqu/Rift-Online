@@ -1639,9 +1639,12 @@ const POTIONS={
   rr:{name:'룬의 복원서',kind:'restore',price:100000,col:'#7dffd0',desc:'사용해 무기를 고르면 그 무기의 룬이 사라지지 않고 가방으로 돌아옵니다'},
   er:{name:'인첸트의 숨결 복원서',kind:'erestore',price:100000,col:'#9ad0ff',desc:'사용해 무기를 고르면 그 무기의 인첸트가 모두 사라집니다 (강화·룬은 유지)'},
   wr:{name:'무기의 복원서',kind:'wrestore',price:150000,col:'#ffb86a',desc:'사용해 제작한 무기를 고르면 무기가 분해되고 제작 재료가 가방으로 돌아옵니다'},
-  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
-  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
-  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 하루 10개까지 (Lv.99 불가)'},
+  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
+  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
+  xq1:{name:'보상 경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#b8ffd0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
+  xq2:{name:'보상 경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#8affd8',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
+  xq3:{name:'보상 경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#6afff0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
+  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
   ward:{name:'강화 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'+7 이상 강화에 실패해도 강화 단계가 떨어지지 않게 합니다. 강화 창에서 체크하면 실패 시 1개 소모됩니다. 5개 묶음 50,000G (수량은 묶음 수)'}
 };
 /* crafting table: 5x5 shaped recipes (Minecraft style, the shape may sit anywhere it fits).
@@ -1926,7 +1929,7 @@ function itemName(it){
 }
 function enchText(e){const d=ENCH[e.k];if(!d)return e.k;return d.name+' '+'I'.repeat(e.l)}
 function enchDesc(k,l){const d=ENCH[k];return d.d.replace('{v}',d.per*l).replace('{v2}',10*l)}
-const ERR_KO={MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'강화 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
+const ERR_KO={MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'상점에서 산 경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'강화 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
 const errKo=m=>{m=String(m||'');for(const k in ERR_KO)if(m.indexOf(k)>=0)return ERR_KO[k];return '요청에 실패했습니다.'};
 
 /* ---------------- server API ----------------
@@ -2163,7 +2166,7 @@ const LocalAPI=(()=>{
       }
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
-      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xp1',xn);rw.push({t:'potion',base:'xp1',n:xn})}}
+      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
       if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&!a.hq&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
       hqProg(a,'dungeon',0,dg,1);wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
@@ -2229,8 +2232,8 @@ const LocalAPI=(()=>{
       if(act!=='info'){semiLock(n);if(a.level<TOWER_LV)E('LOW_LEVEL')}
       if(act==='start'){if(!(f===1||(f%5===1&&f<=T.best)))E('BAD_ARGS');T.cur=f-1}
       else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=4000+f*1000;a.gold+=gold;
-        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xp2',1)}
-        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xp3',1);give(n,'potion','hp3',5)}}}
+        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xq2',1)}
+        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xq3',1);give(n,'potion','hp3',5)}}}
       wr();return{best:T.best,paid:T.paid,cur:T.cur,gold,got:[],rank:T.best?[{name:n,best:T.best}]:[],profile:pf(a)};
     },
     bountyAct(n,t,claim){
@@ -2268,11 +2271,12 @@ const LocalAPI=(()=>{
     },
     usePotion(n,t,base){
       rd();const a=auth(n,t);if(base==='rr'||base==='er'||base==='wr'||String(base).startsWith('hc_'))E('BAD_ARGS');
-      const isx=/^xp[1-3]$/.test(base);let used=0,gain=0;
-      if(isx){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL');used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
+      const isx=/^xp[1-3]$/.test(base),isq=/^xq[1-3]$/.test(base);let used=0,gain=0;
+      if(isx||isq){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL')}
+      if(isx){used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
       const it=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base===base&&!i.listed&&!i.gone&&i.qty>0);if(!it)E('NO_POTION');
       it.qty--;if(it.qty<=0)it.gone=true;
-      if(isx){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);a.xpp={d:today(),n:used+1}}
+      if(isx||isq){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);if(isx)a.xpp={d:today(),n:used+1}}
       else if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,xp:gain,profile:pf(a)};
     },
     enhance(n,t,id,useWard){semiLock(n);
