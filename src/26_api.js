@@ -335,7 +335,7 @@ const LocalAPI=(()=>{
       if(rnd01()*100<rate){it.enh++;res='success'}else if(it.enh>=7){it.enh--;res='drop'}else res='fail';
       wr();return{result:res,cost,rate,enh:it.enh,profile:pf(a)};
     },
-    enchant(n,t,id,slot){semiLock(n);
+    enchant(n,t,id,slot,useWard){semiLock(n);
       rd();const a=auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&i.kind==='weapon'&&!i.gone);if(!it||it.listed)E('BAD_ITEM');
       const cnt=it.ench.length;let cost,res;
       if(slot==null||slot<0){
@@ -343,7 +343,10 @@ const LocalAPI=(()=>{
         const av=Object.keys(ENCH).filter(k=>!it.ench.some(e=>e.k===k));it.ench=it.ench.concat([{k:av[Math.floor(rnd01()*av.length)],l:1}]);res='added';
       }else{
         if(slot>=cnt)E('BAD_SLOT');const e=it.ench[slot];if(e.l>=3)E('MAX_ENCH');cost=4000*e.l*e.l;if(a.gold<cost)E('NO_GOLD');
-        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}else{const w=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base==='ward'&&!i.listed&&!i.gone&&i.qty>0);if(w){w.qty--;if(w.qty<=0)w.gone=true;res='protected'}else res='fail'}
+        let w=null;if(useWard&&e.l>=2){w=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base==='ward'&&!i.listed&&!i.gone&&i.qty>0);if(!w)E('NO_WARD')}
+        if(rnd01()<(e.l===1?.55:.3)){it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l+1}:x);res='success'}
+        else if(e.l>=2){if(w){w.qty--;if(w.qty<=0)w.gone=true;res='protected'}else{it.ench=it.ench.map((x,i)=>i===slot?{k:x.k,l:x.l-1}:x);res='drop'}}
+        else res='fail';
       }
       a.gold-=cost;wr();return{result:res,cost,profile:pf(a)};
     },
@@ -429,12 +432,12 @@ const LocalAPI=(()=>{
 })();
 
 /* ---------- unified client wrapper ---------- */
-const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
+const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance',enchant:'rw_enchant_v2',perk:'rw_perk',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
   aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set_qty',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmItem:'rw_gm_item',gmCutscene:'rw_gm_cutscene',gmPendingSet:'rw_gm_pending_set',gmPendingClear:'rw_gm_pending_clear',cutTake:'rw_cut_take',box:'rw_box',towerAct:'rw_tower_act',bountyAct:'rw_bounty_act',chatSend:'rw_chat_send',chatSince:'rw_chat_since',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
 const ARGS={
   duelLose:a=>({p_winner:a[0],p_id:a[1]}),
   claim:(a)=>({p_kills:a[0]}),buy:a=>({p_base:a[0],p_qty:a[1]}),sell:a=>({p_item:a[0],p_qty:a[1]}),gather:a=>({p_weed:a[0],p_wood:a[1]}),equip:a=>({p_item:a[0]}),usePotion:a=>({p_base:a[0]}),
-  enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
+  enhance:a=>({p_item:a[0]}),enchant:a=>({p_item:a[0],p_slot:a[1],p_ward:!!a[2]}),perk:a=>({p_kind:a[0]}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
   aucCancel:a=>({p_id:a[0]}),aucBuy:a=>({p_id:a[0]}),tradeOpen:a=>({p_target:a[0]}),tradeGet:a=>({p_id:a[0]}),tradeSet:a=>({p_id:a[0],p_gold:a[1],p_items:a[2],p_qty:a[3]||{}}),
   tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmPendingSet:a=>({p_target:a[0],p_dg:a[1],p_items:a[2]}),gmPendingClear:a=>({p_target:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmItem:a=>({p_kind:a[0],p_base:a[1],p_qty:a[2],p_enh:a[3]}),gmCutscene:a=>({p_target:a[0],p_kind:a[1]}),cutTake:()=>({}),box:a=>({p_kind:a[0],p_qty:a[1]}),towerAct:a=>({p_act:a[0],p_floor:a[1]}),bountyAct:a=>({p_claim:a[0]}),chatSend:a=>({p_msg:a[0],p_ch:a[1],p_party:a[2],p_mid:a[3]}),chatSince:a=>({p_secs:a[0],p_party:a[1]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
   hiddenLearn:a=>({p_item:a[0]}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})

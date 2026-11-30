@@ -316,7 +316,7 @@ function craftHtml(grid,pick,msg){
 }
 function openSmith(){
   flushGather();const grid=Array(CRAFT_N*CRAFT_N).fill(null);let pick=null,crafting=false;
-  let tab='enh',selId=null,msg='';
+  let tab='enh',selId=null,msg='',useWard=false;
   const weapons=()=>myItems().filter(isGear).sort((a,b)=>(b.eq-a.eq)||(wTier(b.base)-wTier(a.base)));
   UI.page('대장간',()=>{
     const pf=SES.pf,ws=weapons();if(!selId||!byId(selId)||byId(selId).listed){const eq=ws.find(w=>w.eq);selId=eq?eq.id:(ws[0]?ws[0].id:null)}
@@ -337,10 +337,13 @@ function openSmith(){
       h+='<div class="card"><div class="nm" style="color:'+gcol(it.base)+'">'+esc(itemName(it))+'</div><div class="dim" style="margin-bottom:6px">인첸트 슬롯 '+cnt+'/3 — 효과는 무작위로 부여됩니다.</div>';
       for(let i=0;i<3;i++){
         const e=it.ench[i];
-        if(e){const ucost=e.l>=3?0:4000*e.l*e.l;h+='<div class="item" style="cursor:default;margin-bottom:5px"><div><div class="nm" style="color:'+ENCH[e.k].col+'">'+enchText(e)+'</div><div class="sub">'+enchDesc(e.k,e.l)+'</div></div><div class="rt">'+(e.l>=3?'<span class="dim">최대</span>':'<div class="gold">'+fmtG(ucost)+'</div><button class="btn sm" data-a="encup" data-v="'+i+'" '+(pf.gold<ucost?'disabled':'')+'>강화 ('+(e.l===1?55:30)+'%)</button>')+'</div></div>'}
+        if(e){const ucost=e.l>=3?0:4000*e.l*e.l;h+='<div class="item" style="cursor:default;margin-bottom:5px"><div><div class="nm" style="color:'+ENCH[e.k].col+'">'+enchText(e)+'</div><div class="sub">'+enchDesc(e.k,e.l)+'</div></div><div class="rt">'+(e.l>=3?'<span class="dim">최대</span>':'<div class="gold">'+fmtG(ucost)+'</div><button class="btn sm" data-a="encup" data-v="'+i+'" '+(pf.gold<ucost?'disabled':'')+'>강화 ('+(e.l===1?55:30)+'%)</button>')+'</div></div>'+(e.l===2?'<div class="sub" style="margin:-2px 0 6px 4px;color:#ff9a8a">실패하면 1단계로 하락합니다</div>':'')}
         else if(i===cnt){const c=2500*(cnt+1)*(cnt+1);h+='<div class="item" style="cursor:default;margin-bottom:5px"><div class="dim">빈 슬롯</div><div class="rt"><div class="gold">'+fmtG(c)+'</div><button class="btn sm" data-a="encnew" '+(pf.gold<c?'disabled':'')+'>부여</button></div></div>'}
         else h+='<div class="item" style="cursor:default;margin-bottom:5px;opacity:.4"><div class="dim">잠김</div></div>';
       }
+      const wn=myItems().filter(i=>i.kind==='potion'&&i.base==='ward'&&!i.listed).reduce((s,i)=>s+i.qty,0);
+      if(!wn)useWard=false;
+      h+='<label class="row" style="margin-top:6px"><input type="checkbox" id="encward" data-a="encward" '+(useWard&&wn?'checked':'')+(wn?'':' disabled')+'> 실패 시 방어권 사용 <span class="dim">(보유 '+wn+'개, 2→3단계 강화에만 소모)</span></label>';
       h+='<div style="margin-top:6px;min-height:20px">'+msg+'</div></div>';
     }
     return h+'</div></div>';
@@ -368,7 +371,8 @@ function openSmith(){
     catch(e){UI.toast(errKo(e.message))}
   };
   UI.handlers.encnew=async()=>{try{const r=await API.call('enchant',selId,-1);const it=byId(selId);const e=it.ench[it.ench.length-1];msg='<b class="grn">'+enchText(e)+' 부여됨</b>';sfx('card');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
-  UI.handlers.encup=async v=>{try{const r=await API.call('enchant',selId,+v);msg=r.result==='success'?'<b class="grn">인첸트 강화 성공</b>':r.result==='protected'?'<b class="grn">실패했지만 방어권으로 단계를 지켰습니다</b>':'<b class="red">인첸트 강화 실패</b>';sfx(r.result==='success'?'level':'hurt');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
+  UI.handlers.encward=()=>{const c=document.getElementById('encward');useWard=!!(c&&c.checked);UI.rerender()};
+  UI.handlers.encup=async v=>{try{const r=await API.call('enchant',selId,+v,useWard);msg=r.result==='success'?'<b class="grn">인첸트 강화 성공</b>':r.result==='protected'?'<b class="grn">실패했지만 방어권으로 단계를 지켰습니다</b>':r.result==='drop'?'<b class="red">인첸트 강화 실패 — 1단계로 하락</b>':'<b class="red">인첸트 강화 실패</b>';sfx(r.result==='success'?'level':'hurt');UI.refreshHud();derive();UI.rerender()}catch(e){UI.toast(errKo(e.message))}};
 }
 
 /* ---------- job advancement ---------- */

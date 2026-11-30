@@ -86,6 +86,10 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   T(g.SES.pf.items.find(i=>i.id===w.id).enh>=1,'enhance worked');
   await g.API.call("claim",[{z:1,ml:11,n:30,e:true}]);await g.API.call("claim",[{z:1,ml:11,n:30,e:true}]);
   try{await g.API.call('enchant',w.id,-1);T(g.SES.pf.items.find(i=>i.id===w.id).ench.length===1,'enchant added')}catch(e){T(false,'enchant '+e.message)}
+  try{ // ward is opt-in and only matters for level 2 -> 3
+    let e6='';try{await g.API.call('enchant',w.id,0,true)}catch(e){e6=e.message}
+    T(e6===''||e6==='NO_GOLD','ward flag at level 1 is ignored');
+  }catch(e){T(false,'ward '+e.message)}
   g.derive();T(g.S.atk>0,'derive ok');
   // ---- armor, weapon kinds, zones 7-9 ----
   {
