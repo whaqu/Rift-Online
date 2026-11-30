@@ -297,7 +297,9 @@ const LocalAPI=(()=>{
       let gold=0;
       if(act!=='info'){semiLock(n);if(a.level<TOWER_LV)E('LOW_LEVEL')}
       if(act==='start'){if(!(f===1||(f%5===1&&f<=T.best)))E('BAD_ARGS');T.cur=f-1}
-      else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=2000+f*600;a.gold+=gold;if(f%5===0)give(n,'mat','core',2)}}
+      else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=4000+f*1000;a.gold+=gold;
+        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xp2',1)}
+        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xp3',1);give(n,'potion','hp3',5)}}}
       wr();return{best:T.best,paid:T.paid,cur:T.cur,gold,got:[],rank:T.best?[{name:n,best:T.best}]:[],profile:pf(a)};
     },
     bountyAct(n,t,claim){

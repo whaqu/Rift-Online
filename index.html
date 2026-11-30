@@ -2228,7 +2228,9 @@ const LocalAPI=(()=>{
       let gold=0;
       if(act!=='info'){semiLock(n);if(a.level<TOWER_LV)E('LOW_LEVEL')}
       if(act==='start'){if(!(f===1||(f%5===1&&f<=T.best)))E('BAD_ARGS');T.cur=f-1}
-      else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=2000+f*600;a.gold+=gold;if(f%5===0)give(n,'mat','core',2)}}
+      else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=4000+f*1000;a.gold+=gold;
+        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xp2',1)}
+        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xp3',1);give(n,'potion','hp3',5)}}}
       wr();return{best:T.best,paid:T.paid,cur:T.cur,gold,got:[],rank:T.best?[{name:n,best:T.best}]:[],profile:pf(a)};
     },
     bountyAct(n,t,claim){
@@ -8378,7 +8380,8 @@ UI.hudTick=function(dt){
   }
   const qs=$('quick').children;for(let i=0;i<qs.length;i++){const b=POTION_ORDER[i],pd=POTIONS[b],cdv=pd.kind==='hp'?P.pot.hp:P.pot[b];domX(domQ(qs[i],'.cdm'),'scaleY('+clamp(cdv/(pd.kind==='hp'?2.5:30),0,1).toFixed(3)+')')}
   {const zb=$('zone');const hide=!!(DG.on||DU.on);if(zb&&UI._zh!==hide){UI._zh=hide;zb.style.display=hide?'none':''}}
-  const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+zoneRec(z):'안전 지대'}
+  if(TW.on){const key='tw'+TW.floor;if(UI.zone!==key){UI.zone=key;$('znm').textContent='리프트 탑';$('znlv').textContent=TW.floor+'층 · 전투 구역'}}
+  else{const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+zoneRec(z):'안전 지대'}}
   const n=nearNpc(),pr=$('prompt'),use=$('tb-use');
   if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>'+keyLabel('e')+'</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
   else{pr.classList.remove('show');if(use)use.classList.add('hidden')}
