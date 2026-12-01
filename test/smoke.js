@@ -990,8 +990,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
           g.keys.q=false;for(let i=0;i<4;i++)g.movePlayer(.05);const h2=g.P.glide&&g.P.glide.h,landing=!!(g.P.glide&&g.P.glide.land>0);g.keys.q=true;for(let i=0;i<7;i++)g.movePlayer(.05);const h3=g.P.glide&&g.P.glide.h;
           g.keys.q=false;for(let i=0;i<40;i++)g.movePlayer(.05);const down=!g.P.glide;
           {g.P.qLast=null;g.keys.q=true;g.P.qArm=g.P.qClock;for(let i=0;i<120;i++)g.movePlayer(.05);T(g.P.glide&&!g.P.glide.land&&g.P.glide.t>5,'glide has no time limit');
-            {const hp=g.P.hp;g.P.iframes=0;T(g.hurtPlayer(50,null,null,true)===false&&g.P.hp===hp,'held glide takes no damage');
-              g.keys.q=false;g.P.iframes=0;T(g.hurtPlayer(50,null,null,true)===false&&g.P.hp===hp,'floating after release takes no damage');g.keys.q=true;}
+            {const hp=g.P.hp;g.P.iframes=0;const hit=g.hurtPlayer(50,null,null,true);T(hit===true&&g.P.hp<hp&&g.P.hp>=hp-50*1.0001&&g.P.hp>hp-50,'held glide takes 25% less damage '+(hp-g.P.hp));
+              g.keys.q=false;{const gl=g.P.glide;g.P.hp=g.S.maxHp;g.P.iframes=0;g.hurtPlayer(50,null,null,true);const dA=g.S.maxHp-g.P.hp;g.P.glide=null;g.P.hp=g.S.maxHp;g.P.iframes=0;g.hurtPlayer(50,null,null,true);const dB=g.S.maxHp-g.P.hp;g.P.glide=gl;T(dA>0&&dA<dB&&Math.abs(dA-dB*.75)<=1,'floating takes 25% less damage '+dA+' vs '+dB);}g.keys.q=true;}
             const o={body:{rotation:{},position:{}},legL:{rotation:{x:0}},legR:{rotation:{x:0}},armL:{rotation:{x:0,z:0}},armR:{rotation:{x:0,z:0}}};g.glidePose(o,0,1);T(o.legL.rotation.x>0&&o.body.rotation.x>0&&o.armL.rotation.z<0,'glide pose replaces walking');g.keys.q=false;g.P.glide=null;}
           T(h0<h1&&landing&&h2>0&&h2<h1&&h3>h2&&down,'glide lands on release and climbs again '+[h0,h1,h2,h3].map(v=>(+v).toFixed(1)));
           {const O=g.WORLD.obst,pond=O.find(o=>o.water),big=O.find(o=>!o.water&&o.r>1.4&&Math.hypot(o.x,o.z)>10),small=O.find(o=>!o.water&&!o.solid&&o.r<=1.3);
