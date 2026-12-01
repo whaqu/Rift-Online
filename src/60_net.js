@@ -275,7 +275,7 @@ function netUpdate(dt){
         netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
     }
     if(now-NET.lastSnap>(netSlow()?334:120)){NET.lastSnap=now;netFlushHits()}
-    if(now-NET.lastSnapMob>(netSlow()?334:220)){NET.lastSnapMob=now;netSnapshot()}
+    if(now-NET.lastSnapMob>220){NET.lastSnapMob=now;netSnapshot()}
   }
   for(const k in NET.peers){
     const p=NET.peers[k];if(!p.got||TW.on){if(p.model)p.model.g.visible=false;continue}
