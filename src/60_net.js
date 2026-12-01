@@ -124,8 +124,11 @@ function netJoin(i){
 function netPresence(){NET.lastPos=0;if(NET.on&&NET.ch)try{NET.ch.track(myInfo())}catch(e){}}
 
 /* ---------- peers ---------- */
+/* crowded shard (more than 6 players, including me): send at 3 per second to keep the free Supabase plan stable */
+const netSlow=()=>(NET.count||0)>6;
 function syncPeers(){
   if(!NET.ch)return;let st={};try{st=NET.ch.presenceState()}catch(e){}
+  NET.count=Object.keys(st).length;
   const seen={};
   for(const k in st){
     if(k===SES.name)continue;const m=st[k]&&st[k][st[k].length-1];if(!m)continue;seen[k]=1;let p=NET.peers[k];
@@ -263,7 +266,7 @@ function netUpdate(dt){
   if(auth!==NET.lastAuth){NET.lastAuth=auth;resetMobs()}
   if(NET.on&&NET.ch){
     const now=performance.now();
-    const posGap=DU.on?100:200;   // free Realtime plan allows 100 msg/s per project; fan-out grows with players², so keep this low
+    const posGap=netSlow()?334:(DU.on?100:200);   // free Realtime plan allows 100 msg/s per project; fan-out grows with players², so keep this low
     if(now-NET.lastPos>posGap){
       const moved=Math.abs(P.x-NET.lastX)>.02||Math.abs(P.z-NET.lastZ)>.02||Math.abs(P.face-NET.lastF)>.05;
       const gl=myGolems();
@@ -271,14 +274,14 @@ function netUpdate(dt){
       if(moved||up||NET.hadAir||(NET.hadGol&&!gl)||now-NET.lastPos>(DU.on||gl?200:2000)){NET.hadAir=!!up;NET.hadGol=!!gl;NET.lastPos=now;NET.lastX=P.x;NET.lastZ=P.z;NET.lastF=P.face;
         netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
     }
-    if(now-NET.lastSnap>120){NET.lastSnap=now;netFlushHits()}
-    if(now-NET.lastSnapMob>220){NET.lastSnapMob=now;netSnapshot()}
+    if(now-NET.lastSnap>(netSlow()?334:120)){NET.lastSnap=now;netFlushHits()}
+    if(now-NET.lastSnapMob>(netSlow()?334:220)){NET.lastSnapMob=now;netSnapshot()}
   }
   for(const k in NET.peers){
     const p=NET.peers[k];if(!p.got||TW.on){if(p.model)p.model.g.visible=false;continue}
     if(!p.model){p.model=makeHeroFor(lookCls(p.cls,p.job,p.w),p.job,CLS[p.cls].col);applyWeaponLook(p.model,p.w);entG.add(p.model.g)}
     if(!p.label)p.label=makeLabel(peerLabel(p),'pl');
-    const kk=1-Math.exp(-dt*10),ex=Math.min(.2,(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
+    const kk=1-Math.exp(-dt*(netSlow()?6:10)),ex=Math.min(netSlow()?.45:.2,(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
     const show=duelShows(k)&&!(p.du&&p.du.hid);   // a stealthed opponent really disappears
     p.model.g.visible=!p.dead&&show;p.model.g.position.set(p.x,0,p.z);p.model.g.rotation.y=p.f;
     omniApply(p.model,p.om);hoodApply(p.model,p.hd);
