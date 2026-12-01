@@ -153,7 +153,7 @@ function onPos(d){
   const x=+d.x,z=+d.z,f=+d.f;if(!isFinite(x)||!isFinite(z)||!isFinite(f))return;
   {const nx=clamp(x,-WORLD_R,1500),nz=clamp(z,-WORLD_R,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
    // packets are sparse (5/s): estimate velocity so the avatar keeps gliding between them instead of stepping
-   if(p.got&&d.m&&dt>.05&&dt<.7){const vx=(nx-p.tx)/dt,vz=(nz-p.tz)/dt,sp=Math.hypot(vx,vz);if(sp<30){p.vx=lerp(p.vx||0,vx,.6);p.vz=lerp(p.vz||0,vz,.6)}else{p.vx=p.vz=0}}
+   if(p.got&&d.m&&dt>.05&&dt<.7){const vx=(nx-p.tx)/dt,vz=(nz-p.tz)/dt,sp=Math.hypot(vx,vz);if(sp<110){p.vx=lerp(p.vx||0,vx,.7);p.vz=lerp(p.vz||0,vz,.7)}else{p.vx=p.vz=0}}
    else{p.vx=p.vz=0}
    p.tx=nx;p.tz=nz;p.pt=now}
   {const du=Array.isArray(d.du)&&typeof d.du[0]==='string'&&typeof d.du[1]==='string'?{id:d.du[0].slice(0,40),vs:d.du[1],hid:!!d.du[2]}:null,ch=(p.du&&p.du.id)!==(du&&du.id);p.du=du;if(ch)UI.renderParty()}p.gl=golemData(d.gl);p.air=airData(d.a);p.tf=f;p.moving=!!d.m;p.hp=+d.h||0;p.dead=!!d.d;
@@ -266,13 +266,13 @@ function netUpdate(dt){
   if(auth!==NET.lastAuth){NET.lastAuth=auth;resetMobs()}
   if(NET.on&&NET.ch){
     const now=performance.now();
-    const posGap=netSlow()?334:(DU.on?100:200);   // free Realtime plan allows 100 msg/s per project; fan-out grows with players², so keep this low
+    const flyFast=!!(P.glide&&P.glide.fly),posGap=flyFast?(netSlow()?167:100):netSlow()?334:(DU.on?100:200);   // free Realtime plan allows 100 msg/s per project; fan-out grows with players², so keep this low
     if(now-NET.lastPos>posGap){
       const moved=Math.abs(P.x-NET.lastX)>.02||Math.abs(P.z-NET.lastZ)>.02||Math.abs(P.face-NET.lastF)>.05;
       const gl=myGolems();
       const up=myAir();   // airborne: keep sending (height changes while standing still), plus one packet after landing
       if(moved||up||NET.hadAir||(NET.hadGol&&!gl)||now-NET.lastPos>(DU.on||gl?200:2000)){NET.hadAir=!!up;NET.hadGol=!!gl;NET.lastPos=now;NET.lastX=P.x;NET.lastZ=P.z;NET.lastF=P.face;
-        netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
+        netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz||flyFast)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
     }
     if(now-NET.lastSnap>(netSlow()?334:120)){NET.lastSnap=now;netFlushHits()}
     if(now-NET.lastSnapMob>220){NET.lastSnapMob=now;netSnapshot()}
@@ -281,7 +281,7 @@ function netUpdate(dt){
     const p=NET.peers[k];if(!p.got||TW.on){if(p.model)p.model.g.visible=false;continue}
     if(!p.model){HID_WING=isWing(p.w||'')?p.w:'';try{p.model=makeHeroFor(lookCls(p.cls,p.job,p.w),p.job,CLS[p.cls].col)}finally{HID_WING=''}applyWeaponLook(p.model,p.w);entG.add(p.model.g)}
     if(!p.label)p.label=makeLabel(peerLabel(p),'pl');
-    const kk=1-Math.exp(-dt*(netSlow()?6:10)),ex=Math.min(netSlow()?.45:.2,(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
+    const kk=1-Math.exp(-dt*(p.fast?16:netSlow()?6:10)),ex=Math.min(p.fast?.3:netSlow()?.45:.2,(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
     const show=duelShows(k)&&!(p.du&&p.du.hid);   // a stealthed opponent really disappears
     p.model.g.visible=!p.dead&&show;p.model.g.position.set(p.x,0,p.z);p.model.g.rotation.y=p.f;
     omniApply(p.model,p.om);hoodApply(p.model,p.hd);
@@ -297,17 +297,17 @@ function netUpdate(dt){
 function myAir(){
   const y=P.glide?P.glide.h:P.leap?PM.g.position.y:0,k=P.glide?Math.min(1,P.glide.h/GLIDE_H):P.leap&&P.leap.y0!=null?1:0;
   if(P.dead||(!P.glide&&y<.05&&!k))return null;
-  return[+y.toFixed(2),+k.toFixed(2),P.glide?1:0];
+  return[+y.toFixed(2),+k.toFixed(2),P.glide?(P.glide.fly?2:1):0];
 }
 function airData(a){
   if(!Array.isArray(a)||![0,1,2].every(i=>isFinite(a[i])))return null;
-  return{y:clamp(+a[0],0,12),k:clamp(+a[1],0,1),cape:!!a[2],at:performance.now()};
+  return{y:clamp(+a[0],0,12),k:clamp(+a[1],0,1),cape:+a[2]===1,fast:+a[2]===2,at:performance.now()};
 }
 function peerAir(p,dt){
   const d=p.air&&performance.now()-p.air.at<1500?p.air:null,k=1-Math.exp(-dt*12);
   p.y=lerp(p.y||0,d?d.y:0,k);p.ak=lerp(p.ak||0,d?d.k:0,k);
   if(!d&&p.y<.03){p.y=0;p.ak=0}
-  p.cp=!!(d&&d.cape);
+  p.cp=!!(d&&d.cape);p.fast=!!(d&&d.fast);
   return p.y>0||p.ak>.02||p.cp;
 }
 function peerAirPose(p,fly,show){
