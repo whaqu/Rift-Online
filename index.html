@@ -695,12 +695,12 @@ function resize(){
 }
 addEventListener('resize',resize);
 
-cam={x:0,z:0,shake:0,h:21,d:15,kx:0,kz:0};resize();
-function updateCam(dt,fx,fz,snap){
-  const k=snap?1:1-Math.exp(-dt*7);cam.x=lerp(cam.x,fx,k);cam.z=lerp(cam.z,fz,k);
+cam={x:0,z:0,shake:0,h:21,d:15,kx:0,kz:0,zm:1,lead:0};resize();
+function updateCam(dt,fx,fz,snap,rate){
+  const k=snap?1:1-Math.exp(-dt*(rate||7));cam.x=lerp(cam.x,fx,k);cam.z=lerp(cam.z,fz,k);
   const sx=(Math.random()-.5)*cam.shake+cam.kx,sz=(Math.random()-.5)*cam.shake+cam.kz;cam.kx*=Math.pow(.0006,dt);cam.kz*=Math.pow(.0006,dt);
   const du=typeof DU==='object'&&DU.on;   // arena: lower, wider view so the arches and sky are in frame
-  camera.position.set(cam.x+sx,du?cam.h*.86:cam.h,cam.z+cam.d*(du?1.5:1)+sz);camera.lookAt(cam.x+sx,du?1.5:0,cam.z-(du?2.5:.5)+sz);
+  const zm=cam.zm||1;camera.position.set(cam.x+sx,(du?cam.h*.86:cam.h)*zm,cam.z+cam.d*(du?1.5:1)*zm+sz);camera.lookAt(cam.x+sx,du?1.5:0,cam.z-(du?2.5:.5)+sz);
   cam.shake=Math.max(0,cam.shake-dt*Math.max(1.6,cam.shake*5));
   sun.position.set(cam.x-12,26,cam.z+10);sun.target.position.set(cam.x,0,cam.z);rim.position.set(cam.x+10,12,cam.z-18);
   camera.updateMatrixWorld();
@@ -9948,7 +9948,9 @@ function frame(dt){
     towerPortal(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
-    {const f=duelFocus();updateCam(dt,f.x,f.z,false)}
+    {const f=duelFocus(),fl=!!(P.glide&&P.glide.fly&&!DU.on);   // flying fast: look ahead, pull the camera back a little and follow tighter so the hero stays on screen
+      cam.lead=lerp(cam.lead||0,fl?5:0,1-Math.exp(-dt*3));cam.zm=lerp(cam.zm||1,fl?1.22:1,1-Math.exp(-dt*3));
+      updateCam(dt,f.x+Math.sin(P.face)*cam.lead,f.z+Math.cos(P.face)*cam.lead,false,fl?22:7)}
   }else{
     try{loginScene(dt)}catch(e){LOGIN.on=false;if(LOGIN.g)LOGIN.g.visible=false;console.error('login',e)}
     if(!LOGIN.g||!LOGIN.on)updateCam(dt,0,8,true);updateAtmo(dt,0);ambientFx(dt,0,0,11);
