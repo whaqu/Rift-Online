@@ -843,7 +843,7 @@ function capeDrop(){if(!P.cape)return;capeFree(P.cape);P.cape=null}
 const qAloft=()=>!!(P&&P.glide);
 const GLIDE_H=3.2,GLIDE_UP=.45,GLIDE_DOWN=.45;
 /* hidden classes: double tap dash and keep holding → spread the wings and fly (faster and higher than the assassin's glide) */
-const FLY_H=4.4,FLY_SPD=4.2,FLY_MIN=.5;
+const FLY_H=7,FLY_SPD=4.2,FLY_MIN=.5;
 const flyCol=()=>{const h=HIDDEN[hidOn(SES.pf)];return h?parseInt(h.col.slice(1),16):0xffffff};
 function dashPress(){   // returns after noting the tap; the normal dash still happens on a single tap
   if(!P||P.dead||!S.hidden||P.glide)return;

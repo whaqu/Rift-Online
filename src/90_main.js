@@ -94,7 +94,7 @@ function frame(dt){
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
     {const f=duelFocus(),fl=!!(P.glide&&P.glide.fly&&!DU.on);   // flying fast: the camera sticks to the hero (no look-ahead) and rises a little with the height
-      cam.fw=lerp(cam.fw||0,fl?1:0,1-Math.exp(-dt*8));cam.zm=lerp(cam.zm||1,fl?1+.14*Math.min(1,P.glide.h/FLY_H):1,1-Math.exp(-dt*4));
+      cam.fw=lerp(cam.fw||0,fl?1:0,1-Math.exp(-dt*8));cam.zm=lerp(cam.zm||1,fl?1+.2*Math.min(1,P.glide.h/FLY_H):1,1-Math.exp(-dt*4));
       updateCam(dt,f.x,f.z,false,7+cam.fw*60)}
   }else{
     try{loginScene(dt)}catch(e){LOGIN.on=false;if(LOGIN.g)LOGIN.g.visible=false;console.error('login',e)}
