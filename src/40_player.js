@@ -7,7 +7,7 @@ function derive(){
   const pf=SES.pf,c=CLS[pf.cls],hid=hidOn(pf),job=jobDef(curJob(pf))||JOBS[pf.cls],m=job.m,L=pf.level;
   const w=pf.items.find(i=>i.kind==='weapon'&&i.eq);
   const ab=armorBonus(pf.items.filter(i=>i.kind==='armor'&&i.eq));
-  const wa=w?weaponAtk(w.base,w.enh):0,wt=w?WTMOD[wType(w.base)]:WTMOD[0];const en={};(w?w.ench:[]).forEach(e=>en[e.k]=e.l);
+  const wingBad=!!w&&isWing(w.base)&&!wingOk(hid,w.base),wingOn=!!w&&isWing(w.base)&&!wingBad,wa=w&&!wingBad?weaponAtk(w.base,w.enh)*wingFactor(hid,w):0,wt=w?WTMOD[wType(w.base)]:WTMOD[0];const en={};(w?w.ench:[]).forEach(e=>en[e.k]=e.l);
   const rf=weaponRuneFx(w);if(rf){for(const e in rf.en)en[e]=(en[e]||0)+rf.en[e];if(en.aspd>10)en.aspd=10}
   const burnLv=(m.burn||0)+(en.burn||0);
   const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf);
@@ -19,7 +19,7 @@ function derive(){
     spd:c.spd*(m.spd||1)*(1+ab.spd),
     crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05),critDmg:1.6,
     armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04),
-    grace:m.grace||0,vamp:(m.vamp||0)+ab.vamp+(en.vamp||0)*.03+(pf.cls==='rogue'&&!hid?ROGUE_VAMP:0),burnLv,
+    grace:(m.grace||0)+(wingOn&&wCls(w.base)==='wing'?.01:0),vamp:(m.vamp||0)+(wingOn?.1:0)+ab.vamp+(en.vamp||0)*.03+(pf.cls==='rogue'&&!hid?ROGUE_VAMP:0),burnLv,
     chainP:Math.min(.6,(m.chain||0)*.10+(en.chain||0)*.12),explP:(en.explode||0)*.10,
     pierce:(m.pierce||0)+(en.pierce||0),rangeMul:1+(en.pierce||0)*.1,
     regen:(m.regen||0)+(rf?rf.rg:0),runeAura:!!(rf&&rf.aura),berserk:!!m.berserk,weapon:w||null,en,def:ab.def,setCnt:ab.cnt
@@ -37,7 +37,7 @@ function newPlayer(){
 }
 function buildPlayerModel(){
   if(PM)entG.remove(PM.g);
-  PM=makeHeroFor(lookCls(SES.pf.cls,curJob(),myWeaponBase()),curJob(),CLS[SES.pf.cls].col);applyWeaponLook(PM,myWeaponBase());entG.add(PM.g);
+  HID_WING=isWing(myWeaponBase()||'')?myWeaponBase():'';try{PM=makeHeroFor(lookCls(SES.pf.cls,curJob(),myWeaponBase()),curJob(),CLS[SES.pf.cls].col)}finally{HID_WING=''}applyWeaponLook(PM,myWeaponBase());entG.add(PM.g);
 }
 function myWeaponBase(){const w=SES.pf&&SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);return w?w.base:null}
 function skillOf(slot){

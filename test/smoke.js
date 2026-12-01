@@ -623,7 +623,11 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(code(()=>A.gmResetInv('일반유저',u.token))==='NOT_ADMIN'&&code(()=>A.gmPassword('일반유저',u.token,'pw1234','newpass123'))==='NOT_ADMIN','normal account refused');
     await g.API.login('일반유저','pw1234');g.openGM();T(g.UI.modal!=='GM 패널','GM panel refuses normal account');
   }
-  T(Object.keys(g.RUNES).every(k=>{const s=g.runeFrom(k);return s&&!s.includes('undefined')&&(k==='all'||k==='angel'||s.endsWith(' 던전'))})&&g.runeFrom('meadow').startsWith('초원')&&g.runeFrom('fire').includes('화염 황무지'),'every rune names its region');
+  T(g.RECIPES.some(r=>r.id==='angel_wing'&&r.base==='wing_11')&&g.RECIPES.some(r=>r.id==='fall_rune'&&r.out==='rune:fall'),'wing and fall rune recipes exist');
+  T(g.weaponAtk('wing_11',0)===1500&&g.wingFactor('arch',{base:'wing_11',rune:'angel:1'})*1500===5000&&g.wingFactor('angel',{base:'wing_11',rune:'angel:1'})*1500===3000&&g.wingFactor('arch',{base:'wing_11'})===1&&!g.wingOk('fallen'),'wing attack 1500 / 3000 / 5000, no fallen');
+  T(g.runeBonus('sword_10',  'fall:1')>1&&g.runeBonus('sword_5','fall:1')===0&&g.runeFx('fall:1').rg===0&&g.runeFx('angel:1').rg>0,'fall rune: abyss synergy, no regen');
+  T(g.RECIPES.some(r=>r.id==='fall_wing'&&r.base==='fwing_11')&&g.wingOk('fallen','fwing_11')&&!g.wingOk('arch','fwing_11')&&!g.wingOk('fallen','wing_11')&&g.wingFactor('fallen',{base:'fwing_11',rune:'fall:1'})*1500===5000&&g.wingFactor('fallen',{base:'fwing_11'})===1,'fallen wing: fallen only, 1500 / 5000 with fall rune');
+  T(Object.keys(g.RUNES).every(k=>{const s=g.runeFrom(k);return s&&!s.includes('undefined')&&(k==='all'||k==='angel'||k==='fall'||s.endsWith(' 던전'))})&&g.runeFrom('meadow').startsWith('초원')&&g.runeFrom('fire').includes('화염 황무지'),'every rune names its region');
   // NPC quests
   {
     const A=g.LocalAPI,code=fn=>{try{fn();return''}catch(e){return e.message}};

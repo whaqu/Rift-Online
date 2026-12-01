@@ -63,7 +63,10 @@ const curJob=pf=>{pf=pf||SES.pf;const h=hidOn(pf);return h?'h_'+h:pf.job};
 /* a hidden class may hold any weapon; it fights the way that weapon's own class does */
 const styleCls=base=>{const c=wCls(base||'');return c==='sword'?'warrior':c==='wand'?'mage':CLS[c]?c:'warrior'};
 const lookCls=(cls,job,w)=>HJOBS[job]&&w?styleCls(w):cls;
-const canUse=(base,pf)=>{pf=pf||SES.pf;return !!hidOn(pf)||wCan(base,pf.cls)};
+const canUse=(base,pf)=>{pf=pf||SES.pf;if(isWing(base))return wingOk(hidOn(pf),base);return !!hidOn(pf)||wCan(base,pf.cls)};
+let HID_WING='';   // set while a model is built for someone wearing the wings
+const WING_DARK={a:0x15091f,b:0x2a0f3a,bone:0xb0143c,glow:0x9a2ae0,pairs:3,size:1.75};
+const WING_BLESS={a:0xffffff,b:0xfff3c4,bone:0xffe27a,glow:0xfff6d8,pairs:3,size:1.75};
 /* 대천사 + 대천사 축복의 룬 */
 const archSyn=()=>!!(S&&S.hidden==='arch'&&S.weapon&&String(S.weapon.rune||'').startsWith('angel:'));
 
@@ -196,7 +199,7 @@ function makeHidden(cls,id){
   const hg=glow(colN,2.6,.45);halo.add(hg);
   for(const[g,n] of[[T,14],[H,6],[AL,4],[AR,4]])addOutline(g,n,.04);
   /* wings hover with the body */
-  const wroot=grp(0,0,0,o.body),beat=hidWings({g:wroot},h.wing);
+  const wroot=grp(0,0,0,o.body),beat=hidWings({g:wroot},HID_WING&&wingOk(id,HID_WING)?(wCls(HID_WING)==='fwing'?WING_DARK:WING_BLESS):h.wing);
   /* things that circle the figure: swords (대천사), blood crystals (타락천사), feathers (천사) */
   const orbit=grp(0,1.1,0,o.body),orbs=[];
   const N=id==='arch'?6:id==='fallen'?5:4;

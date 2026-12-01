@@ -138,18 +138,18 @@ const WNAMES={
   summoner:['낡은 토템','나무 토템','정령의 토템','룬 토템','현자의 토템','용혼 토템','별의 토템','세계수 토템','천공의 토템','심연의 토템'],
   darknight:['녹슨 대검','어둠의 검','흑철 대검','룬 대검','암흑 대검','용아 대검','폭풍의 대검','영겁의 대검','타락천사의 대검','심연의 대검']
 };
-const WICON={warrior:'sword',mage:'staff',archer:'bow',rogue:'sword',cleric:'staff',lancer:'spear',monk:'fist',gunner:'gun',summoner:'staff',darknight:'sword',sword:'sword',wand:'staff'};
+const WICON={warrior:'sword',mage:'staff',archer:'bow',rogue:'sword',cleric:'staff',lancer:'spear',monk:'fist',gunner:'gun',summoner:'staff',darknight:'sword',sword:'sword',wand:'staff',wing:'h_wing',fwing:'h_wing'};
 /* shared weapons: base 'sword_11' / 'wand_11' are usable by several classes. Must match rw_wcan */
 const SHARED_CLS={sword:['warrior','rogue','darknight'],wand:['cleric','summoner','mage']};
 const wCan=(b,c)=>{const s=SHARED_CLS[wCls(b)];return s?s.includes(c):wCls(b)===c};
-const UNAMES={sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
+const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
 /* crafted armor: fixed defense / hp at +0 (not from the tier ladder), and its own name colour */
 const UARMOR={helm_11_cloth:{def:333,hp:777,col:'#ffd24a',mat:'깃털',icon:'featherhood',d:'천사의 깃털로 만들어진 두건이다.'}};
 /* icon and material label of an armor piece (crafted ones may have their own) */
 const aIcon=b=>UARMOR[b]&&UARMOR[b].icon||aSlot(b),aMatName=b=>UARMOR[b]&&UARMOR[b].mat||ASETS[aSet(b)].n;
 const isArmorBase=b=>ASLOT_W[aSlot(b)]!=null,gcol=b=>UARMOR[b]?UARMOR[b].col:TIER_COL[wTier(b)-1];
 /* uniques whose attack differs from WATK[10] */
-const UATK={sword_11_3:1000,wand_8:600};
+const UATK={sword_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
 const wGrade=b=>wTier(b)>10?'유니크':wTier(b)+'등급('+ZONES[wTier(b)].name+')';
 const WATK=[10,22,40,70,115,180,280,420,620,740,880];   // 10th = abyss drop, 11th = unique (crafted)
 const TIER_COL=['#9aa0a8','#e8e8e8','#5fd26a','#4aa8ff','#b86bff','#ff9a3a','#ff5a5a','#ffd24a','#8affef','#ff3a6a','#ff4fd8'];
@@ -244,6 +244,11 @@ const RECIPES=[
    pattern:['.FEF.','FSRSF','FR.RF','R...R','.....']},
   {id:'angel_rune',out:'rune:angel',grade:'룬',key:{F:'mat:m9',S:'rune:sky',R:'rune:all'},
    pattern:['F.F.F','.RSR.','FSRSF','.RSR.','F.F.F']},
+  {id:'fall_rune',out:'rune:fall',grade:'룬',key:{M:'mat:m10',R:'rune:all',A:'rune:abyss'},
+   pattern:['M.M.M','.RAR.','MARAM','.RAR.','M.M.M']},
+  {id:'fall_wing',base:'fwing_11',grade:'히든',key:{M:'mat:m10',F:'rune:fall',A:'rune:abyss',D:'rune:dark'},pattern:['.....','M...M','MMFAM','.D.D.','.....']},
+  {id:'angel_wing',base:'wing_11',grade:'히든',key:{F:'mat:m9',H:'rune:holy',A:'rune:angel',S:'rune:sky'},
+   pattern:['.....','F...F','FHAHF','.S.S.','.....']},
   {id:'sandwind_wand',base:'wand_8',grade:'8등급',key:{E:'mat:m3',W:'mat:wood',B:'mat:m2',D:'rune:desert'},
    pattern:['..E..','..W..','..B..','..W..','..D..']},
   /* 만물의 룬: the nine region runes, each grade II or higher (min). out = a non-weapon result */
@@ -253,6 +258,9 @@ const RECIPES=[
 /* the recipe a crafted weapon came from (undefined for every other item) */
 const recipeOf=b=>RECIPES.find(r=>r.base===b);
 /* crafted weapons cannot be sold to the shop (trade and auction are fine). Must match rw_sell */
+/* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 3000 (천사) / 5000 (대천사) */
+const isWing=b=>wCls(b)==='wing'||wCls(b)==='fwing',wingOk=(h,b)=>b&&wCls(b)==='fwing'?h==='fallen':h==='angel'||h==='arch';
+const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?5000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?5000:3000)/1500:1;
 const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base));
 const recipeCells=r=>{const o=[];for(const row of r.pattern)for(const ch of row)o.push(r.key[ch]||null);return o};
 const recipeNeed=r=>{const o={};for(const k of recipeCells(r))if(k)o[k]=(o[k]||0)+1;return o};
@@ -314,10 +322,11 @@ const RUNES={
   snow:{name:'설원의 룬',col:'#bfeaff',d:'수호 · 체력'},desert:{name:'사막의 룬',col:'#ffb85a',d:'화상 · 가속'},sky:{name:'천공의 룬',col:'#fff0b0',d:'연쇄 번개 · 체력 · 재생'},
   abyss:{name:'심연의 룬',col:'#ff3a6a',d:'치명 · 흡혈 · 체력'},
   all:{name:'만물의 룬',col:'#ffd24a',d:'여러 룬 속성의 힘 ×2 · 아홉 지역 오라'},
-  angel:{name:'대천사 축복의 룬',col:'#fff4c2',d:'대천사의 축복이 깃들여져있다... · 대천사의 날개'}
+  angel:{name:'대천사 축복의 룬',col:'#fff4c2',d:'대천사의 축복이 깃들여져있다... · 대천사의 날개'},
+  fall:{name:'타락천사 암흑의 룬',col:'#b23aff',d:'타락천사의 어둠이 깃들여져 있다... · 심연 무기·타락천사와 시너지'}
 };
 /* crafted runes: no grade, cannot be fused upward */
-const SPECIAL_RUNE={all:40000,angel:100000};
+const SPECIAL_RUNE={all:40000,angel:100000,fall:100000};
 const RUNE_KEYS=['fire','ice','thunder','dark','holy','meadow','crystal','storm'];
 const RUNE_G=['','Ⅰ','Ⅱ','Ⅲ'];
 const RUNE_POTION={fire:['atk',3],ice:['def',3],thunder:['spd',3],dark:['hp2',4],holy:['hp3',3],meadow:['hp1',8],crystal:['atk',2],storm:['spd',2],forest:['hp1',8],ember:['atk',3],void:['hp3',3],snow:['def',3],desert:['spd',3],sky:['hp3',4],abyss:['hp3',5]};
@@ -339,6 +348,7 @@ function runeFx(s){
   if(!s)return null;const p=String(s).split(':'),k=p[0],g=Math.max(1,Math.min(3,+p[1]||1));
   if(k==='all'){const o={en:{},hp:0,rg:0,aura:true};for(const r of RUNE_KEYS){const q=runeBase(r,2);for(const e in q.en)o.en[e]=(o.en[e]||0)+q.en[e]*2;o.hp+=q.hp*2;o.rg+=q.rg*2}return o}
   if(k==='angel')return{en:{vamp:3,armor:3},hp:.30,rg:.02,aura:true};
+  if(k==='fall')return{en:{vamp:3,armor:3},hp:.30,rg:0,aura:true};   // like the 대천사 rune, without the regeneration (가호)
   if(!RUNES[k])return null;const o=runeBase(k,g);o.aura=false;return o;
 }
 const scaleFx=(o,k)=>{for(const e in o.en)o.en[e]*=k;o.hp*=k;o.rg*=k;return o};
@@ -346,7 +356,9 @@ const scaleFx=(o,k)=>{for(const e in o.en)o.en[e]*=k;o.hp*=k;o.rg*=k;return o};
 /* 대천사 synergy: a crafted weapon with 대천사 in its name (not just 천사 / 타락천사) holding the 대천사 rune */
 const ANGEL_SYN=1.3;
 const angelSyn=(base,rune)=>String(rune||'').split(':')[0]==='angel'&&!!recipeOf(base)&&String(wName(base)).includes('대천사');
-const runeBonus=(base,rune)=>angelSyn(base,rune)?ANGEL_SYN:runeMatch(base,rune)?RUNE_MATCH:0;
+/* 타락천사 암흑의 룬: x1.3 on an 심연 (10th grade) weapon, and x1.3 again for a 타락천사 */
+const fallSyn=(base,rune)=>{if(String(rune||'').split(':')[0]!=='fall')return 1;let k=1;if(wTier(base)===10)k*=ANGEL_SYN;if(typeof SES!=='undefined'&&SES.pf&&SES.pf.hiddenOn&&SES.pf.hidden==='fallen')k*=ANGEL_SYN;return k};
+const runeBonus=(base,rune)=>angelSyn(base,rune)?ANGEL_SYN:fallSyn(base,rune)>1?fallSyn(base,rune):runeMatch(base,rune)?RUNE_MATCH:0;
 function weaponRuneFx(w){const o=w&&w.rune?runeFx(w.rune):null,k=o?runeBonus(w.base,w.rune):0;return k?scaleFx(o,k):o}
 const xpBase=l=>30+7*l*l;
 /* from Lv.25 a level costs 3x and keeps climbing (server: rw_xp_need) */
