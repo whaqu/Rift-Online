@@ -189,7 +189,7 @@ function resize(){
 }
 addEventListener('resize',resize);
 
-cam={x:0,z:0,shake:0,h:21,d:15,kx:0,kz:0,zm:1,lead:0};resize();
+cam={x:0,z:0,shake:0,h:21,d:15,kx:0,kz:0,zm:1,fw:0};resize();
 function updateCam(dt,fx,fz,snap,rate){
   const k=snap?1:1-Math.exp(-dt*(rate||7));cam.x=lerp(cam.x,fx,k);cam.z=lerp(cam.z,fz,k);
   const sx=(Math.random()-.5)*cam.shake+cam.kx,sz=(Math.random()-.5)*cam.shake+cam.kz;cam.kx*=Math.pow(.0006,dt);cam.kz*=Math.pow(.0006,dt);

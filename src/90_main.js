@@ -93,9 +93,9 @@ function frame(dt){
     towerPortal(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
-    {const f=duelFocus(),fl=!!(P.glide&&P.glide.fly&&!DU.on);   // flying fast: look ahead, pull the camera back a little and follow tighter so the hero stays on screen
-      cam.lead=lerp(cam.lead||0,fl?5:0,1-Math.exp(-dt*3));cam.zm=lerp(cam.zm||1,fl?1.22:1,1-Math.exp(-dt*3));
-      updateCam(dt,f.x+Math.sin(P.face)*cam.lead,f.z+Math.cos(P.face)*cam.lead,false,fl?22:7)}
+    {const f=duelFocus(),fl=!!(P.glide&&P.glide.fly&&!DU.on);   // flying fast: the camera sticks to the hero (no look-ahead) and rises a little with the height
+      cam.fw=lerp(cam.fw||0,fl?1:0,1-Math.exp(-dt*8));cam.zm=lerp(cam.zm||1,fl?1+.14*Math.min(1,P.glide.h/FLY_H):1,1-Math.exp(-dt*4));
+      updateCam(dt,f.x,f.z,false,7+cam.fw*60)}
   }else{
     try{loginScene(dt)}catch(e){LOGIN.on=false;if(LOGIN.g)LOGIN.g.visible=false;console.error('login',e)}
     if(!LOGIN.g||!LOGIN.on)updateCam(dt,0,8,true);updateAtmo(dt,0);ambientFx(dt,0,0,11);
