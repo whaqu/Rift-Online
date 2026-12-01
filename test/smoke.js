@@ -368,7 +368,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(!g.SES.pf.items.some(i=>g.isBound(i)),'other scrolls vanish once the trial starts');
     T(await err(()=>g.API.call('hiddenFinish'))==='NOT_READY','the trial must be finished first');
     // trial progress: elite kills, then two sky dungeon clears
-    await g.API.call('claim',[{z:9,ml:95,e:true,g:false,n:20}]);
+    await g.API.call('claim',[{z:9,ml:95,e:true,g:false,n:10}]);
     T(g.SES.pf.hq.s===0&&g.SES.pf.hq.p>0,'elite kills advance step 1 '+JSON.stringify(g.SES.pf.hq));
     await up(d=>{d.acc[me].hq={hid:'arch',s:1,p:0}});
     await g.API.call('dgBegin','sky',false);await up(d=>{d.acc[me].dgRun.ts-=20000});await g.API.call('dgEnd','sky',1);
