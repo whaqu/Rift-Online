@@ -146,6 +146,10 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     setAcc({level:1,perks:{a:0,h:0,c:0}});await g.API.call('claim',[]);
     let np='';try{await g.API.call('perk','a')}catch(e){np=e.message}T(np==='NO_POINTS','no points rejected '+np);
     let bk='';try{setAcc({level:10});await g.API.call('perk','x')}catch(e){bk=e.message}T(bk==='BAD_ARGS','bad perk kind');
+    {const lv0=g.SES.pf.level,er=async f=>{try{await f();return''}catch(e){return e.message}};setAcc({level:40,stars:{},gold:100000,hlv:0,hxp:0});let r=await g.API.call('star','atk',5);T(r.stars.atk===5&&r.spts===(40-29)-5,'constellation: 5 points spent '+JSON.stringify(r.stars)+' '+r.spts);
+      r=await g.API.call('star','hp',6);T(r.spts===0&&await er(()=>g.API.call('star','hp',1))==='NO_POINTS','constellation: no points left '+r.spts);
+      setAcc({level:29});T(await er(()=>g.API.call('star','atk',1))==='LEVEL_LOW','constellation needs Lv.30');setAcc({level:40});r=await g.API.call('starReset');T(r.gold===50000&&r.spts===11,'constellation reset costs 50,000G '+r.gold+' '+r.spts);
+      setAcc({level:lv0,stars:{},gold:0})}
     g.UI.close();g.openPerks();T(g.UI.modal==='능력치 강화','perk window opens');g.UI.close();
   }
   // ---- every monster type: spawn, AI ticks, hit, die ----
@@ -399,7 +403,11 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
         g.MOBS.splice(0);g.MOBS.push(...keep);g.skReset();g.P.buff=null;
       }
     }
-    {g.derive();T(g.S.hidden&&g.S.maxHp>=30000&&g.S.aps>=4,'hidden class: 30000 base hp, fast attacks ('+g.S.maxHp+', '+g.S.aps.toFixed(1)+')');
+    {const pf=g.SES.pf,keep={hlv:pf.hlv,stars:pf.stars,level:pf.level};g.derive();const h0=g.S.maxHp,a0=g.S.atk;pf.hlv=10;g.derive();T(g.S.maxHp-h0>=14999&&g.S.maxHp-h0<=15001&&g.S.atk>a0*1.4,'hidden level 10: +15000 hp (25000 total base) and stronger attacks '+h0+' -> '+g.S.maxHp);
+      pf.hlv=0;pf.level=Math.max(pf.level,40);pf.stars={atk:20,hp:20};g.derive();const sh=g.S.maxHp;pf.stars={};g.derive();T(sh>g.S.maxHp&&g.starFx({level:40,stars:{atk:20}}).atk>.3&&g.starFx({level:20,stars:{atk:20}}).atk===0,'constellation ranks raise stats, locked below Lv.30');
+      T(g.starTotal({level:30})===1&&g.starTotal({level:50,hlv:3})===27&&g.starTotal({level:29})===0,'star points: 1 per level from 30, +2 per hidden level');
+      Object.assign(pf,keep);g.derive()}
+    {g.derive();T(g.S.hidden&&g.S.maxHp>=10000&&g.S.maxHp<25000&&g.S.aps>=4,'hidden class: 10000 base hp, fast attacks ('+g.S.maxHp+', '+g.S.aps.toFixed(1)+')');
       g.skReset();g.P.x=60;g.P.z=0;g.P.dead=false;g.P.hp=g.S.maxHp;g.P.shield=0;g.P.iframes=0;g.P.vx=g.P.vz=0;g.P.hGuard=0;g.hurtPlayer(5000,60,3,true);
       T(g.P.hp>g.S.maxHp-1600&&g.P.vx===0&&g.P.vz===0,'hidden class resists a fixed hit and is not knocked back');g.P.hp=g.S.maxHp;g.P.iframes=0}
     {const keep=g.MOBS.splice(0);g.skReset();g.P.x=60;g.P.z=0;g.P.dead=false;g.P.hp=g.S.maxHp*.2;g.P.graceT=null;

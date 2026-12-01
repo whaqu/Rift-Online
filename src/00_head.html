@@ -38,6 +38,7 @@ svg.ic{vertical-align:middle;flex:none}
 #hud>*{position:absolute}
 #pinfo{left:12px;top:10px;width:272px;padding:8px 10px 8px 62px;min-height:66px}
 #pinfo .lvb{position:absolute;left:-2px;top:-2px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#454f78,#171b2c 72%);border:2px solid var(--ac);box-shadow:0 0 0 3px #14161f,0 0 14px rgba(217,176,90,.4),inset 0 2px 6px rgba(255,255,255,.15);display:grid;place-items:center;text-align:center;line-height:1}
+#pinfo .lvb .lvh{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 6px;border-radius:8px;background:linear-gradient(#3fdc7a,#1c9a4c);color:#06210f;border:1px solid #0b3b1d;box-shadow:0 0 8px rgba(70,230,130,.6);white-space:nowrap}#pinfo .lvb .lvh:empty{display:none}#pinfo .lvb .lvh.mx{background:linear-gradient(#b8ffd0,#3fdc7a)}
 #pinfo .lvb small{display:block;font-size:9px;color:var(--ac2);font-weight:700;letter-spacing:.12em}
 #pinfo .lvb b{display:block;font-family:var(--fh);font-weight:400;font-size:24px;color:#fff;text-shadow:0 1px 3px #000;margin-top:-4px}
 #pinfo .r1{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--fh);font-size:16px}
@@ -53,6 +54,21 @@ svg.ic{vertical-align:middle;flex:none}
 #pinfo .r3{display:flex;justify-content:space-between;margin-top:5px;font-size:12px;color:var(--dim)}
 #perkrow{pointer-events:auto;display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;cursor:pointer;min-height:0}#perkrow:empty{display:none}
 #perkrow .pk{font-size:10px;font-weight:700;padding:1px 5px;border-radius:7px;background:rgba(10,12,20,.6);border:1px solid rgba(255,255,255,.12);text-shadow:0 1px 2px #000;line-height:14px}
+#perkrow .sb{color:#cfd6ff;background:linear-gradient(90deg,rgba(60,50,120,.85),rgba(20,24,60,.85));border-color:#6f7ae0}#perkrow .sb.on{animation:pkp .9s ease-in-out infinite;color:#fff}
+.stp{position:relative;padding:12px;border-radius:12px;background:radial-gradient(ellipse at 20% 0%,#2b2f66 0%,#12142b 55%,#0a0b18 100%);border:1px solid #3a3f78;margin-bottom:10px;overflow:hidden}
+.stp:before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 22%,#fff8 50%,transparent),radial-gradient(1px 1px at 38% 70%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 66% 30%,#fffa 50%,transparent),radial-gradient(1px 1px at 84% 78%,#fff7 50%,transparent),radial-gradient(1px 1px at 93% 14%,#fff6 50%,transparent);pointer-events:none}
+.stp .hdr{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px}.stp .big{font-size:20px;font-weight:800;color:#ffe9a8;text-shadow:0 0 12px #f3d27a88}
+.stc{position:relative;padding:10px 12px 12px;border-radius:12px;background:linear-gradient(180deg,#171a35,#0f1124);border:1px solid #2e3366;margin-bottom:9px;overflow:hidden}
+.stc.maxed{box-shadow:0 0 0 1px var(--sc),0 0 16px -2px var(--sc)}
+.stc .top{display:flex;justify-content:space-between;align-items:baseline}.stc .top b{font-size:15px;color:var(--sc);text-shadow:0 0 10px var(--sc)}.stc .rk{font-size:12px;color:#aab2e8}
+.stc svg{display:block;width:100%;height:84px;margin:2px 0}
+.stc .ln{stroke:#3a3f78;stroke-width:1.5}.stc .ln.on{stroke:var(--sc);stroke-width:2;filter:drop-shadow(0 0 3px var(--sc))}
+.stc .nd{fill:#242850;stroke:#4a509a;stroke-width:1.5}.stc .nd.on{fill:var(--sc);stroke:#fff;filter:drop-shadow(0 0 5px var(--sc))}.stc .nd.o{animation:stw 2.4s ease-in-out infinite}
+@keyframes stw{50%{opacity:.7}}
+.stc .tr{font-size:12px;display:flex;gap:6px;align-items:center;color:#7e86bd;margin:2px 0}.stc .tr.on{color:#e8ecff}.stc .tr i{font-style:normal;width:36px;font-size:11px;text-align:center;border-radius:8px;border:1px solid #3a3f78;padding:0 2px}.stc .tr.on i{background:var(--sc);color:#10121a;border-color:var(--sc);font-weight:800}
+.stc .bt{display:flex;gap:6px;margin-top:8px;align-items:center}.stc .bt .dim{flex:1;font-size:12px}
+.stc .pb{height:5px;border-radius:3px;background:#242850;margin-top:3px;overflow:hidden}.stc .pb i{display:block;height:100%;background:var(--sc);box-shadow:0 0 6px var(--sc)}
+.hlp{margin-top:8px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(30,90,50,.55),rgba(14,24,20,.6));border:1px solid #2f8a52}.hlp .pb{height:7px;border-radius:4px;background:#12261a;overflow:hidden;margin-top:5px}.hlp .pb i{display:block;height:100%;background:linear-gradient(90deg,#3fdc7a,#b8ffd0);box-shadow:0 0 8px #3fdc7a}
 #perkrow .pkb{font-size:10px;font-weight:800;padding:1px 7px;border-radius:7px;background:linear-gradient(#f3d27a,#c79a3a);color:#2a1d05;border:0;animation:pkp .8s ease-in-out infinite;line-height:14px}
 @keyframes pkp{0%,100%{opacity:1;box-shadow:0 0 12px 3px rgba(255,224,120,.95);filter:brightness(1.2)}50%{opacity:.35;box-shadow:none;filter:brightness(.8)}}
 .pkc{padding:12px;border:1px solid var(--bd);border-radius:10px;background:#1b2030;margin-bottom:8px;display:flex;align-items:center;gap:12px}.pkc b{font-size:15px}.pkc .dim{font-size:12px}.pkc .btn{margin-left:auto}
@@ -415,7 +431,7 @@ body.lite #boxfx .ray{animation:none}
 
 <div id="hud" class="hidden">
   <div id="pinfo" class="fr">
-    <div class="lvb"><div><small>LV</small><b id="plvn">1</b></div></div>
+    <div class="lvb"><div><small>LV</small><b id="plvn">1</b></div><em id="plvh" class="lvh"></em></div>
     <div class="r1"><span id="pname">-</span><small id="pjob">-</small></div>
     <div class="bar"><i id="hpfill"></i><i id="shfill"></i><b id="hptxt">0/0</b></div>
     <div class="bar" id="xpbar"><i id="xpfill"></i></div>

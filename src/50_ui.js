@@ -619,7 +619,7 @@ function updateAutoBtn(){
 }
 UI.refreshHud=function(){
   if(!SES.pf||!P)return;const pf=SES.pf;
-  $('pname').textContent=pf.name;$('pjob').textContent=jobDef(curJob(pf)).name;hidHud();$('plv').textContent='경험치 '+fmtN(pf.xp)+' / '+fmtN(pf.need);$('plvn').textContent=pf.level;$('pgold').textContent=fmtG(pf.gold);
+  $('pname').textContent=pf.name;$('pjob').textContent=jobDef(curJob(pf)).name;hidHud();$('plv').textContent='경험치 '+fmtN(pf.xp)+' / '+fmtN(pf.need)+(hidOn(pf)&&hlvOf(pf)<HLV_MAX?' · 히든 '+fmtN(pf.hxp||0)+'/'+fmtN(HLV_XP):'');$('plvn').textContent=pf.level;{const hv=$('plvh');if(hv){const on=!!hidOn(pf),t=on?'+'+hlvOf(pf):'';if(hv._t!==t){hv._t=t;hv.textContent=t;hv.classList.toggle('mx',on&&hlvOf(pf)>=HLV_MAX);hv.title='히든 레벨'}}}$('pgold').textContent=fmtG(pf.gold);
   $('xpfill').style.width=Math.min(100,pf.xp/pf.need*100)+'%';
   const qs=$('quick').children;for(let i=0;i<qs.length;i++){const b=POTION_ORDER[i],it=pf.items.find(x=>x.kind==='potion'&&x.base===b&&!x.listed),n=it?it.qty:0;qs[i].classList.toggle('off',!n);qs[i].querySelector('.ct').textContent=n||''}
   for(const k of['q','e','r','f']){const sk=skillOf(k),el=$('sk-'+k);if(!el)continue;el.style.display=sk?'grid':'none';if(sk){el.title=sk.desc||'';el.querySelector('.nm').textContent=sk.name;el.querySelector('.ic0').innerHTML=skIcon(sk,30)}}
@@ -633,6 +633,7 @@ function perkRowHtml(){
   if(k.h)h+='<span class="pk" style="color:'+PERK.h.col+'">체력 +'+(+(k.h*PERK.h.per*100).toFixed(1))+'%</span>';
   if(k.c)h+='<span class="pk" style="color:'+PERK.c.col+'">쿨 -'+Math.min(40,k.c)+'%</span>';
   if(k.pts>0)h+='<button class="pkb">+'+k.pts+' 강화 선택</button>';
+  if(SES.pf.level>=STAR_LV){const f=starFree(SES.pf);h+='<span class="pk sb'+(f>0?' on':'')+'">★ 별자리'+(f>0?' +'+f:'')+'</span>'}
   return h;
 }
 function updatePerkRow(){const el=$('perkrow');if(!el||!SES.pf)return;const h=perkRowHtml();if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -649,7 +650,33 @@ function openPerks(){
   });
 }
 UI.handlers.perk=async v=>{try{await API.call('perk',v);sfx('enhOk');const a=P;if(a){shockRing(a.x,a.z,3,parseInt(PERK[v].col.slice(1),16),.5);burst(a.x,1,a.z,16,0xffe27a,6,.6,2)}const old=S.maxHp;derive();if(P&&S.maxHp>old)P.hp+=S.maxHp-old;UI.refreshHud();UI.rerender&&UI.rerender();if(perkOf(SES.pf).pts<1)setTimeout(()=>{if(UI.modal==='능력치 강화')UI.close()},650)}catch(e){UI.toast(errKo(e.message))}};
-{const el=typeof $==='function'?$('perkrow'):null;if(el)el.onclick=()=>{if(!UI.modal)openPerks()}}
+/* ---------- constellations ---------- */
+function starSvg(s,n){
+  const pts=[[18,62],[72,26],[134,58],[196,22]],th=[0].concat(s.tiers.map(t=>t[0])),on=th.map(v=>n>=v&&(v>0||n>0));
+  let g='';for(let i=0;i<3;i++)g+='<line class="ln'+(n>=th[i+1]?' on':'')+'" x1="'+pts[i][0]+'" y1="'+pts[i][1]+'" x2="'+pts[i+1][0]+'" y2="'+pts[i+1][1]+'"/>';
+  for(let i=0;i<4;i++)g+='<circle class="nd'+(on[i]?' on o':'')+'" cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="'+(i?7:5)+'"/>'+(i?'<text x="'+pts[i][0]+'" y="'+(pts[i][1]+(i%2?21:-12))+'" text-anchor="middle" font-size="10" fill="'+(on[i]?s.col:'#6f77b0')+'">'+th[i]+'</text>':'');
+  return '<svg viewBox="0 0 214 84" preserveAspectRatio="xMidYMid meet">'+g+'</svg>';
+}
+function openStars(){
+  if(!SES.pf)return;
+  UI.page('별자리',()=>{
+    const pf=SES.pf,st=starOf(pf),free=starFree(pf),tot=starTotal(pf);
+    if(pf.level<STAR_LV)return '<div class="card">Lv.'+STAR_LV+'부터 별자리가 열립니다.</div>';
+    let h='<div class="stp"><div class="hdr"><div><div class="dim" style="font-size:11px">남은 별 포인트</div><div class="big">★ '+free+'</div></div><div style="text-align:right"><div class="dim" style="font-size:11px">사용 '+starSpent(pf)+' / 획득 '+tot+'</div><button class="btn sm sec" data-a="starreset" '+(starSpent(pf)?'':'disabled')+'>초기화 '+fmtN(STAR_RESET)+'G</button></div></div><div class="dim" style="position:relative;margin-top:6px;font-size:12px">Lv.'+STAR_LV+'부터 레벨마다 1포인트, 히든 레벨마다 2포인트를 얻습니다. 한 별자리에 5·12·20포인트를 쓰면 특별 능력이 깨어납니다.</div></div>';
+    for(const s of STARS){
+      const n=st[s.id],maxed=n>=STAR_MAX;
+      h+='<div class="stc'+(maxed?' maxed':'')+'" style="--sc:'+s.col+'"><div class="top"><b>'+s.n+'</b><span class="rk">'+n+' / '+STAR_MAX+'</span></div>'+starSvg(s,n)+'<div class="pb"><i style="width:'+(n/STAR_MAX*100)+'%"></i></div>'
+        +'<div style="font-size:12px;margin:6px 0 2px;color:#cfd6ff">기본 · '+s.base+' (포인트당)</div>'
+        +s.tiers.map(t=>'<div class="tr'+(n>=t[0]?' on':'')+'"><i>'+t[0]+'P</i><span>'+t[1]+'</span></div>').join('')
+        +'<div class="bt"><span class="dim">'+(maxed?'완성':'다음 특별 능력까지 '+(()=>{const t=s.tiers.find(t=>n<t[0]);return t?t[0]-n+'포인트':''})())+'</span><button class="btn sm" data-a="star" data-v="'+s.id+':1" '+(free<1||maxed?'disabled':'')+'>+1</button><button class="btn sm" data-a="star" data-v="'+s.id+':5" '+(free<1||maxed?'disabled':'')+'>+5</button></div></div>';
+    }
+    return h;
+  });
+}
+const starAfter=()=>{const old=S.maxHp;derive();if(P&&S.maxHp>old)P.hp+=S.maxHp-old;UI.refreshHud();UI.rerender&&UI.rerender()};
+UI.handlers.star=async v=>{try{const[id,c]=v.split(':'),free=starFree(SES.pf);await API.call('star',id,Math.min(+c,free));sfx('enhOk');const a=P;if(a){const col=parseInt(STARS.find(s=>s.id===id).col.slice(1),16);shockRing(a.x,a.z,3,col,.5);burst(a.x,1,a.z,14,col,6,.6,2)}starAfter()}catch(e){UI.toast(errKo(e.message))}};
+UI.handlers.starreset=async()=>{if(!(await UI.confirm('별자리 포인트를 모두 되돌립니다.\n'+fmtN(STAR_RESET)+'G가 듭니다. 계속할까요?')))return;try{await API.call('starReset');sfx('enhOk');starAfter()}catch(e){UI.toast(errKo(e.message))}};
+{const el=typeof $==='function'?$('perkrow'):null;if(el)el.onclick=ev=>{if(UI.modal)return;if(ev.target.closest&&ev.target.closest('.sb'))openStars();else openPerks()}}
 /* DOM writes are cached on the element: a style or text is only written when its value really changed (cheap on weak CPUs) */
 const domW=(el,v)=>{if(el._w!==v){el._w=v;el.style.width=v}},domT=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v}},domX=(el,v)=>{if(el._x!==v){el._x=v;el.style.transform=v}};
 const domQ=(el,sel)=>el['_q'+sel]||(el['_q'+sel]=el.querySelector(sel));

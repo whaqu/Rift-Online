@@ -4,7 +4,7 @@
    Story: 천사 is the messenger of heaven; 대천사 and 타락천사 were once brothers in arms and are now rivals (equal strength). */
 const HIDDEN_LV=99,HIDDEN_DROP=.01,HIDDEN_DG='sky',ARCH_SYN={atk:1.3,cd:.85,ult:4};
 /* a hidden class has its own base hp (gear, runes and perks add on top), stronger skills and shorter cooldowns */
-const HIDDEN_HP=30000,HID_SKILL=2,HID_CD=.75,HID_APS=3,HID_F_CD=5;
+const HIDDEN_HP=10000,HID_SKILL=2,HID_CD=.75,HID_APS=3,HID_F_CD=5;
 /* super armor: no knockback / stun / dungeon hit floor; fixed (armor-ignoring) hits are cut down (duels use no class corrections) */
 const HID_PURE=.3;
 const HIDDEN={
@@ -414,7 +414,10 @@ function openHidden(){
     let s='<div class="card"><div class="row sp"><b style="font-size:18px;color:'+h.col+'">'+h.name+'</b><span class="dim">'+(on?'사용 중':'원래 직업 사용 중')+'</span></div><div class="dim" style="margin:4px 0">'+h.story+'</div><div style="font-size:12px">'
       +['Q','E','R','F'].map((k,i)=>'<div><b class="gold">'+k+' '+h.skills[i].name+'</b> — '+h.skills[i].desc+'</div>').join('')+'</div>'
       +(pf.hidden==='arch'?'<div class="gold" style="margin-top:6px;font-size:12px">대천사 축복의 룬을 장착하면: 스킬 피해 +30%, 쿨타임 -15%, 최후의 심판 +4초</div>':'')
-      +'<div class="dim" style="margin-top:6px;font-size:12px">기본 체력 '+fmtN(HIDDEN_HP)+'. 맞아도 밀리거나 기절하지 않습니다. '+(HIDDEN[pf.hidden].m.grace?'가호: 적을 때릴 때마다 체력이 찹니다. ':'흡혈: 준 피해만큼 체력을 빨아들입니다. ')+'히든 상태에서는 모든 무기를 장착할 수 있고(능력치·마법부여 적용), 기본 공격은 날개로 합니다.</div></div>';
+      +'<div class="dim" style="margin-top:6px;font-size:12px">기본 체력 '+fmtN(HIDDEN_HP)+'(히든 레벨 하나마다 +'+fmtN(HLV_HP)+', 최대 '+fmtN(HIDDEN_HP+HLV_HP*HLV_MAX)+'). 맞아도 밀리거나 기절하지 않습니다. '+(HIDDEN[pf.hidden].m.grace?'가호: 적을 때릴 때마다 체력이 찹니다. ':'흡혈: 준 피해만큼 체력을 빨아들입니다. ')+'히든 상태에서는 모든 무기를 장착할 수 있고(능력치·마법부여 적용), 기본 공격은 날개로 합니다.</div></div>';
+    {const hl=hlvOf(pf),mx=hl>=HLV_MAX;
+      s+='<div class="hlp"><div class="row sp"><b style="color:#7dffa8">히든 레벨 +'+hl+(mx?' (최대)':'')+'</b><span class="dim" style="font-size:12px">'+(mx?'MAX':fmtN(pf.hxp||0)+' / '+fmtN(HLV_XP))+'</span></div>'+(mx?'':'<div class="pb"><i style="width:'+Math.min(100,(pf.hxp||0)/HLV_XP*100)+'%"></i></div>')
+        +'<div class="dim" style="font-size:12px;margin-top:5px">히든 상태로 경험치를 얻으면 별도로 쌓입니다. 한 레벨마다 체력 +'+fmtN(HLV_HP)+', 공격력 +'+Math.round(HLV_ATK*100)+'%, 공격 속도 +'+Math.round(HLV_APS*100)+'%, 치명타 +'+Math.round(HLV_CRIT*100)+'%, 별 포인트 +2.</div></div>'}
     s+='<div class="row sp" style="margin-top:10px;gap:8px"><button class="btn" data-a="hswap">'+(on?JOBS[pf.job].name+'(으)로 돌아가기':h.name+'(으)로 바꾸기')+'</button><button class="btn sm sec" data-a="hdrop">히든 클래스 포기</button></div>';
     return s;
   });
