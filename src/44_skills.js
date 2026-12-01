@@ -135,7 +135,7 @@ function skReset(){
   for(const a of ACTS.splice(0))actDrop(a);
   DECOYS.length=0;
   if(!P)return;
-  P.stealth=0;P.hGuard=0;P.reviveT=0;P.leap=null;P.glide=null;P.qArm=null;P.qNext=0;P.qIai=null;capeDrop();P.chan=0;P.hidden=false;P.spinT=0;P.slow=1;
+  P.stealth=0;P.hGuard=0;P.reviveT=0;P.leap=null;P.glide=null;P.qArm=null;P.dArm=null;P.qNext=0;P.qIai=null;capeDrop();P.chan=0;P.hidden=false;P.spinT=0;P.slow=1;
   if(PM&&PM.base)PM.g.scale.setScalar(PM.base);
 }
 const skBusy=()=>!!(P.leap||P.glide||P.hidden||P.chan>0||P.stunT>0);
@@ -796,7 +796,7 @@ function holyProc(m,base){
   if(ar){const k=hbOn('ar')?1:.7;P.shield=Math.min(S.maxHp*.4,P.shield+S.maxHp*.012*k*pw);if(Math.random()<.25)shockRing(P.x,P.z,2.2,0x9fd0ff,.3)}
 }
 /* assassin Q reacts to the button being held: keyboard, touch button or the skill icon */
-const qHeld=()=>!!(keys.q||mv.q);
+const qHeld=()=>!!(keys.q||mv.q),dashHeld=()=>!!(keys[' ']||mv.dash);
 /* where a glide moves: joystick / facing on touch, toward the mouse on PC (null: already on the cursor) */
 function qDir(){
   if(noMouse()){if(save.kbMode&&!mv.on&&(P.ix||P.iz))return{x:P.ix,z:P.iz};const l=mv.on?Math.hypot(mv.x,mv.z):0;return l>.2?{x:mv.x/l,z:mv.z/l}:{x:Math.sin(P.face),z:Math.cos(P.face)}}
@@ -842,12 +842,21 @@ function capeDrop(){if(!P.cape)return;capeFree(P.cape);P.cape=null}
 /* nothing hits while airborne, including the float and the descent */
 const qAloft=()=>!!(P&&P.glide);
 const GLIDE_H=3.2,GLIDE_UP=.45,GLIDE_DOWN=.45;
-function qGlideStart(){
-  P.leap=null;P.glide={t:0,h:0,land:0,from:0,rise:0,base:0,dir:P.face};sfx('dash');
-  capeDrop();P.cape=capeBuild();capeWave(P.cape,0,0);P.cape.position.set(P.x,0,P.z);P.cape.rotation.y=P.face;entG.add(P.cape);
+/* hidden classes: double tap dash and keep holding → spread the wings and fly (faster and higher than the assassin's glide) */
+const FLY_H=4.4,FLY_SPD=4.2,FLY_MIN=.5;
+const flyCol=()=>{const h=HIDDEN[hidOn(SES.pf)];return h?parseInt(h.col.slice(1),16):0xffffff};
+function dashPress(){   // returns after noting the tap; the normal dash still happens on a single tap
+  if(!P||P.dead||!S.hidden||P.glide)return;
+  const t=P.qClock||0;if(P.dLast!=null&&t-P.dLast<.35)P.dArm=t;P.dLast=t;
+}
+function qGlideStart(fly){
+  P.leap=null;P.glide={t:0,h:0,land:0,from:0,rise:0,base:0,dir:P.face,fly:!!fly};sfx('dash');
+  capeDrop();
+  if(fly){const c=flyCol();shockRing(P.x,P.z,4,c,.5);burst(P.x,1.2,P.z,26,c,9,.7,-1,2);burst(P.x,1.2,P.z,12,0xffffff,6,.6,-1,2);cam.shake=Math.max(cam.shake,.25);return}
+  P.cape=capeBuild();capeWave(P.cape,0,0);P.cape.position.set(P.x,0,P.z);P.cape.rotation.y=P.face;entG.add(P.cape);
 }
 function qGlideStep(dt){
-  const G=P.glide,held=qHeld();G.t+=dt;
+  const G=P.glide,held=G.fly?(dashHeld()||G.t<FLY_MIN):qHeld(),H=G.fly?FLY_H:GLIDE_H;G.t+=dt;
   if(P.dead||P.stunT>0){P.glide=null;return}
   if(!held&&!G.land){G.land=1e-6;G.from=G.h}   // let go: start landing at once
   else if(held&&G.land){G.land=0;G.rise=0;G.base=G.h}   // pressed again on the way down: climb back up
@@ -855,21 +864,24 @@ function qGlideStep(dt){
   if(G.land){   // sink back down softly
     G.land+=dt;u=Math.min(1,G.land/GLIDE_DOWN);const k=u*u*(3-2*u);G.h=G.from*(1-k);open=1-k;
   }else{   // ease up, then bob gently
-    G.rise+=dt;const r=Math.min(1,G.rise/GLIDE_UP),k=r*r*(3-2*r);G.h=G.base+(GLIDE_H-G.base)*k+Math.sin(G.t*5)*.15*k;open=Math.max(k,G.base/GLIDE_H);
+    G.rise+=dt;const r=Math.min(1,G.rise/GLIDE_UP),k=r*r*(3-2*r);G.h=G.base+(H-G.base)*k+Math.sin(G.t*5)*.15*k;open=Math.max(k,G.base/H);
   }
   let d=qDir();
   if(save.kbMode&&!IS_TOUCH&&!mv.on){   // movement keys give only 8 directions: turn toward them smoothly instead of snapping
     if(P.ix||P.iz)G.dir=lerpAng(G.dir,Math.atan2(P.ix,P.iz),1-Math.exp(-dt*9));
     d={x:Math.sin(G.dir),z:Math.cos(G.dir)};
   }
-  if(d){const step=effSpd()*2*dt*(.5+.5*open);blinkTo(P.x+d.x*step,P.z+d.z*step,true);P.face=Math.atan2(d.x,d.z)}
+  if(d){const step=effSpd()*(G.fly?FLY_SPD:2)*dt*(.5+.5*open);blinkTo(P.x+d.x*step,P.z+d.z*step,true);P.face=Math.atan2(d.x,d.z)}
   if(G.land){   // coming down over a pond or rock: drift to its edge instead of popping out
     const e={x:P.x,z:P.z};pushOut(e,P.r);const l=Math.hypot(e.x-P.x,e.z-P.z);
     if(l>.05){const m=Math.min(l,dt*24);P.x+=(e.x-P.x)/l*m;P.z+=(e.z-P.z)/l*m}
-    if(u>=1&&(l<=.05||G.land>1.5)){P.glide=null;return}
+    if(u>=1&&(l<=.05||G.land>1.5)){if(G.fly){const c=flyCol();shockRing(P.x,P.z,3.5,c,.4);burst(P.x,.6,P.z,22,c,8,.5,2,1);P.dashCd=Math.max(P.dashCd,1.5*(1-S.cdr))}P.glide=null;return}
   }
   if(P.cape){P.cape.position.set(P.x,G.h,P.z);P.cape.rotation.y=P.face;capeWave(P.cape,G.t,open)}
-  if(Math.random()<dt*20)emit(P.x+rnd(-.8,.8),G.h+rnd(.6,1.4),P.z+rnd(-.8,.8),0,-1,0,.35,0x4a2a78,0);
+  if(G.fly){const c=flyCol(),sp=Math.hypot(d?d.x:0,d?d.z:0)>0?1:0;   // feathers and light streaming behind
+    for(let i=0;i<3;i++)emit(P.x+rnd(-1.2,1.2),G.h+rnd(.2,2),P.z+rnd(-1.2,1.2),rnd(-.6,.6)-(d?d.x*7:0),rnd(-1,.6),rnd(-.6,.6)-(d?d.z*7:0),.5,i?c:0xffffff,0);
+    if(sp&&Math.random()<dt*14)shockRing(P.x,P.z,1.6,c,.3)}
+  else if(Math.random()<dt*20)emit(P.x+rnd(-.8,.8),G.h+rnd(.6,1.4),P.z+rnd(-.8,.8),0,-1,0,.35,0x4a2a78,0);
 }
 function qPlunge(sk){
   const l=mobsIn(P.x,P.z,6).sort((a,b)=>d2(a.x,a.z,P.x,P.z)-d2(b.x,b.z,P.x,P.z));

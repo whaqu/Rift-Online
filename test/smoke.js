@@ -407,6 +407,11 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       pf.hlv=0;pf.level=Math.max(pf.level,40);pf.stars={atk:20,hp:20};g.derive();const sh=g.S.maxHp;pf.stars={};g.derive();T(sh>g.S.maxHp&&g.starFx({level:40,stars:{atk:20}}).atk>.3&&g.starFx({level:20,stars:{atk:20}}).atk===0,'constellation ranks raise stats, locked below Lv.30');
       T(g.starTotal({level:30})===1&&g.starTotal({level:50,hlv:3})===27&&g.starTotal({level:29})===0,'star points: 1 per level from 30, +2 per hidden level');
       Object.assign(pf,keep);g.derive()}
+    {g.derive();const x0=g.P.x,z0=g.P.z;g.skReset();g.P.dead=false;g.P.stunT=0;g.UI.modal=null;g.P.glide=null;g.P.leap=null;g.P.dashCd=0;g.P.dLast=null;g.P.dArm=null;g.P.ix=0;g.P.iz=1;
+      g.doDash();g.keys[' ']=true;g.P.dashT=0;g.P.dashCd=0;for(let i=0;i<4;i++)g.movePlayer(.05);g.doDash();for(let i=0;i<10;i++)g.movePlayer(.05);
+      const fly=g.P.glide&&g.P.glide.fly&&g.P.glide.h>2;const xa=g.P.x,za=g.P.z;for(let i=0;i<10;i++)g.movePlayer(.05);const moved=Math.hypot(g.P.x-xa,g.P.z-za);
+      g.keys[' ']=false;for(let i=0;i<40;i++)g.movePlayer(.05);
+      T(fly&&moved>6&&!g.P.glide&&g.P.dashCd>0,'hidden: double tap dash and hold flies fast, lands on release '+moved.toFixed(1));g.P.x=x0;g.P.z=z0;g.P.dashCd=0}
     {g.derive();T(g.S.hidden&&g.S.maxHp>=10000&&g.S.maxHp<25000&&g.S.aps>=4,'hidden class: 10000 base hp, fast attacks ('+g.S.maxHp+', '+g.S.aps.toFixed(1)+')');
       g.skReset();g.P.x=60;g.P.z=0;g.P.dead=false;g.P.hp=g.S.maxHp;g.P.shield=0;g.P.iframes=0;g.P.vx=g.P.vz=0;g.P.hGuard=0;g.hurtPlayer(5000,60,3,true);
       T(g.P.hp>g.S.maxHp-1600&&g.P.vx===0&&g.P.vz===0,'hidden class resists a fixed hit and is not knocked back');g.P.hp=g.S.maxHp;g.P.iframes=0}

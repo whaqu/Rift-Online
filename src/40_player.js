@@ -95,6 +95,7 @@ function movePlayer(dt){
   const sp=effSpd();
   P.qClock=(P.qClock||0)+dt;
   if(P.qArm!=null){if(!qHeld())P.qArm=null;else if(P.qClock-P.qArm>=.12){P.qArm=null;qGlideStart()}}
+  if(P.dArm!=null){if(!dashHeld()||!S.hidden||P.dead||P.stunT>0)P.dArm=null;else if(P.qClock-P.dArm>=.12){P.dArm=null;qGlideStart(true)}}
   if(P.glide){qGlideStep(dt);P.vx=P.vz=0;return}
   if(P.leap){   // fly along an arc, no steering
     const L=P.leap;L.t+=dt;const u=Math.min(1,L.t/L.dur),k=L.smooth?u*u*(3-2*u):u;P.x=lerp(L.x0,L.x1,k);P.z=lerp(L.z0,L.z1,k);P.vx=P.vz=0;if(DG.on||DU.on)pushOut(P,P.r);
@@ -300,6 +301,7 @@ function dashStrike(dt){
   if(P.dashT<=0)P.dashHit=null;
 }
 function doDash(){
+  dashPress();
   if(!P||P.dead||P.dashCd>0||P.dashT>0||P.leap||P.glide||P.hidden||P.stunT>0||UI.modal)return;
   let dx=P.ix,dz=P.iz;if(!dx&&!dz){dx=Math.sin(P.face);dz=Math.cos(P.face)}
   const l=Math.hypot(dx,dz)||1;P.dashDX=dx/l;P.dashDZ=dz/l;P.dashT=.2;P.dashSp=38;P.dashHit=null;P.iframes=Math.max(P.iframes,.34);P.dashCd=2.8*(1-S.cdr);

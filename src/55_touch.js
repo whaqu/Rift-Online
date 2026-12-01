@@ -23,7 +23,7 @@ function initTouch(){
   };
   press('tb-atk',on=>{mv.atk=on},true);
   press('tb-q',(on,e)=>{mv.q=on;mv.qt=on&&e&&e.changedTouches?e.changedTouches[0].identifier:null;if(on)trySkill('q')},true);press('tb-e',on=>{if(on)trySkill('e')});press('tb-r',on=>{if(on)trySkill('r')});press('tb-f',on=>{if(on)trySkill('f')});
-  press('tb-dash',on=>{if(on)doDash()});
+  press('tb-dash',on=>{mv.dash=on;if(on)doDash()},true);
   press('tb-hp',on=>{if(!on)return;const order=['hp1','hp2','hp3'];for(const b of order){if(SES.pf.items.find(i=>i.kind==='potion'&&i.base===b&&i.qty>0&&!i.listed)){usePotionKey(b);return}}UI.toast('체력 물약이 없습니다')});
   press('tb-use',on=>{if(on)interact()});press('tb-recall',on=>{if(on)startRecall()});
   canvas.addEventListener('touchstart',e=>{auInit()},{passive:true});
