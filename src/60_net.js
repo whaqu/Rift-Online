@@ -1,14 +1,14 @@
 /* ---------------- online: shard channel (Realtime broadcast + presence) ----------------
    방 코드 없음 — 접속하면 자동으로 인원이 덜 찬 필드 채널에 배정됩니다.
    파티가 되면 파티장 PC가 몬스터를 계산하고(다른 파티원은 동기화된 몬스터를 봄), 보상은 각자 서버에서 받습니다. */
-const NET={on:false,sb:null,ch:null,shard:0,peers:{},party:null,invite:null,lastPos:0,lastSnap:0,lastSnapMob:0,lastX:1e9,lastZ:1e9,lastF:0,lastFx:0,lastAuth:true,tried:false,retry:0,retryT:null,joining:false,rejoin:null,resync:null,hb:{},hbT:0,partyGone:{}};
-const SHARD_MAX=12;
+const NET={on:false,sb:null,ch:null,shard:0,peers:{},party:null,invite:null,lastPos:0,lastSnap:0,lastSnapMob:0,lastX:1e9,lastZ:1e9,lastF:0,lastFx:0,lastAuth:true,tried:false,retry:0,retryT:null,joining:false,pref:0,total:0,chans:{1:0,2:0},chanT:0,offAt:0,rejoin:null,resync:null,hb:{},hbT:0,partyGone:{}};
+const SHARD_MAX=12,SHARD_N=2;   // two field channels; pick one by tapping the online chip
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
 function netSend(event,payload){if(!NET.on||!NET.ch)return;try{NET.ch.send({type:'broadcast',event,payload})}catch(e){}}
 const myInfo=()=>({name:SES.name,cls:SES.pf.cls,job:curJob(),lv:SES.pf.level,w:myWeaponBase()});
 function netSys(kind,val){if(kind==='lv')netChatSend('sys',SES.name+'님이 레벨 '+val+'에 도달했습니다.')}
 function netFx(k,d){
-  if(!NET.on)return;const now=performance.now();if(now-NET.lastFx<70)return;NET.lastFx=now;
+  if(!NET.on)return;const now=performance.now();if(now-NET.lastFx<[70,140,220][netLoad()])return;NET.lastFx=now;
   const o=Object.assign({n:SES.name,k,c:S?S.cls:'warrior'},d||{});
   // 리프트 탑 층에서는 위치 패킷(p)과 같은 +1400 x 오프셋을 써야 마을 쪽 상대에게 엉뚱한 곳에 그려지지 않는다
   if(TW.on){if(typeof o.x==='number')o.x+=1400;if(typeof o.x2==='number')o.x2+=1400}
@@ -16,7 +16,8 @@ function netFx(k,d){
 }
 function netEnemyEvent(ev){if(NET.on&&NET.party&&NET.party.members.length>1&&isAuth())netSend('ev',{ev})}
 function netSendHit(m,d,kk){
-  if(!NET.on||!NET.party)return;
+  if(!NET.party)return;
+  if(!NET.on&&NET.offAt&&performance.now()-NET.offAt>20000)return;   // kept while the link is down so it can be sent the moment it is back
   const h=NET.hb[m.id]||(NET.hb[m.id]={id:m.id,d:0,kx:0,kz:0,kb:0,fz:0,bn:0});
   h.d+=d;if(kk){if(kk.kx||kk.kz){h.kx=kk.kx||0;h.kz=kk.kz||0}h.kb=Math.max(h.kb,kk.kb||0);if(kk.fz)h.fz=Math.max(h.fz,kk.fz);if(kk.bn)h.bn=Math.max(h.bn,kk.bn)}
 }
@@ -66,24 +67,29 @@ async function netConnect(){
     if(GUARD.tripped)return;
     if(!NET.sb)NET.sb=window.supabase.createClient(RW_CFG.url,RW_CFG.key,{realtime:{params:{eventsPerSecond:30}}});
     // try the previous channel first so a party finds each other again
-    const order=[1,2,3,4,5,6];if(NET.shard)order.sort((a,b)=>(b===NET.shard)-(a===NET.shard));
+    let first=NET.shard||NET.pref;   // back to the channel I was in, or the one I picked
+    if(!first){await Promise.race([netChanBeat(true),new Promise(r=>setTimeout(r,2500))]);first=(NET.chans[1]>=5&&NET.chans[2]<NET.chans[1])?2:1}   // channel 1 until it gets busy
+    const order=[];for(let i=1;i<=SHARD_N;i++)order.push(i);order.sort((a,b)=>(b===first)-(a===first));
     for(const i of order){const ok=await netJoin(i);if(ok)break}
     if(!NET.on)throw new Error('join');
     const again=NET.retry>0;NET.retry=0;UI.setNet(true,'온라인');syncPeers();UI.renderPeers();
-    if(again){UI.toast('서버에 다시 연결되었습니다');netPartyResync()}
+    netChanBeat(true);
+    if(again){UI.toast('서버에 다시 연결되었습니다');
+      if(NET.party&&!isAuth()&&performance.now()-NET.offAt<20000)netFlushHits();else NET.hb={};   // my hits from the gap reach the leader right away
+      NET.lastPos=0;netPartyResync()}
   }catch(e){NET.on=false;netRetry()}
   finally{NET.joining=false}
 }
-/* reconnect with back-off: 1, 2, 4, 8, then every 15 s */
+/* reconnect with back-off: 0.5, 1, 2, 3, then every 5 s */
 function netRetry(){
   if(GUARD.tripped||NET.on||NET.retryT)return;
-  const wait=Math.min(15,Math.pow(2,NET.retry))*1000;NET.retry++;
+  const wait=[500,1000,2000,3000,5000][Math.min(NET.retry,4)];NET.retry++;
   UI.setNet(false,'연결 끊김 · 재접속 중…');
   NET.retryT=setTimeout(()=>{NET.retryT=null;netConnect()},wait);
 }
 function netLost(ch){
   if(GUARD.tripped||ch!==NET.ch)return;
-  NET.on=false;NET.ch=null;NET.rejoin=NET.party?NET.party.id:null;
+  NET.on=false;NET.ch=null;NET.rejoin=NET.party?NET.party.id:null;NET.offAt=performance.now();
   try{NET.sb.removeChannel(ch)}catch(e){}
   for(const k in NET.peers)dropPeer(k);
   UI.renderPeers();netRetry();
@@ -95,11 +101,11 @@ function netPartyResync(){
   const step=()=>{
     if(NET.resync!==id||!NET.on||!NET.party||NET.party.id!==id)return;
     if(NET.party.leader===SES.name){if(!n)broadcastParty();checkParty();if(++n<6)setTimeout(step,1500);return}
-    if(n++<4){netSend('pq',{n:SES.name,id});setTimeout(step,1500)}else{NET.resync=null;setParty(null);UI.toast('파티 연결이 해제되었습니다')}
+    if(n++<12){netSend('pq',{n:SES.name,id});setTimeout(step,1500)}else{NET.resync=null;setParty(null);UI.toast('파티 연결이 해제되었습니다')}
   };
   step();
 }
-function onPQuery(d){if(d&&NET.party&&NET.party.id===d.id&&NET.party.leader===SES.name)broadcastParty()}
+function onPQuery(d){if(d&&NET.party&&NET.party.id===d.id&&NET.party.leader===SES.name){broadcastParty();netSnapshot()}}   // a returning member gets the party and the monsters at once
 function netWake(){if(SES.mode==='online'&&NET.tried&&!NET.on&&!NET.joining){NET.retry=Math.max(1,NET.retry);netConnect()}}
 if(window.addEventListener){window.addEventListener('online',netWake);window.addEventListener('focus',netWake)}
 function netJoin(i){
@@ -112,9 +118,9 @@ function netJoin(i){
       .on('broadcast',{event:'cut'},m=>{if(m.payload&&m.payload.to===SES.name)cutTake()}).on('broadcast',{event:'ti'},m=>onTInvite(m.payload)).on('broadcast',{event:'es'},m=>onSnap(m.payload)).on('broadcast',{event:'ed'},m=>onHit(m.payload))
       .on('broadcast',{event:'ek'},m=>onKillCredit(m.payload)).on('broadcast',{event:'ev'},m=>onEnemyEv(m.payload)).on('broadcast',{event:'dg'},m=>onDgEv(m.payload)).on('broadcast',{event:'dq'},m=>onDuelAsk(m.payload)).on('broadcast',{event:'da'},m=>onDuelYes(m.payload)).on('broadcast',{event:'dx'},m=>onDuelNo(m.payload)).on('broadcast',{event:'dh'},m=>onDuelHit(m.payload)).on('broadcast',{event:'de'},m=>onDuelEnd(m.payload)).on('broadcast',{event:'dr'},m=>onDuelRecorded(m.payload)).on('broadcast',{event:'cb'},m=>onCb(m.payload)).on('broadcast',{event:'ch'},m=>onCh(m.payload))
       .on('presence',{event:'sync'},()=>{syncPeers();if(!done){let n=0;try{n=Object.keys(ch.presenceState()).length}catch(e){}
-        if(n>SHARD_MAX&&i<6){fin(false)}else{NET.ch=ch;NET.on=true;NET.shard=i;fin(true)}}})
+        if(n>SHARD_MAX&&i<SHARD_N){fin(false)}else{NET.ch=ch;NET.on=true;NET.shard=i;fin(true)}}})
       .subscribe(st=>{
-        if(st==='SUBSCRIBED'){try{ch.track(myInfo())}catch(e){}setTimeout(()=>{if(!done){NET.ch=ch;NET.on=true;NET.shard=i;fin(true)}},1800)}
+        if(st==='SUBSCRIBED'){try{ch.track(myInfo())}catch(e){}setTimeout(()=>{if(!done){NET.ch=ch;NET.on=true;NET.shard=i;fin(true)}},1200)}
         else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!done)fin(false);else netLost(ch)}
       });
     setTimeout(()=>fin(false),7000);
@@ -123,9 +129,47 @@ function netJoin(i){
 /* call after level / job / weapon changes: refresh presence and push a position packet right away */
 function netPresence(){NET.lastPos=0;if(NET.on&&NET.ch)try{NET.ch.track(myInfo())}catch(e){}}
 
+/* ---------- channels ---------- */
+/* report my channel and learn how many players each channel (and the whole game) has; called every ~30 s and on join */
+async function netChanBeat(force){
+  if(SES.mode!=='online'||TEST.on)return;
+  const now=Date.now();if(!force&&now-NET.chanT<25000)return;NET.chanT=now;
+  try{const r=await API.call('chan',NET.on?NET.shard:0);if(r&&typeof r==='object'){NET.chans={1:+r['1']||0,2:+r['2']||0};NET.total=+r.total||0}}catch(e){}
+}
+async function netSwitch(i){
+  if(!NET.on||NET.joining||i===NET.shard||!(i>=1&&i<=SHARD_N))return;
+  if(DG.on||TW.on||DU.on){UI.toast('던전·리프트 탑·결투 중에는 채널을 바꿀 수 없습니다');return}
+  if(NET.party){
+    if(!(await UI.confirm('파티를 떠나 채널 '+i+'(으)로 이동할까요?\n파티원이 같은 채널에 있어야 함께 플레이할 수 있습니다.')))return;
+    partyLeave();await new Promise(r=>setTimeout(r,150));
+  }
+  NET.pref=i;NET.hb={};NET.rejoin=null;NET.retry=0;
+  const old=NET.ch;NET.on=false;NET.ch=null;NET.shard=0;
+  try{NET.sb.removeChannel(old)}catch(e){}
+  for(const k in NET.peers)dropPeer(k);
+  resetMobs();UI.setNet(false,'채널 이동 중…');UI.renderPeers();
+  await netConnect();
+  if(NET.on&&NET.shard!==i)UI.toast('채널 '+i+'이(가) 가득 차 채널 '+NET.shard+'에 접속했습니다');
+  else if(NET.on)UI.toast('채널 '+i+'에 접속했습니다');
+}
+async function openChannels(){
+  if(SES.mode!=='online'||!NET.on||UI.modal)return;
+  await netChanBeat(true);if(UI.modal)return;
+  UI.page('채널',()=>{
+    let h='<div class="dim" style="font-size:12px;margin-bottom:8px">같이 하는 사람과 같은 채널에 있어야 서로 보이고 파티를 할 수 있습니다. 접속자가 많으면 다른 채널로 나누면 연결이 안정됩니다.</div>';
+    for(let i=1;i<=SHARD_N;i++){
+      const cur=NET.shard===i,n=NET.chans[i]||0,full=n>=SHARD_MAX&&!cur;
+      h+='<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:10px 12px'+(cur?';border-color:var(--grn)':'')+'"><div style="flex:1"><b>채널 '+i+'</b>'+(cur?' <span style="color:var(--grn);font-size:12px">· 현재</span>':'')+'<div class="dim" style="font-size:12px">접속자 '+n+'명'+(full?' · 가득 참':'')+'</div></div><button class="btn sm" data-a="chan" data-v="'+i+'" '+(cur||full?'disabled':'')+'>'+(cur?'접속 중':'접속')+'</button></div>';
+    }
+    return h;
+  });
+}
+UI.handlers.chan=async v=>{UI.close();await netSwitch(+v)};
+
 /* ---------- peers ---------- */
 /* crowded shard (more than 6 players, including me): send at 3 per second to keep the free Supabase plan stable */
-const netSlow=()=>(NET.count||0)>6;
+const netLoad=()=>{const c=Math.max(NET.count||0,NET.total||0);return c>8?2:c>5?1:0};   // the 100 msg/s limit is per project, so everyone online counts, not just this channel
+const netSlow=()=>netLoad()>0;
 function syncPeers(){
   if(!NET.ch)return;let st={};try{st=NET.ch.presenceState()}catch(e){}
   NET.count=Object.keys(st).length;
@@ -218,11 +262,11 @@ function onPLeave(d){
   if(NET.party.leader===SES.name)broadcastParty();
   UI.renderParty();
 }
-function checkParty(){ // presence-based cleanup (disconnects)
+function checkParty(){ // presence-based cleanup: a flickering connection must not break the party, so members get a long grace period
   if(!NET.party)return;const now=performance.now();let changed=false;
   for(const n of NET.party.members.slice()){
     if(n===SES.name)continue;
-    if(!NET.peers[n]){const t=NET.partyGone[n]||(NET.partyGone[n]=now);if(now-t>6000){delete NET.partyGone[n];
+    if(!NET.peers[n]){const t=NET.partyGone[n]||(NET.partyGone[n]=now);if(now-t>(typeof DG==='object'&&DG.on?90000:45000)){delete NET.partyGone[n];
       NET.party.members=NET.party.members.filter(x=>x!==n);if(NET.party.leader===n){NET.party.leader=NET.party.members[0];resetMobs()}changed=true}}
     else delete NET.partyGone[n];
   }
@@ -266,7 +310,7 @@ function netUpdate(dt){
   if(auth!==NET.lastAuth){NET.lastAuth=auth;resetMobs()}
   if(NET.on&&NET.ch){
     const now=performance.now();
-    const flyFast=!!(P.glide&&P.glide.fly),posGap=flyFast?(netSlow()?167:100):netSlow()?334:(DU.on?100:200);   // free Realtime plan allows 100 msg/s per project; fan-out grows with players², so keep this low
+    const ld=netLoad(),flyFast=!!(P.glide&&P.glide.fly),posGap=flyFast?[100,167,250][ld]:ld?[0,334,500][ld]:(DU.on?100:200);   // free Realtime plan allows 100 msg/s per project; fan-out grows with players², so keep this low
     if(now-NET.lastPos>posGap){
       const moved=Math.abs(P.x-NET.lastX)>.02||Math.abs(P.z-NET.lastZ)>.02||Math.abs(P.face-NET.lastF)>.05;
       const gl=myGolems();
@@ -274,14 +318,14 @@ function netUpdate(dt){
       if(moved||up||NET.hadAir||(NET.hadGol&&!gl)||now-NET.lastPos>(DU.on||gl?200:2000)){NET.hadAir=!!up;NET.hadGol=!!gl;NET.lastPos=now;NET.lastX=P.x;NET.lastZ=P.z;NET.lastF=P.face;
         netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz||flyFast)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
     }
-    if(now-NET.lastSnap>(netSlow()?334:120)){NET.lastSnap=now;netFlushHits()}
+    if(now-NET.lastSnap>[120,334,500][ld]){NET.lastSnap=now;netFlushHits()}
     if(now-NET.lastSnapMob>220){NET.lastSnapMob=now;netSnapshot()}
   }
   for(const k in NET.peers){
     const p=NET.peers[k];if(!p.got||TW.on){if(p.model)p.model.g.visible=false;continue}
     if(!p.model){HID_WING=isWing(p.w||'')?p.w:'';try{p.model=makeHeroFor(lookCls(p.cls,p.job,p.w),p.job,CLS[p.cls].col)}finally{HID_WING=''}applyWeaponLook(p.model,p.w);entG.add(p.model.g)}
     if(!p.label)p.label=makeLabel(peerLabel(p),'pl');
-    const kk=1-Math.exp(-dt*(p.fast?16:netSlow()?6:10)),ex=Math.min(p.fast?.3:netSlow()?.45:.2,(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
+    const ld2=netLoad(),kk=1-Math.exp(-dt*(p.fast?16:[10,6,4.5][ld2])),ex=Math.min(p.fast?.3:[.2,.45,.7][ld2],(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
     const show=duelShows(k)&&!(p.du&&p.du.hid);   // a stealthed opponent really disappears
     p.model.g.visible=!p.dead&&show;p.model.g.position.set(p.x,0,p.z);p.model.g.rotation.y=p.f;
     omniApply(p.model,p.om);hoodApply(p.model,p.hd);

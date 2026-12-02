@@ -54,7 +54,7 @@ function sessionStart(){
 async function sessionCheck(){
   if(GUARD.tripped||!LIVE.name||LIVE.busy||SES.changing)return;
   LIVE.busy=true;
-  try{const tk=SES.token,ok=await API.ping();if(ok===false&&tk===SES.token&&!SES.changing)sessionKick(true)}catch(e){}   // network errors never log out
+  try{const tk=SES.token,ok=await API.ping();if(ok===false&&tk===SES.token&&!SES.changing)sessionKick(true);else if(typeof netChanBeat==='function')netChanBeat(false)}catch(e){}   // network errors never log out
   LIVE.busy=false;
 }
 function sessionKick(stale){

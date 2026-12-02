@@ -640,6 +640,13 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   T(g.weaponAtk('wing_11',0)===1500&&g.wingFactor('arch',{base:'wing_11',rune:'angel:1'})*1500===5000&&g.wingFactor('angel',{base:'wing_11',rune:'angel:1'})*1500===3000&&g.wingFactor('arch',{base:'wing_11'})===1&&!g.wingOk('fallen'),'wing attack 1500 / 3000 / 5000, no fallen');
   T(g.runeBonus('sword_10',  'fall:1')>1&&g.runeBonus('sword_5','fall:1')===0&&g.runeFx('fall:1').rg===0&&g.runeFx('angel:1').rg>0,'fall rune: abyss synergy, no regen');
   T(g.RECIPES.some(r=>r.id==='fall_wing'&&r.base==='fwing_11')&&g.wingOk('fallen','fwing_11')&&!g.wingOk('arch','fwing_11')&&!g.wingOk('fallen','wing_11')&&g.wingFactor('fallen',{base:'fwing_11',rune:'fall:1'})*1500===5000&&g.wingFactor('fallen',{base:'fwing_11'})===1,'fallen wing: fallen only, 1500 / 5000 with fall rune');
+  {const N=g.NET,keep={on:N.on,party:N.party,hb:N.hb,offAt:N.offAt,count:N.count,total:N.total,peers:N.peers};
+    N.count=3;N.total=0;T(g.netLoad()===0,'load tier 0 for a small server');N.count=7;T(g.netLoad()===1,'load tier 1 above 5 players');N.count=3;N.total=10;T(g.netLoad()===2,'load tier 2 counts everyone online across channels');
+    N.party={id:'t',leader:'other',members:['other',g.SES.name]};N.on=false;N.offAt=performance.now();N.hb={};g.netSendHit({id:77},40,{kx:1,kz:0,kb:2});g.netSendHit({id:77},25,null);
+    T(N.hb[77]&&N.hb[77].d===65,'hits dealt while disconnected are kept for the reconnect');
+    N.offAt=performance.now()-25000;N.hb={};g.netSendHit({id:78},10,null);T(!N.hb[78],'hits older than 20 s offline are dropped');
+    N.party={id:'t',leader:'gone',members:['gone',g.SES.name]};N.peers={};g.checkParty();T(N.party&&N.party.members.length===2,'party survives a short disconnect of a member (grace period)');
+    N.on=keep.on;N.party=keep.party;N.hb=keep.hb;N.offAt=keep.offAt;N.count=keep.count;N.total=keep.total;N.peers=keep.peers}
   T(Object.keys(g.RUNES).every(k=>{const s=g.runeFrom(k);return s&&!s.includes('undefined')&&(k==='all'||k==='angel'||k==='fall'||s.endsWith(' 던전'))})&&g.runeFrom('meadow').startsWith('초원')&&g.runeFrom('fire').includes('화염 황무지'),'every rune names its region');
   // NPC quests
   {

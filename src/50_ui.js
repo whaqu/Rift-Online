@@ -7,7 +7,7 @@ UI.toast=function(msg,ms){const t=$('toast');t.textContent=msg;t.classList.add('
 function vignette(){const v=$('vign');v.style.opacity='1';clearTimeout(UI.vgT);UI.vgT=setTimeout(()=>{v.style.opacity=(P&&!P.dead&&P.hp<S.maxHp*.25)?'.5':'0'},180)}
 UI.deadOn=b=>$('dead').classList.toggle('on',b);
 UI.setNet=(on,txt)=>{$('netdot').className=on?'on':'';$('netst').textContent=txt};
-UI.renderPeers=()=>{let n=1;for(const k in NET.peers)n++;$('netn').textContent=NET.on?n+'명 · 채널 '+NET.shard:''};
+UI.renderPeers=()=>{let n=1;for(const k in NET.peers)n++;$('netn').textContent=NET.on?n+'명 · 채널 '+NET.shard+' ▾':''};{const nl=typeof $==='function'?$('netline'):null;if(nl)nl.onclick=()=>{if(typeof openChannels==='function')openChannels()}}
 UI.afterProfile=()=>{if(UI.rerender)UI.rerender()};
 UI.feed=d=>{
   let txt,col='#ccc';
