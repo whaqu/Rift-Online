@@ -504,3 +504,23 @@ function drawIsleBigMap(c,rowsEl){
   if(rowsEl)rowsEl.innerHTML=rows.join('')+'<div style="opacity:.7;margin-top:4px">두 번째 섬의 던전 입구입니다 · 동굴 입구에서 E로 입장</div>';
   return f;
 }
+
+/* ---------- remember the island between sessions (this device, per character) ---------- */
+const isleSaveKey=()=>'rw_isle_'+(SES&&SES.name||'');
+function isleSavePos(){
+  try{if(!P||!SES||!SES.name||TEST.on)return;
+    if(ISLE.on&&!P.dead&&!DG.on&&!DU.on&&!TW.on)localStorage.setItem(isleSaveKey(),JSON.stringify({x:+P.x.toFixed(1),z:+P.z.toFixed(1)}));
+    else if(!DG.on&&!DU.on&&!TW.on)localStorage.removeItem(isleSaveKey())}catch(e){}
+}
+/* called once on entering the game: back to where the character logged out */
+function isleRestore(){
+  try{if(TEST.on||!SES||!SES.name||!towerDone())return false;
+    const o=JSON.parse(localStorage.getItem(isleSaveKey())||'null');if(!o||!isFinite(o.x)||!isFinite(o.z)||!onIsle(o.x))return false;
+    if(!ISLE.g){if(typeof showLoading==='function')showLoading('두 번째 섬을 불러오는 중…');isleBuild();if(typeof hideLoading==='function')hideLoading()}
+    let q={x:o.x,z:o.z};isleClamp(q,.9);if(blocked(q.x,q.z,1)||isleTownD(q.x,q.z)<0){q={x:isleTX(),z:isleTZ()+4}}
+    P.x=q.x;P.z=q.z;P.vx=P.vz=0;P.iframes=Math.max(P.iframes||0,2);cam.x=P.x;cam.z=P.z;if(typeof PM!=='undefined'&&PM)PM.g.position.set(P.x,0,P.z);
+    UI.zone=-1;isleTick(0);return true}catch(e){console.error('isle restore',e);return false}
+}
+let _isleSaveT=0;
+function isleSaveTick(dt){_isleSaveT+=dt;if(_isleSaveT>3){_isleSaveT=0;isleSavePos()}}
+if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('pagehide',isleSavePos);window.addEventListener('beforeunload',isleSavePos);document.addEventListener('visibilitychange',()=>{if(document.hidden)isleSavePos()})}

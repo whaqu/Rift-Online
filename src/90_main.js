@@ -33,6 +33,7 @@ function enterGame(){
   netInit();
   if(TEST.on){testEnter();if(!IS_TOUCH)canvas.focus();return}
   const first=SES.pf.kills===0&&SES.pf.level===1;
+  if(isleRestore())UI.feedText('두 번째 섬에서 이어서 시작합니다','#5ef0d8');
   UI.feedText(SES.mode==='online'?'접속했습니다':'오프라인 모드 (이 기기에만 저장)','#9fc8ff');
   if(first)UI.toast(IS_TOUCH?'상점에서 물약을 구입하고, 필드로 나가 몬스터를 사냥하세요':'상점(E)에서 물약을 구입하고, 마을 밖으로 나가 사냥하세요',4200);
   if(!IS_TOUCH)canvas.focus();
@@ -90,7 +91,7 @@ function frame(dt){
     KBt+=dt;if(KBn&&KBt>4)flushKills();
     const bo=balOn();
     for(const n of TEST.on||TW.on?[]:WORLD.npcs){if(!!n.isle!==ISLE.on){if(n.label.el.style.display!=='none')n.label.el.style.display='none';continue}const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
-    towerPortal(dt);isleTick(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
+    towerPortal(dt);isleTick(dt);isleSaveTick(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
     {const f=duelFocus(),fl=!!(P.glide&&P.glide.fly&&!DU.on);   // flying fast: the camera sticks to the hero (no look-ahead) and rises a little with the height

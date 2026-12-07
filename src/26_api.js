@@ -38,7 +38,7 @@ const DGSRV={
   crystal:[30,6000,4,['ice','dark'],'hp2'],storm:[48,18000,5,['thunder','fire'],'hp3'],void:[62,30000,6,['dark','crystal'],'hp3'],
   snow:[72,40000,7,['ice','crystal'],'hp3'],desert:[80,50000,8,['holy','fire'],'hp3'],sky:[90,66000,9,['holy','storm'],'hp3'],
   abyss:[99,90000,10,['dark','fire'],'hp3'],
-  coral:[100,120000,10,['dark','fire'],'hp3','abyss'],drake:[100,160000,10,['fire','holy'],'hp3','abyss']
+  coral:[100,120000,10,['dark','fire'],'hp3'],drake:[100,160000,10,['fire','holy'],'hp3']
 };
 const LocalAPI=(()=>{
   const KEY='rw_local_db_v1';

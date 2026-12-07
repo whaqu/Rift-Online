@@ -34,7 +34,7 @@ let mobLabels=[];
 function makeMobObj(id,type,x,z,ml,elite,ghost,gold){
   const d=MDEF[type],zn=zoneAt(x,z),ix=zn.isle&&zn.hpX?zn:null,mk=gold?makeSlime(0xffd24a):d.mk(),g=mk.g,sc=(d.scale||1)*(elite?1.55:gold?1.25:1);
   g.scale.set(sc,sc,sc);g.position.set(x,d.fly||0,z);entG.add(g);
-  const maxHp=Math.round(mobHp(ml)*d.hpM*(elite?10:gold?3:1)*(ix?ix.hpX:1));
+  const maxHp=ix?Math.round(ISLE_MOB_HP*d.hpM/2*(elite?10:gold?3:1)):Math.round(mobHp(ml)*d.hpM*(elite?10:gold?3:1));
   const m={id,type,def:d,x,z,tx:x,tz:z,kx:0,kz:0,face:rnd(0,TAU),hp:maxHp,maxHp,ml,zid:zn.id,elite:!!elite,r:d.r*(elite?1.5:1),spd:d.spd*(elite?.9:1),
     dmg:mobDmg(ml)*d.dmgM*(elite?1.5:1)*(ix?ix.dmX:1),m:mk,mats:cloneMats(g),golden:!!gold,dead:false,spawning:true,sp:.35,age:rnd(0,3),cd:rnd(.6,1.6),state:'chase',st:0,hitCd:0,flash:0,freeze:0,burnT:0,burnD:0,burnTick:0,
     ph:rnd(0,6),fly:d.fly||0,warn:false,tintKey:'',strafe:Math.random()<.5?1:-1,moving:false,ghost:!!ghost,wt:0,wx:0,wz:0,aggro:null,scale:sc};
