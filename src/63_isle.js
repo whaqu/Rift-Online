@@ -129,7 +129,7 @@ function isleReset(){
   if(ISLE.g){scene.remove(ISLE.g);try{clearGroup(ISLE.g)}catch(e){}}
   for(const n of ISLE.npcs){try{n.label.el.remove()}catch(e){}const i=WORLD.npcs.indexOf(n);if(i>=0)WORLD.npcs.splice(i,1)}
   for(let i=DGP.length-1;i>=0;i--)if(DGP[i].isle){try{DGP[i].label.remove()}catch(e){}DGP.splice(i,1)}
-  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,beam:null,ponds:[],wisps:[],pulse:[],npcs:[],cull:null});
+  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,beam:null,mill:null,ponds:[],wisps:[],pulse:[],npcs:[],cull:null});
 }
 
 /* ground: vertex colours per zone + the main world's procedural patterns, in island-local coordinates */
@@ -196,7 +196,7 @@ function isleBuild(){
   const spot=(zid,rad,minN,maxN)=>{const zn=ISLE_ZONES[zid-11];
     for(let t=0;t<30;t++){const lx=(R()*2-1)*ISLE.a*1.08,lz=zn.s1-30+R()*(zn.s0-zn.s1+60);
       if(zoneOf(lx,lz)!==zid||onPathL(lx,lz))continue;const n=isleN(lx,lz);if(n>(maxN||.9)||n<(minN||0))continue;
-      const x=X+lx,z=Z+lz;if(isleTownD(x,z)<56)continue;if(blocked(x,z,rad))continue;return{x,z,lx,lz}}
+      const x=X+lx,z=Z+lz;if(isleTownD(x,z)<66)continue;if(blocked(x,z,rad))continue;return{x,z,lx,lz}}
     return null};
   const placeIn=(zid,n,rad,fn,minN,maxN)=>{let k=0;for(let i=0;i<n;i++){const s=spot(zid,rad,minN,maxN);if(!s)continue;fn(k,s.x,s.z,s);k++}return k};
   const pulse=(x,y,z,col,sz,op)=>{const g=glow(col,sz,op);g.position.set(x,y,z);G0.add(g);ISLE.pulse.push({s:g,b:op,ph:R()*6});return g};
@@ -279,28 +279,6 @@ function isleBuild(){
     {const lx=-12,z0=TZ+20,len=150,pk=M(0x8a6440);const p=mesh(new THREE.BoxGeometry(3.2,.25,len),M(0x9a7450,{roughness:.9}),X+ISLE.T.x+lx,.25,z0+len/2,G0);p.receiveShadow=true;
       const pl=im(new THREE.CylinderGeometry(.16,.18,2.6,6),pk,Math.floor(len/6)*2);let k=0;for(let i=0;i<Math.floor(len/6);i++)for(const s of[-1.5,1.5])instSet(pl,k++,X+ISLE.T.x+lx+s,-1.05,z0+i*6+3,1,1,1,0);done(pl,k);
       for(const[bx,bz,ry,c]of[[lx-6,145,.3,0xd8453a],[lx+6,175,-.4,0x2aa8c8]]){const g=grp(X+ISLE.T.x+bx,-.05,TZ+bz,G0);g.rotation.y=ry;const h=mesh(new THREE.SphereGeometry(1.6,12,6,0,TAU,Math.PI/2,Math.PI/2),M(c,{side:THREE.DoubleSide}),0,.5,0,g);h.scale.set(.75,.55,1.9);BX(.08,3.6,.08,M(0x6a4a2e),0,2,0,g);const sail=BX(.04,2.6,1.6,M(0xfff4e0,{side:THREE.DoubleSide}),0,2.3,.85,g);sail.rotation.x=.05;ISLE.anim=ISLE.anim||[];ISLE.anim.push({g,ph:R()*6,y:-.05})}}
-    /* harbour houses: whitewashed cottages with coral / teal / sand roofs, shutters, flower boxes, a lantern at every door */
-    {const roofC=[0xd8553f,0x2a9ab0,0xe0a24a,0x8a5ac8,0x3aa878],shutC=[0x2a7a9a,0xc8483a,0x3a9a6a,0xd88a2a];
-      const house=(a,r,v,sc)=>{const x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;if(blocked(x,z,3.4))return;const g=grp(x,0,z,G0);g.rotation.y=-a-Math.PI/2;g.scale.setScalar(sc||1);
-        const wall=M(0xf2ead8,{roughness:.9}),roof=M(roofC[v%5],{roughness:.75}),beam=M(0x6a4a2e),stone=M(0x9a9488,{roughness:1}),shut=M(shutC[v%4]);
-        BX(6,.5,5,stone,0,.25,0,g);BX(5.4,3,4.4,wall,0,2,0,g);
-        for(const sx of[-2.7,2.7])BX(.28,3.05,.28,beam,sx,2,2.2,g);
-        const gw=new THREE.Mesh(prismGeo(4.3,1.5,5.4),wall);gw.position.set(0,3.5,0);g.add(gw);
-        const rf=new THREE.Mesh(prismGeo(4.9,2.1,6.4),roof);rf.position.set(0,3.4,0);g.add(rf);rf.castShadow=true;
-        BX(1.1,2.1,.14,M(0x5a3a22),0,1.55,2.25,g);SP(.07,M(0xe8b73a,{metalness:.6}),.36,1.5,2.34,g,6,5);BX(1.5,.16,.5,stone,0,.55,2.5,g);
-        for(const sx of[-1.7,1.7]){BX(.95,.9,.1,EM(0xffd27a,.8),sx,2.4,2.24,g);BX(.2,1.05,.12,shut,sx-.62,2.4,2.27,g);BX(.2,1.05,.12,shut,sx+.62,2.4,2.27,g);
-          BX(1.05,.26,.34,M(0x6a4428),sx,1.8,2.4,g);for(let i=0;i<4;i++)SP(.1,EM([0xff7aa8,0xffd24a,0xffffff,0xb48aff][(i+v)%4],.3),sx-.36+i*.24,2.0,2.45,g,6,5)}
-        BX(.7,1.6,.7,stone,1.7,4.9,-1,g);
-        const lan=SP(.16,EM(0xffb04a,1.5),1.0,2.75,2.4,g,6,5);if(v%2===0){const gl=glow(0xffa040,2.4,.5);gl.position.set(x+Math.sin(g.rotation.y)*2.4+1,2.8,z);G0.add(gl)}
-        addObst(x,z,3.4*(sc||1))};
-      const cfg=[[.55,34,0],[1.0,36,1],[1.4,33,2],[2.2,35,3],[2.65,33,4],[3.45,35,0],[3.95,34,1],[4.55,33,2],[5.1,35,3],[5.7,34,4],[.2,40,2],[1.9,41,0],[2.95,40,3],[4.2,41,1],[5.45,41,4]];
-      for(const[a,r,v]of cfg)house(a,r,v,.95+(v%3)*.05);
-      /* flower beds and benches along the plaza edge, stone lamp posts at the four ways out */
-      for(let i=0;i<10;i++){const a=i/10*TAU+.15;if(Math.abs(Math.sin(a))<.2||Math.abs(Math.cos(a))<.2)continue;const x=Math.cos(a)*14.4,z=Math.sin(a)*14.4,g=grp(TX+x,0,TZ+z,G0);g.rotation.y=-a;
-        BX(2.4,.45,1,M(0x6a4a2e),0,.25,0,g);for(let j=0;j<5;j++)SP(.17,EM([0xff7aa8,0xffd24a,0xffffff,0xb48aff,0x7ae8ff][j],.4),-.9+j*.45,.62,0,g,6,5);addObst(TX+x,TZ+z,1.1)}
-      for(const[x,z]of[[0,-17.5],[0,17.5],[-17.5,0],[17.5,0]]){const g=grp(TX+x,0,TZ+z,G0);CY(.12,.16,3.6,M(0x3a3a44,{metalness:.4}),0,1.8,0,g,6);SP(.34,EM(0xfff0b0,1.5),0,3.8,0,g,8,6);const gl=glow(0xffe8a0,5,.5);gl.position.set(TX+x,3.8,TZ+z);G0.add(gl);addObst(TX+x,TZ+z,.3)}}
-    /* palms and a few clam-shaped boulders right outside the houses */
-    {const rk=M(0xc8bca0,{roughness:1});for(let i=0;i<14;i++){const a=i/14*TAU+.2,r=48+(i%3)*3,x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;if(blocked(x,z,2)||Math.abs(Math.cos(a))<.1)continue;const s=1.2+(i%4)*.35;const m=mesh(new THREE.DodecahedronGeometry(s,0),rk,x,s*.35,z,G0);m.scale.y=.7;addObst(x,z,s)}}
   }catch(e){console.error('isle town',e)}
   /* return portal (an arch of coral and shells), registered like a dungeon portal so E / the use button opens it */
   try{const px=TX,pz=TZ-15,g=grp(px,0,pz,G0),c1=M(0xff7ab8,{emissive:0xff4a9a,emissiveIntensity:.3}),c2=M(0xffb04a,{emissive:0xff8a2a,emissiveIntensity:.25});
@@ -327,6 +305,7 @@ function isleBuild(){
 
   const grassG=TQ()?grassGeo(17,.85,.085,.42,11):grassGeoLow(12,.8,.1,.38,11),leafG=TQ()?grassGeo(8,.6,.34,1.05,23,{leaf:true}):grassGeoLow(7,.55,.3,.95,23),tallG=TQ()?grassGeo(14,1.3,.07,.32,37):grassGeoLow(12,1.2,.08,.3,37);
   const cover=(zid,n,geo,mat,cols,sc,weed)=>{n=cnt(n);const m=im(geo,mat,n,false);m.receiveShadow=true;const k=placeIn(zid,n,.05,(i,x,z)=>{const s=sc[0]+R()*sc[1];instSet(m,i,x,0,z,s,s*(.8+R()*.5),s,R()*6,cols[Math.floor(R()*cols.length)]);if(weed)regNode('weed',x,z,[[m,i]],null)});done(m,k);return m};
+  try{isleVillage({G0,X,Z,TX,TZ,R,low,cnt,im,done,tallG,grassG,grassMat})}catch(e){console.error('isle village',e)}
   /* ---- 11 산호 해안: palms, coral, shells, tide pools ---- */
   try{
     const pg=palmGeo(),N=cnt(220),tr=im(pg.T,M(0x9a7a52,{roughness:.95}),N),lf=im(pg.L,M(0xffffff,{roughness:.8,side:THREE.DoubleSide}),N);
@@ -402,7 +381,7 @@ function isleBuild(){
     cover(15,1200,new THREE.ConeGeometry(.2,1.1,4),M(0xffffff,{roughness:1,emissive:0x401008,emissiveIntensity:.6}),[0x3a2220,0x4a2a24,0x2e1c1c],[.6,1.1],false);
   }catch(e){console.error('isle z15',e)}
   /* balance mode: the same ground tiles, merging, chunks and culling the first world gets (animated parts are kept as they are) */
-  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g].concat((ISLE.anim||[]).map(a=>a.g)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
+  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g,ISLE.mill].concat((ISLE.anim||[]).map(a=>a.g)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
   G0.visible=false;
   isleMiniBuild();
 }
@@ -436,6 +415,7 @@ function isleTick(dt){
   if(!on||!ISLE.g)return;
   const t=G.t;
   if(ISLE.beam){ISLE.beam.piv.rotation.y+=dt*.55;ISLE.beam.lamp.material.opacity=.6+Math.sin(t*2)*.12}
+  if(ISLE.mill)ISLE.mill.rotation.z+=dt*.35;
   if(ISLE.sea)ISLE.sea.material.emissiveIntensity=.52+Math.sin(t*.7)*.06;
   if(ISLE.foam)ISLE.foam.material.opacity=.3+Math.sin(t*1.3)*.12;
   if(ISLE.portal){ISLE.portal.swirl.rotation.z+=dt*1.8;ISLE.portal.halo.material.opacity=.4+Math.sin(t*3)*.12}

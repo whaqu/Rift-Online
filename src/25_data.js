@@ -478,7 +478,7 @@ function isleZoneAt(x,z){if(isleTownD(x,z)<ISLE.R)return ISLE_TOWN;return isleZo
 const townD=(x,z)=>onIsle(x)?isleTownD(x,z):Math.hypot(x,z);
 /* may a monster stand here? (field only, away from towns and the shore) */
 function fieldOk(x,z){
-  if(onIsle(x)){const lx=x-ISLE.x,lz=z-ISLE.z;return isleN(lx,lz)<.93&&isleTownD(x,z)>=52}
+  if(onIsle(x)){const lx=x-ISLE.x,lz=z-ISLE.z;return isleN(lx,lz)<.93&&isleTownD(x,z)>=64}
   const d=Math.hypot(x,z);return d>=24&&d<=WORLD_R-4;
 }
 /* keep an entity on the island (players, monsters) */
