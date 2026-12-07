@@ -727,7 +727,7 @@ function drawMini(){
     g.fillStyle='#000';g.beginPath();g.arc(cx+dx,cx+dz,11,0,TAU);g.fill();g.fillStyle=Math.sin(G.t*6)>0?'#ff3a3a':'#ffd24a';g.beginPath();g.arc(cx+dx,cx+dz,8,0,TAU);g.fill()}
   // dungeon entrances: ringed icon when in range, small dot on the rim toward far ones
   const rim=cx-11;
-  for(const p of isl?[]:DGP){if(p.kind!=='portal')continue;
+  for(const p of DGP){if(p.kind!=='portal'||!!p.isle!==isl)continue;
     let dx=(p.x-P.x)*sc,dz=(p.z-P.z)*sc;const l=Math.hypot(dx,dz),far=l>rim;if(far){dx*=rim/l;dz*=rim/l}
     const x=cx+dx,y=cx+dz,col='#'+('000000'+DGDEF[p.dg].ring.toString(16)).slice(-6);
     g.fillStyle='#000';g.beginPath();g.arc(x,y,far?7:12,0,TAU);g.fill();

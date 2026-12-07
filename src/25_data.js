@@ -193,7 +193,7 @@ const PERK={a:{n:'공격력',per:.025,col:'#ff9a7a',d:'공격력 +2.5%'},h:{n:'�
 const perkOf=pf=>Object.assign({a:0,h:0,c:0,pts:0},pf&&pf.perks||{});
 /* hidden level: XP fills a separate bar while the hidden class is in use, or for anyone at Lv.100 (50,000 per level up to +50, then 100,000; up to +100) */
 const LV_CAP=100,HLV_MAX=100,HLV_HP=1500,HLV_ATK=.05,HLV_APS=.02,HLV_CRIT=.01;
-const hlvNeed=l=>l<50?50000:100000,HLV_XP=50000;
+const hlvNeed=l=>l<50?300000:500000,HLV_XP=300000;
 const hlvOf=pf=>pf?Math.min(HLV_MAX,pf.hlv||0):0;
 const hlvGains=pf=>!!pf&&((pf.hidden&&pf.hiddenOn)||pf.level>=LV_CAP);
 /* the first 10 hidden levels keep their old full value; later levels give smaller steps */
@@ -206,20 +206,25 @@ const STARS=[
   {id:'aps',n:'질풍 독수리자리',col:'#ffd45a',base:'공격 속도 +1%',tiers:[[5,'이동 속도 +4%'],[12,'이동 속도 +6%'],[20,'공격 속도 +10%']]},
   {id:'cdr',n:'모래시계자리',col:'#7ac8ff',base:'쿨타임 -0.5%',tiers:[[5,'공격력 +5%'],[12,'쿨타임 -4%'],[20,'쿨타임 -6%']]},
   {id:'vamp',n:'흡혈 박쥐자리',col:'#c27aff',base:'흡혈 +0.4%',tiers:[[5,'최대 체력 +5%'],[12,'흡혈 +3%'],[20,'받는 피해 -5%']]},
-  {id:'gold',n:'황금 잔자리',col:'#f3d27a',base:'골드 획득 +1%',tiers:[[5,'최대 체력 +3%'],[12,'공격력 +5%'],[20,'치명타 확률 +4%']]}];
-const starOf=pf=>Object.assign({atk:0,hp:0,aps:0,cdr:0,vamp:0,gold:0},pf&&pf.stars||{});
+  {id:'gold',n:'황금 잔자리',col:'#f3d27a',base:'골드 획득 +1%',tiers:[[5,'최대 체력 +3%'],[12,'공격력 +5%'],[20,'치명타 확률 +4%']]},
+  {id:'def',n:'철벽 거북자리',col:'#8fb4d8',base:'받는 피해 -0.3%',tiers:[[5,'최대 체력 +4%'],[12,'받는 피해 -3%'],[20,'초당 체력 재생 +0.4%']]},
+  {id:'crt',n:'예리한 전갈자리',col:'#ff6aa8',base:'치명타 확률 +0.4%',tiers:[[5,'치명타 피해 +15%'],[12,'공격력 +6%'],[20,'치명타 확률 +5%']]},
+  {id:'cdm',n:'광란의 사자자리',col:'#ff9a3a',base:'치명타 피해 +1.5%',tiers:[[5,'공격력 +4%'],[12,'흡혈 +2%'],[20,'치명타 피해 +30%']]},
+  {id:'spd',n:'바람 사슴자리',col:'#7affd8',base:'이동 속도 +0.3%',tiers:[[5,'공격 속도 +3%'],[12,'쿨타임 -3%'],[20,'이동 속도 +8%']]},
+  {id:'rgn',n:'생명의 샘자리',col:'#a8ff7a',base:'초당 체력 재생 +0.05%',tiers:[[5,'최대 체력 +4%'],[12,'받는 피해 -2%'],[20,'최대 체력 +8%']]}];
+const starOf=pf=>Object.assign({atk:0,hp:0,aps:0,cdr:0,vamp:0,gold:0,def:0,crt:0,cdm:0,spd:0,rgn:0},pf&&pf.stars||{});
 const starTotal=pf=>pf&&pf.level>=STAR_LV?pf.level-STAR_LV+1+(pf.hlv||0)*2:0,starSpent=pf=>Object.values(starOf(pf)).reduce((x,y)=>x+y,0),starFree=pf=>Math.max(0,starTotal(pf)-starSpent(pf));
 const starFx=pf=>{
   const s=starOf(pf),f={atk:0,hp:0,aps:0,cdr:0,vamp:0,crit:0,critDmg:0,spd:0,armor:0,regen:0};
   if(!pf||pf.level<STAR_LV)return f;
-  f.atk=.01*s.atk+(s.atk>=20?.15:0)+(s.cdr>=5?.05:0)+(s.gold>=12?.05:0);
-  f.hp=.015*s.hp+(s.hp>=20?.10:0)+(s.vamp>=5?.05:0)+(s.gold>=5?.03:0);
-  f.aps=.01*s.aps+(s.aps>=20?.10:0);
-  f.cdr=.005*s.cdr+(s.cdr>=12?.04:0)+(s.cdr>=20?.06:0);
-  f.vamp=.004*s.vamp+(s.vamp>=12?.03:0);
-  f.crit=(s.atk>=5?.05:0)+(s.gold>=20?.04:0);f.critDmg=s.atk>=12?.25:0;
-  f.spd=(s.aps>=5?.04:0)+(s.aps>=12?.06:0);
-  f.armor=(s.hp>=5?.03:0)+(s.vamp>=20?.05:0);f.regen=s.hp>=12?.004:0;
+  f.atk=.01*s.atk+(s.atk>=20?.15:0)+(s.cdr>=5?.05:0)+(s.gold>=12?.05:0)+(s.crt>=12?.06:0)+(s.cdm>=5?.04:0);
+  f.hp=.015*s.hp+(s.hp>=20?.10:0)+(s.vamp>=5?.05:0)+(s.gold>=5?.03:0)+(s.def>=5?.04:0)+(s.rgn>=5?.04:0)+(s.rgn>=20?.08:0);
+  f.aps=.01*s.aps+(s.aps>=20?.10:0)+(s.spd>=5?.03:0);
+  f.cdr=.005*s.cdr+(s.cdr>=12?.04:0)+(s.cdr>=20?.06:0)+(s.spd>=12?.03:0);
+  f.vamp=.004*s.vamp+(s.vamp>=12?.03:0)+(s.cdm>=12?.02:0);
+  f.crit=(s.atk>=5?.05:0)+(s.gold>=20?.04:0)+.004*s.crt+(s.crt>=20?.05:0);f.critDmg=(s.atk>=12?.25:0)+.015*s.cdm+(s.crt>=5?.15:0)+(s.cdm>=20?.30:0);
+  f.spd=(s.aps>=5?.04:0)+(s.aps>=12?.06:0)+.003*s.spd+(s.spd>=20?.08:0);
+  f.armor=(s.hp>=5?.03:0)+(s.vamp>=20?.05:0)+.003*s.def+(s.def>=12?.03:0)+(s.rgn>=12?.02:0);f.regen=(s.hp>=12?.004:0)+(s.def>=20?.004:0)+.0005*s.rgn;
   return f;
 };
 const dmgReduce=(def,lv)=>Math.min(.75,def/(def+60+lv*5));
@@ -450,8 +455,9 @@ const ZONES=[
 ];
 const WORLD_R=648;
 /* ---- 두 번째 섬 (b69): a separate island far to the west of the main world, in the same channel. Opens after clearing the rift tower (75 floors) ---- */
-const ISLE={x:-3200,z:0,a:300,b:480,T:{x:0,z:345},R:22,LIM:.965};
+const ISLE={x:-3200,z:-3600,a:300,b:480,T:{x:0,z:345},R:46,LIM:.965};
 const onIsle=x=>x<-1600;
+const ISLE_DG={coral:[-170,240],drake:[80,-350]};   // dungeon entrances, island-local
 /* coastline: an ellipse with a wavy edge (bays and capes). isleN < 1 is land */
 const isleEdge=th=>1+.09*Math.sin(3*th+1.3)+.06*Math.sin(5*th+.4)+.035*Math.sin(9*th+2.1)+.02*Math.sin(14*th);
 const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/ISLE.b)/isleEdge(Math.atan2(lz,lx));
@@ -472,7 +478,7 @@ function isleZoneAt(x,z){if(isleTownD(x,z)<ISLE.R)return ISLE_TOWN;return isleZo
 const townD=(x,z)=>onIsle(x)?isleTownD(x,z):Math.hypot(x,z);
 /* may a monster stand here? (field only, away from towns and the shore) */
 function fieldOk(x,z){
-  if(onIsle(x)){const lx=x-ISLE.x,lz=z-ISLE.z;return isleN(lx,lz)<.93&&isleTownD(x,z)>=27}
+  if(onIsle(x)){const lx=x-ISLE.x,lz=z-ISLE.z;return isleN(lx,lz)<.93&&isleTownD(x,z)>=52}
   const d=Math.hypot(x,z);return d>=24&&d<=WORLD_R-4;
 }
 /* keep an entity on the island (players, monsters) */
@@ -507,7 +513,13 @@ const DGDEF={
     pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['seraph','sentinel']},
   /* the deepest dungeon: the sky temple's rules with bigger numbers */
   abyss:{name:'심연 던전',need:99,zid:10,ml:108,col:0x2a1424,ring:0xff3a6a,rock:0x3a1c30,fl:0x1a0a16,wl:0x2e1226,atmo:{bg:0x07020a,sky:0x1e0816,gr:0x0e0410,hi:.55,sun:.28,sc:0xd090b0,rc:0xff3a6a,ri:.55,fd:.015},mobs:['abyssknight','abyssmage','phantom','abyssknight'],per:2,waves:[2,2,3,3],elite:{hp:9,dm:1},hit:.65,meteor:{d:8000,r:4,w:1.7,first:9,every:[14,9],n:[4,7]},hpFix:[3000000,6000000],judge:{d:8000,r:4.5,w:2.8,w2:2.1,first:18,every:[22,17]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.7,addCap:3,bn:'태초의 마신',hpM:140,dmgM:2,spd:4.4,sc:2.4,r:2,pa:2.3,pr:612,bits:2048,at:'phantom',model:()=>makeAbyssLord(),fly:.7,keep:8,
-    pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['abyssmage','abyssknight']}
+    pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['abyssmage','abyssknight']},
+  /* 두 번째 섬 던전: 보상은 심연 룬/무기 체계를 그대로 쓴다(zid 10). 입구는 섬 안에 있다 */
+  coral:{name:'산호 해저 동굴 던전',isle:true,need:100,zid:10,ml:112,col:0x1a5a6a,ring:0x5ef0d8,rock:0x2a7a82,fl:0x0e2a34,wl:0x18424e,atmo:{bg:0x03121a,sky:0x0a2e3c,gr:0x06202a,hi:.55,sun:.3,sc:0x8ae8e0,rc:0x5ef0d8,ri:.5,fd:.016},mobs:['reefcrab','tidesprite','reefcrab','tidesprite'],per:2,waves:[2,2,3,3],elite:{hp:9,dm:1},hit:.62,meteor:{d:9000,r:4,w:1.7,first:9,every:[14,9],n:[4,7]},hpFix:[3600000,7200000],judge:{d:9000,r:4.5,w:2.8,w2:2.1,first:18,every:[22,17]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.7,addCap:3,bn:'심해의 산호왕',hpM:150,dmgM:2.1,spd:3.8,sc:3.2,r:2.4,pa:Math.PI*1.25,pr:3,bits:4096,at:'scorpion',model:()=>makeReefCrab(),keep:8,
+    pat:['slam','bolts','nova','quake','rush','barrage','summon'],adds:['reefcrab','tidesprite']},
+  drake:{name:'용의 둥지 던전',isle:true,need:100,zid:10,ml:128,col:0x5a2a1a,ring:0xff7a2a,rock:0x4a2018,fl:0x2a100a,wl:0x401a12,atmo:{bg:0x120402,sky:0x341208,gr:0x1c0804,hi:.55,sun:.3,sc:0xffb080,rc:0xff7a2a,ri:.6,fd:.016},mobs:['drake','magmabrute','drake','magmabrute'],per:2,waves:[2,3,3,3],elite:{hp:9,dm:1},hit:.7,meteor:{d:12000,r:4.2,w:1.6,first:8,every:[12,8],n:[5,8]},hpFix:[5000000,10000000],judge:{d:12000,r:4.6,w:2.7,w2:2,first:16,every:[20,15]},p2:{at:2/3,cdm:.72,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.66,addCap:3,bn:'화염의 용왕',hpM:200,dmgM:2.4,spd:4.6,sc:2.4,r:2.2,pa:Math.PI*1.4,pr:3,bits:8192,at:'stormhawk',model:()=>makeDrake(),fly:.7,keep:8,
+    pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['drake','magmabrute']}
+
 };
 const DGK=Object.keys(DGDEF).sort((a,b)=>DGDEF[a].need-DGDEF[b].need);
 const DG={on:false,id:null,cx:1000,cz:0,R:34,atmo:null,shapes:null,lamp:null,zone:null,ph:'idle',t:0,wave:0,wn:0,pt:0,dmg:{},deaths:0,maxDeaths:3,leader:null,boss:null,res:null,st:null,lastSt:0,arena:null,mkBk:'meadow'};

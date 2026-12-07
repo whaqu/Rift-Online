@@ -195,7 +195,7 @@ function dropPeer(k){const p=NET.peers[k];if(!p)return;dropGolems(p);dropCape(p)
 function onPos(d){
   if(!d||typeof d.n!=='string')return;const p=NET.peers[d.n];if(!p)return;
   const x=+d.x,z=+d.z,f=+d.f;if(!isFinite(x)||!isFinite(z)||!isFinite(f))return;
-  {const nx=clamp(x,-4000,1500),nz=clamp(z,-WORLD_R,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
+  {const nx=clamp(x,-4000,1500),nz=clamp(z,-5000,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
    // packets are sparse (5/s): estimate velocity so the avatar keeps gliding between them instead of stepping
    if(p.got&&d.m&&dt>.05&&dt<.7){const vx=(nx-p.tx)/dt,vz=(nz-p.tz)/dt,sp=Math.hypot(vx,vz);if(sp<110){p.vx=lerp(p.vx||0,vx,.7);p.vz=lerp(p.vz||0,vz,.7)}else{p.vx=p.vz=0}}
    else{p.vx=p.vz=0}

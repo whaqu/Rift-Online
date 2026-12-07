@@ -368,31 +368,44 @@ function tickRecall(dt){
 
 /* ----- teleport scroll: pick a spot on the world map ----- */
 const tpBlocked=()=>!P||P.dead?'지금은 사용할 수 없습니다':DU.on?'결투 중에는 사용할 수 없습니다':DG.on?'던전에서는 사용할 수 없습니다':'';
+let TPW=0;   // map shown in the teleport scroll: 0 first island, 1 second island
+const tpIsleOK=()=>typeof towerDone==='function'&&towerDone();
 function openTeleport(){
   const why=tpBlocked();if(why){UI.toast(why);return}
-  UI.page('텔레포트',()=>{setTimeout(tpDrawMap,0);return '<div style="text-align:center"><div style="margin-bottom:6px;color:#c79bff"><b>이동할 곳을 누르세요</b><div class="dim"><span style="color:#ff5ad1">● 나</span> · <span style="color:#6bff8a">● 파티원</span> · <span style="color:#5ee7ff">● 다른 플레이어</span></div></div><canvas id="bigmap" width="720" height="720" style="width:100%;max-width:min(560px,62vh);border-radius:10px;border:1px solid #c79bff;cursor:crosshair"></canvas></div><div id="mapl" style="display:none"></div>'});
+  TPW=onIsle(P.x)&&tpIsleOK()?1:0;
+  UI.handlers.tpw=v=>{TPW=+v?1:0;if(UI.rerender)UI.rerender()};
+  UI.page('텔레포트',()=>{setTimeout(tpDrawMap,0);
+    const tabs=tpIsleOK()?'<div class="row" style="gap:6px;justify-content:center;margin-bottom:8px"><button class="btn'+(TPW?' sec':'')+'" data-a="tpw" data-v="0">첫 번째 섬</button><button class="btn'+(TPW?'':' sec')+'" data-a="tpw" data-v="1">두 번째 섬</button></div>':'';
+    return tabs+'<div style="text-align:center"><div style="margin-bottom:6px;color:#c79bff"><b>이동할 곳을 누르세요</b><div class="dim"><span style="color:#ff5ad1">● 나</span> · <span style="color:#6bff8a">● 파티원</span> · <span style="color:#5ee7ff">● 다른 플레이어</span></div></div><canvas id="bigmap" width="720" height="720" style="width:100%;max-width:min(560px,62vh);border-radius:10px;border:1px solid #c79bff;cursor:crosshair"></canvas></div><div id="mapl" style="display:none"></div>'});
 }
-/* other players standing in the world (not in a dungeon or duel arena) */
-const tpPlayers=()=>Object.values(NET.peers).filter(p=>p.got&&!p.du&&Math.hypot(p.tx,p.tz)<=WORLD_R)
+/* other players on the map being shown (not in a dungeon or duel arena) */
+const tpPlayers=()=>Object.values(NET.peers).filter(p=>p.got&&!p.du&&(TPW?onIsle(p.tx):!onIsle(p.tx)&&Math.hypot(p.tx,p.tz)<=WORLD_R))
   .map(p=>({name:p.name,x:p.tx,z:p.tz,party:!!(NET.party&&NET.party.members.includes(p.name))}));
+/* canvas <-> world for the map being shown */
+function tpXf(c){const W=c.width;
+  if(TPW){const sc=(W-28)/1300;return{W,to:(x,z)=>[W/2+(x-ISLE.x)*sc,W/2+(z-ISLE.z)*sc],from:(mx,my)=>[ISLE.x+(mx-W/2)/sc,ISLE.z+(my-W/2)/sc]}}
+  const sc=(W/2-14)/WORLD_R;return{W,to:(x,z)=>[W/2+x*sc,W/2+z*sc],from:(mx,my)=>[(mx-W/2)/sc,(my-W/2)/sc]}}
 function tpMarks(c){
   const g=c.getContext&&c.getContext('2d');if(!g)return;
-  const W=c.width,sc=(W/2-14)/WORLD_R;
-  const mark=(x,z,t,col,r,fs)=>{const mx=W/2+x*sc,mz=W/2+z*sc;
+  const f=tpXf(c);
+  const mark=(x,z,t,col,r,fs)=>{const[mx,mz]=f.to(x,z);
     g.fillStyle=col;g.beginPath();g.arc(mx,mz,r,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
     g.font='bold '+fs+'px sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,mx,mz-r-7);g.fillStyle=col;g.fillText(t,mx,mz-r-7)};
   for(const p of tpPlayers())mark(p.x,p.z,p.name,p.party?'#6bff8a':'#5ee7ff',10,20);
-  mark(P.x,P.z,'나','#ff5ad1',13,26);
+  if(!!onIsle(P.x)===!!TPW)mark(P.x,P.z,'나','#ff5ad1',13,26);
 }
 let tpT=0;
 function tpDrawMap(){
   const c=$('bigmap');if(!c||UI.modal!=='텔레포트')return;drawBigMap();tpMarks(c);
   clearTimeout(tpT);tpT=setTimeout(tpDrawMap,500);
-  c.onclick=ev=>{const r=c.getBoundingClientRect(),W=c.width,sc=(W/2-14)/WORLD_R;
-    teleportTo(((ev.clientX-r.left)*W/r.width-W/2)/sc,((ev.clientY-r.top)*W/r.height-W/2)/sc)};
+  c.onclick=ev=>{const r=c.getBoundingClientRect(),f=tpXf(c),q=f.from((ev.clientX-r.left)*f.W/r.width,(ev.clientY-r.top)*f.W/r.height);teleportTo(q[0],q[1])};
 }
-/* nearest free spot inside the world */
+/* nearest free spot inside the world (or on the island) */
 function tpSpot(x,z){
+  if(onIsle(x)){
+    for(let i=0;i<120;i++){const a=i*2.4,d=i*.7,nx=x+Math.cos(a)*d,nz=z+Math.sin(a)*d,n=isleN(nx-ISLE.x,nz-ISLE.z);if(n<=.9&&!blocked(nx,nz,1.2))return{x:nx,z:nz}}
+    return{x:isleTX(),z:isleTZ()-10};
+  }
   const l=Math.hypot(x,z),max=WORLD_R-6;if(l>max){x*=max/l;z*=max/l}
   for(let i=0;i<80;i++){const a=i*2.4,d=i*.6,nx=x+Math.cos(a)*d,nz=z+Math.sin(a)*d;if(Math.hypot(nx,nz)<=max&&!blocked(nx,nz,1.2))return{x:nx,z:nz}}
   return{x:SPAWN.x,z:SPAWN.z};
@@ -401,13 +414,18 @@ let tpBusy=false;
 async function teleportTo(x,z){
   if(tpBusy||!isFinite(x)||!isFinite(z))return false;
   const why=tpBlocked();if(why){UI.toast(why);return false}
+  const toIsle=onIsle(x),cross=toIsle!==onIsle(P.x);
+  if(toIsle&&!tpIsleOK()){UI.toast('리프트 탑 '+TOWER_MAX+'층을 깨야 두 번째 섬으로 갈 수 있습니다');return false}
   tpBusy=true;
   try{
     await API.call('usePotion','tp');
     UI.close();
     if(tpBlocked())return false;
+    if(cross)flushKills();
+    if(toIsle&&!ISLE.g){if(typeof showLoading==='function')showLoading('두 번째 섬을 불러오는 중…');await new Promise(r=>setTimeout(r,120));try{isleBuild()}finally{if(typeof hideLoading==='function')hideLoading()}}
     const q=tpSpot(x,z);cancelRecall();pillar(P.x,P.z,0xc79bff,14,.5);
-    P.x=q.x;P.z=q.z;P.vx=P.vz=0;P.iframes=Math.max(P.iframes,2);cam.x=P.x;cam.z=P.z;
+    P.x=q.x;P.z=q.z;P.vx=P.vz=0;P.iframes=Math.max(P.iframes,2);cam.x=P.x;cam.z=P.z;if(typeof PM!=='undefined'&&PM)PM.g.position.set(P.x,0,P.z);
+    if(cross){if(isAuth())resetMobs();TPORT.near=true;UI.zone=-1;isleTick(0);if(typeof netPresence==='function')netPresence()}
     ringBurst(P.x,.2,P.z,18,0xc79bff,9,.5);pillar(P.x,P.z,0xc79bff,14,.5);sfx('level');UI.toast('순간이동했습니다');
     UI.refreshHud();return true;
   }catch(e){UI.toast(errKo(e.message));return false}

@@ -37,7 +37,8 @@ const DGSRV={
   meadow:[8,800,1,['holy','ice'],'hp1'],forest:[14,2000,2,['dark','meadow'],'hp1'],ember:[22,3600,3,['fire','thunder'],'hp2'],
   crystal:[30,6000,4,['ice','dark'],'hp2'],storm:[48,18000,5,['thunder','fire'],'hp3'],void:[62,30000,6,['dark','crystal'],'hp3'],
   snow:[72,40000,7,['ice','crystal'],'hp3'],desert:[80,50000,8,['holy','fire'],'hp3'],sky:[90,66000,9,['holy','storm'],'hp3'],
-  abyss:[99,90000,10,['dark','fire'],'hp3']
+  abyss:[99,90000,10,['dark','fire'],'hp3'],
+  coral:[100,120000,10,['dark','fire'],'hp3','abyss'],drake:[100,160000,10,['fire','holy'],'hp3','abyss']
 };
 const LocalAPI=(()=>{
   const KEY='rw_local_db_v1';
@@ -223,10 +224,10 @@ const LocalAPI=(()=>{
     },
     dgEnd(n,t,dg,rank){
       rd();const a=auth(n,t);const r=a.dgRun;if(!r||r.dg!==dg)E('NO_RUN');if(Date.now()-r.ts<10000)E('TOO_FAST');a.dgRun=null;
-      const rk=clamp(rank|0||5,1,5),[,base,zid,els,pot]=DGSRV[dg],zr=dg;
+      const rk=clamp(rank|0||5,1,5),[,base,zid,els,pot,zr0]=DGSRV[dg],zr=zr0||dg;
       const gd=Math.floor(base*[1,.6,.5,.4,.35][rk-1]);a.gold+=gd;const rw=[{t:'gold',n:gd}];
       if(rk===1){
-        if(rnd01()<(zid===10?.01:zid===7||zid===8?.07:.2)){const wt=rnd01()<.5?0:rnd01()<.5?1:2,pb=a.cls+'_'+zid+(wt?'_'+wt:'');give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
+        if(rnd01()<(dg==='coral'||dg==='drake'?.02:zid===10?.01:zid===7||zid===8?.07:.2)){const wt=rnd01()<.5?0:rnd01()<.5?1:2,pb=a.cls+'_'+zid+(wt?'_'+wt:'');give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
         else{const g=rnd01()<.85?2:3,er=els[Math.floor(rnd01()*2)];give(n,'rune',zr,1,g);give(n,'rune',er,2,1);rw.push({t:'rune',base:zr,g,n:1},{t:'rune',base:er,g:1,n:2})}
       }else{
         give(n,'potion',pot,3);rw.push({t:'potion',base:pot,n:3});

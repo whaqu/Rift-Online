@@ -128,7 +128,7 @@ const towerDone=()=>!!(SES&&SES.pf&&(SES.pf.twb||0)>=TOWER_MAX);
 function isleReset(){
   if(ISLE.g){scene.remove(ISLE.g);try{clearGroup(ISLE.g)}catch(e){}}
   for(const n of ISLE.npcs){try{n.label.el.remove()}catch(e){}const i=WORLD.npcs.indexOf(n);if(i>=0)WORLD.npcs.splice(i,1)}
-  for(let i=DGP.length-1;i>=0;i--)if(DGP[i].kind==='isle'){try{DGP[i].label.remove()}catch(e){}DGP.splice(i,1)}
+  for(let i=DGP.length-1;i>=0;i--)if(DGP[i].isle){try{DGP[i].label.remove()}catch(e){}DGP.splice(i,1)}
   Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,beam:null,ponds:[],wisps:[],pulse:[],npcs:[],cull:null});
 }
 
@@ -143,6 +143,14 @@ function isleGroundMat(){
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;');
   };
   return m;
+}
+function plazaTex(){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),R=mulberry(11);
+  g.fillStyle='#d9ccb0';g.fillRect(0,0,512,512);
+  for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=R(),o=j%2?16:0;g.fillStyle='rgb('+(205+v*30|0)+','+(190+v*30|0)+','+(158+v*28|0)+')';g.fillRect(i*32+o+1,j*32+1,30,30);g.strokeStyle='rgba(90,70,40,.35)';g.strokeRect(i*32+o+1,j*32+1,30,30)}
+  const cx=256,cy=256;g.fillStyle='#2aa8b8';for(let k=0;k<8;k++){const a=k*Math.PI/4;g.beginPath();g.moveTo(cx+Math.cos(a)*236,cy+Math.sin(a)*236);g.lineTo(cx+Math.cos(a+.18)*70,cy+Math.sin(a+.18)*70);g.lineTo(cx+Math.cos(a-.18)*70,cy+Math.sin(a-.18)*70);g.fill()}
+  g.strokeStyle='#e0603f';g.lineWidth=10;g.beginPath();g.arc(cx,cy,242,0,Math.PI*2);g.stroke();g.beginPath();g.arc(cx,cy,64,0,Math.PI*2);g.stroke();
+  const t=new THREE.CanvasTexture(c);return t;
 }
 function plankTex(){
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),R=mulberry(5);
@@ -188,7 +196,7 @@ function isleBuild(){
   const spot=(zid,rad,minN,maxN)=>{const zn=ISLE_ZONES[zid-11];
     for(let t=0;t<30;t++){const lx=(R()*2-1)*ISLE.a*1.08,lz=zn.s1-30+R()*(zn.s0-zn.s1+60);
       if(zoneOf(lx,lz)!==zid||onPathL(lx,lz))continue;const n=isleN(lx,lz);if(n>(maxN||.9)||n<(minN||0))continue;
-      const x=X+lx,z=Z+lz;if(isleTownD(x,z)<30)continue;if(blocked(x,z,rad))continue;return{x,z,lx,lz}}
+      const x=X+lx,z=Z+lz;if(isleTownD(x,z)<56)continue;if(blocked(x,z,rad))continue;return{x,z,lx,lz}}
     return null};
   const placeIn=(zid,n,rad,fn,minN,maxN)=>{let k=0;for(let i=0;i<n;i++){const s=spot(zid,rad,minN,maxN);if(!s)continue;fn(k,s.x,s.z,s);k++}return k};
   const pulse=(x,y,z,col,sz,op)=>{const g=glow(col,sz,op);g.position.set(x,y,z);G0.add(g);ISLE.pulse.push({s:g,b:op,ph:R()*6});return g};
@@ -226,9 +234,9 @@ function isleBuild(){
 
   /* ---- 등대 마을: wooden deck, clam-shell fountain, lighthouse, tiki stalls, a pier ---- */
   try{
-    const deck=new THREE.Mesh(new THREE.CircleGeometry(19,48),new THREE.MeshStandardMaterial({map:plankTex(),roughness:.85}));deck.rotation.x=-Math.PI/2;deck.position.set(TX,.06,TZ);deck.receiveShadow=true;G0.add(deck);
+    const deck=new THREE.Mesh(new THREE.CircleGeometry(19,48),new THREE.MeshStandardMaterial({map:plazaTex(),roughness:.9}));deck.rotation.x=-Math.PI/2;deck.position.set(TX,.06,TZ);deck.receiveShadow=true;G0.add(deck);
     const rimR=new THREE.Mesh(new THREE.RingGeometry(19,19.9,48),new THREE.MeshStandardMaterial({color:0x6a4a2e,roughness:.9}));rimR.rotation.x=-Math.PI/2;rimR.position.set(TX,.08,TZ);G0.add(rimR);
-    const safe=new THREE.Mesh(new THREE.RingGeometry(21.85,22.05,64),flatMat(0x5ef0d8,.35));safe.rotation.x=-Math.PI/2;safe.position.set(TX,.09,TZ);G0.add(safe);
+    const safe=new THREE.Mesh(new THREE.RingGeometry(45.7,46,96),flatMat(0x5ef0d8,.35));safe.rotation.x=-Math.PI/2;safe.position.set(TX,.09,TZ);G0.add(safe);
     const town=grp(TX,0,TZ,G0),wood=M(0x7a5434),rope=M(0xd8c090),stone=M(0xd8ccb0,{roughness:.9}),pearl=EM(0xfff0f6,1.2),water=M(0x5ee0ff,{emissive:0x2aa0c0,emissiveIntensity:.5,transparent:true,opacity:.85});
     /* clam-shell fountain with a glowing pearl */
     CY(3,3.3,.8,stone,0,.4,0,town,18);CY(2.5,2.5,.5,water,0,.8,0,town,18);
@@ -271,12 +279,28 @@ function isleBuild(){
     {const lx=-12,z0=TZ+20,len=150,pk=M(0x8a6440);const p=mesh(new THREE.BoxGeometry(3.2,.25,len),M(0x9a7450,{roughness:.9}),X+ISLE.T.x+lx,.25,z0+len/2,G0);p.receiveShadow=true;
       const pl=im(new THREE.CylinderGeometry(.16,.18,2.6,6),pk,Math.floor(len/6)*2);let k=0;for(let i=0;i<Math.floor(len/6);i++)for(const s of[-1.5,1.5])instSet(pl,k++,X+ISLE.T.x+lx+s,-1.05,z0+i*6+3,1,1,1,0);done(pl,k);
       for(const[bx,bz,ry,c]of[[lx-6,145,.3,0xd8453a],[lx+6,175,-.4,0x2aa8c8]]){const g=grp(X+ISLE.T.x+bx,-.05,TZ+bz,G0);g.rotation.y=ry;const h=mesh(new THREE.SphereGeometry(1.6,12,6,0,TAU,Math.PI/2,Math.PI/2),M(c,{side:THREE.DoubleSide}),0,.5,0,g);h.scale.set(.75,.55,1.9);BX(.08,3.6,.08,M(0x6a4a2e),0,2,0,g);const sail=BX(.04,2.6,1.6,M(0xfff4e0,{side:THREE.DoubleSide}),0,2.3,.85,g);sail.rotation.x=.05;ISLE.anim=ISLE.anim||[];ISLE.anim.push({g,ph:R()*6,y:-.05})}}
-    /* stilt huts and palms just outside the deck */
-    {const hut=(a,r)=>{const x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r,g=grp(x,0,z,G0);g.rotation.y=-a+Math.PI/2;
-        for(const sx of[-1.6,1.6])for(const sz of[-1.6,1.6])CY(.12,.14,1.6,M(0x8a6a44),sx,.8,sz,g,5);
-        BX(3.8,.2,3.8,M(0x9a7450),0,1.65,0,g);BX(3.2,2,3.2,M(0xe0c89a),0,2.75,0,g);BX(1,1.3,.1,M(0x5a3a22),0,2.4,1.61,g);
-        for(const s of[-1,1])BX(.6,.6,.08,EM(0xffd27a,.8),s*1.0,2.9,1.62,g);const roof=CN(3.2,2.2,thatch,0,4.85,0,g,4);roof.rotation.y=Math.PI/4;addObst(x,z,2.7)};
-      [[.6,30],[2.5,31],[3.7,30],[5.6,32]].forEach(h=>hut(h[0]*1,h[1]))}
+    /* harbour houses: whitewashed cottages with coral / teal / sand roofs, shutters, flower boxes, a lantern at every door */
+    {const roofC=[0xd8553f,0x2a9ab0,0xe0a24a,0x8a5ac8,0x3aa878],shutC=[0x2a7a9a,0xc8483a,0x3a9a6a,0xd88a2a];
+      const house=(a,r,v,sc)=>{const x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;if(blocked(x,z,3.4))return;const g=grp(x,0,z,G0);g.rotation.y=-a-Math.PI/2;g.scale.setScalar(sc||1);
+        const wall=M(0xf2ead8,{roughness:.9}),roof=M(roofC[v%5],{roughness:.75}),beam=M(0x6a4a2e),stone=M(0x9a9488,{roughness:1}),shut=M(shutC[v%4]);
+        BX(6,.5,5,stone,0,.25,0,g);BX(5.4,3,4.4,wall,0,2,0,g);
+        for(const sx of[-2.7,2.7])BX(.28,3.05,.28,beam,sx,2,2.2,g);
+        const gw=new THREE.Mesh(prismGeo(4.3,1.5,5.4),wall);gw.position.set(0,3.5,0);g.add(gw);
+        const rf=new THREE.Mesh(prismGeo(4.9,2.1,6.4),roof);rf.position.set(0,3.4,0);g.add(rf);rf.castShadow=true;
+        BX(1.1,2.1,.14,M(0x5a3a22),0,1.55,2.25,g);SP(.07,M(0xe8b73a,{metalness:.6}),.36,1.5,2.34,g,6,5);BX(1.5,.16,.5,stone,0,.55,2.5,g);
+        for(const sx of[-1.7,1.7]){BX(.95,.9,.1,EM(0xffd27a,.8),sx,2.4,2.24,g);BX(.2,1.05,.12,shut,sx-.62,2.4,2.27,g);BX(.2,1.05,.12,shut,sx+.62,2.4,2.27,g);
+          BX(1.05,.26,.34,M(0x6a4428),sx,1.8,2.4,g);for(let i=0;i<4;i++)SP(.1,EM([0xff7aa8,0xffd24a,0xffffff,0xb48aff][(i+v)%4],.3),sx-.36+i*.24,2.0,2.45,g,6,5)}
+        BX(.7,1.6,.7,stone,1.7,4.9,-1,g);
+        const lan=SP(.16,EM(0xffb04a,1.5),1.0,2.75,2.4,g,6,5);if(v%2===0){const gl=glow(0xffa040,2.4,.5);gl.position.set(x+Math.sin(g.rotation.y)*2.4+1,2.8,z);G0.add(gl)}
+        addObst(x,z,3.4*(sc||1))};
+      const cfg=[[.55,34,0],[1.0,36,1],[1.4,33,2],[2.2,35,3],[2.65,33,4],[3.45,35,0],[3.95,34,1],[4.55,33,2],[5.1,35,3],[5.7,34,4],[.2,40,2],[1.9,41,0],[2.95,40,3],[4.2,41,1],[5.45,41,4]];
+      for(const[a,r,v]of cfg)house(a,r,v,.95+(v%3)*.05);
+      /* flower beds and benches along the plaza edge, stone lamp posts at the four ways out */
+      for(let i=0;i<10;i++){const a=i/10*TAU+.15;if(Math.abs(Math.sin(a))<.2||Math.abs(Math.cos(a))<.2)continue;const x=Math.cos(a)*14.4,z=Math.sin(a)*14.4,g=grp(TX+x,0,TZ+z,G0);g.rotation.y=-a;
+        BX(2.4,.45,1,M(0x6a4a2e),0,.25,0,g);for(let j=0;j<5;j++)SP(.17,EM([0xff7aa8,0xffd24a,0xffffff,0xb48aff,0x7ae8ff][j],.4),-.9+j*.45,.62,0,g,6,5);addObst(TX+x,TZ+z,1.1)}
+      for(const[x,z]of[[0,-17.5],[0,17.5],[-17.5,0],[17.5,0]]){const g=grp(TX+x,0,TZ+z,G0);CY(.12,.16,3.6,M(0x3a3a44,{metalness:.4}),0,1.8,0,g,6);SP(.34,EM(0xfff0b0,1.5),0,3.8,0,g,8,6);const gl=glow(0xffe8a0,5,.5);gl.position.set(TX+x,3.8,TZ+z);G0.add(gl);addObst(TX+x,TZ+z,.3)}}
+    /* palms and a few clam-shaped boulders right outside the houses */
+    {const rk=M(0xc8bca0,{roughness:1});for(let i=0;i<14;i++){const a=i/14*TAU+.2,r=48+(i%3)*3,x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;if(blocked(x,z,2)||Math.abs(Math.cos(a))<.1)continue;const s=1.2+(i%4)*.35;const m=mesh(new THREE.DodecahedronGeometry(s,0),rk,x,s*.35,z,G0);m.scale.y=.7;addObst(x,z,s)}}
   }catch(e){console.error('isle town',e)}
   /* return portal (an arch of coral and shells), registered like a dungeon portal so E / the use button opens it */
   try{const px=TX,pz=TZ-15,g=grp(px,0,pz,G0),c1=M(0xff7ab8,{emissive:0xff4a9a,emissiveIntensity:.3}),c2=M(0xffb04a,{emissive:0xff8a2a,emissiveIntensity:.25});
@@ -288,8 +312,15 @@ function isleBuild(){
     const fl=new THREE.Mesh(new THREE.RingGeometry(2,2.3,32),new THREE.MeshBasicMaterial({color:0x5ef0d8}));fl.rotation.x=-Math.PI/2;fl.position.set(px,.1,pz);G0.add(fl);
     const halo=glow(0x5ef0d8,7,.45);halo.position.set(px,2.6,pz);G0.add(halo);
     for(const s of[-1,1])addObst(px+s*2.4,pz,.7).solid=true;
-    const e={kind:'isle',name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={g,swirl,halo,disc}}
+    const e={kind:'isle',isle:true,name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={g,swirl,halo,disc}}
   catch(e){console.error('isle portal',e)}
+  /* dungeon entrances on the island: a sea cave on the coral coast, a dragon nest at the foot of the volcano */
+  try{
+    const spots=ISLE_DG;
+    for(const id of['coral','drake']){const[lx,lz]=spots[id];let x=X+lx,z=Z+lz;
+      for(let i=0;i<40&&blocked(x,z,6);i++){x+=(i%2?1:-1)*(2+i*.6);z+=1.5}
+      const face=id==='coral'?Math.PI*.75:0,e=dgMakePortal(id,{x,z},G0,face);if(e)e.isle=true}
+  }catch(e){console.error('isle dungeons',e)}
   /* the path north through all five zones */
   try{const len=ISLE.T.z+300,geo=new THREE.PlaneGeometry(4.6,len);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;if(uv&&uv.count){for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/9)}
     const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:pathTexture(),transparent:true,roughness:1,depthWrite:false}));m.position.set(X,.03,Z+ISLE.T.z-19-len/2+19);m.receiveShadow=true;m.renderOrder=-1;G0.add(m)}catch(e){}
@@ -468,4 +499,28 @@ function towerConquered(){
   UI.feedText('리프트 탑 정복! 탑의 입구가 두 번째 섬으로 가는 포탈이 되었습니다','#5ef0d8');
   UI.toast('리프트 탑 '+TOWER_MAX+'층 정복! 마을 북쪽 포탈에서 두 번째 섬으로 건너갈 수 있습니다',5000);
   sfx('level');setTimeout(()=>{if(TPORT.obj){pillar(TPORT.x,TPORT.z,0x5ef0d8,18,1.2);shockRing(TPORT.x,TPORT.z,8,0x5ef0d8,.8)}},400);
+}
+
+/* ---------- the island as a map (teleport scroll + world map): zones, town, dungeon entrances ---------- */
+function isleMapXf(c){const W=c.width,S=1300,sc=(W-28)/S;return{W,sc,mx:x=>W/2+(x-ISLE.x)*sc,mz:z=>W/2+(z-ISLE.z)*sc,wx:px=>ISLE.x+(px-W/2)/sc,wz:py=>ISLE.z+(py-W/2)/sc}}
+function isleDgList(){return Object.keys(ISLE_DG).map(id=>{const p=DGP.find(q=>q.dg===id&&q.isle);return{id,x:p?p.x:ISLE.x+ISLE_DG[id][0],z:p?p.z:ISLE.z+ISLE_DG[id][1]}})}
+function drawIsleBigMap(c,rowsEl){
+  const g=c&&c.getContext&&c.getContext('2d');if(!g)return;
+  if(!ISLE.mini)isleMiniBuild();
+  const f=isleMapXf(c),W=f.W;
+  g.fillStyle='#0c3a5a';g.fillRect(0,0,W,W);
+  if(ISLE.mini)try{g.imageSmoothingEnabled=false;g.drawImage(ISLE.mini.c,14,14,W-28,W-28)}catch(e){}
+  g.textAlign='center';
+  const lab=(t,x,y,col,fs)=>{g.font='bold '+(fs||13)+'px sans-serif';g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)};
+  ISLE_ZONES.forEach(z=>{const lz=(z.s0+z.s1)/2-(z.id===11?60:0);lab(z.name,f.mx(ISLE.x+(z.id%2?-150:150)),f.mz(ISLE.z+lz),'#fff',13);lab('Lv.'+zoneRec(z),f.mx(ISLE.x+(z.id%2?-150:150)),f.mz(ISLE.z+lz)+14,'#ddd',11)});
+  lab('등대 마을',f.mx(isleTX()),f.mz(isleTZ())+4,'#fff',14);
+  const rows=[];
+  for(const d of isleDgList()){const def=DGDEF[d.id],x=f.mx(d.x),y=f.mz(d.z);
+    g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.arc(x,y,13,0,TAU);g.fill();g.fillStyle='#'+('000000'+def.ring.toString(16)).slice(-6);g.beginPath();g.arc(x,y,9,0,TAU);g.fill();g.fillStyle='#10131b';g.beginPath();g.arc(x,y,4.5,0,TAU);g.fill();
+    lab(def.name,x,y-18,'#ffe9a0',13);
+    const on=typeof GUIDE!=='undefined'&&GUIDE.id===d.id;
+    if(on){g.strokeStyle='#ffd24a';g.lineWidth=3;g.beginPath();g.arc(x,y,18,0,TAU);g.stroke()}
+    rows.push('<div data-a="guide" data-v="'+d.id+'" style="cursor:pointer;margin:4px 0;padding:5px 8px;border-radius:8px;border:1px solid '+(on?'#ffd24a':'#3a3f52')+'"><b style="color:#ffe9a0">'+def.name+'</b> '+(on?'<b style="color:#6bffb0">[안내 중 · 다시 누르면 취소]</b>':'<span style="opacity:.7">[눌러서 안내]</span>')+' — 권장 Lv.'+def.need+' 이상</div>')}
+  if(rowsEl)rowsEl.innerHTML=rows.join('')+'<div style="opacity:.7;margin-top:4px">두 번째 섬의 던전 입구입니다 · 동굴 입구에서 E로 입장</div>';
+  return f;
 }

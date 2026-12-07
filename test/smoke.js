@@ -954,7 +954,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   { // b69: level 100, hidden level for everyone, angel runes, tower 75, the second island
     await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close&&g.UI.close();const K='rw_local_db_v1',dbm=f=>{const d=JSON.parse(localStorage.getItem(K));f(d.acc[g.SES.name],d);localStorage.setItem(K,JSON.stringify(d))};
     const er=async f=>{try{await f();return''}catch(e){return e.message}};
-    T(g.LV_CAP===100&&g.MAXLV===99&&g.HLV_MAX===100&&g.hlvNeed(0)===50000&&g.hlvNeed(49)===50000&&g.hlvNeed(50)===100000,'level 100, hidden level costs');
+    T(g.LV_CAP===100&&g.MAXLV===99&&g.HLV_MAX===100&&g.hlvNeed(0)===300000&&g.hlvNeed(49)===300000&&g.hlvNeed(50)===500000,'level 100, hidden level costs');
     dbm(a=>{a.level=99;a.xp=g.xpNeed(99)-5;a.hidden=null;a.hiddenOn=false;a.hlv=0;a.hxp=0;a.tokens=80;a.ts=Date.now();a.gold=1e7});
     await g.API.call('claim',[{z:9,ml:99,n:30,e:true}]);T(g.SES.pf.level===100&&g.SES.pf.xp===0,'Lv.100 reached and capped');
     dbm(a=>{a.tokens=80;a.ts=Date.now()});await g.API.call('claim',[{z:9,ml:99,n:30,e:true}]);T((g.SES.pf.hxp||0)>0||(g.SES.pf.hlv||0)>0,'Lv.100 XP fills the hidden level without a hidden class');
@@ -975,7 +975,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     dbm(a=>{a.tower.best=10;a.tokens=80;a.ts=Date.now()});const cl=await g.API.call('claim',[{z:15,ml:130,n:10}]);T(cl.xp<c10.xp,'island claims need the tower');dbm(a=>{a.tower.best=75});await g.API.call('claim',[]);
     /* island shape and zones */
     const I=g.ISLE,TX=I.x+I.T.x,TZ=I.z+I.T.z;
-    T(g.zoneAt(TX,TZ).id===0&&g.inTown(TX,TZ)&&!g.inTown(TX,TZ-40),'harbour town is the safe zone');
+    T(g.zoneAt(TX,TZ).id===0&&g.inTown(TX,TZ)&&!g.inTown(TX,TZ-60),'harbour town is the safe zone');
     T([200,80,-80,-240,-380].map(lz=>g.zoneAt(I.x,I.z+lz).id).join()==='11,12,13,14,15','five island zones north of the town');
     T(g.isleN(0,I.T.z+30)<.9&&g.isleN(0,560)>1&&g.isleN(380,0)>1&&g.isleN(250,0)<1,'the island is not a circle and ends at the sea');
     {const e={x:I.x+900,z:I.z+40};g.isleClamp(e);T(g.isleN(e.x-I.x,e.z-I.z)<=I.LIM+1e-9,'nobody walks into the sea')}

@@ -11,25 +11,28 @@ function dgPortalPos(def){
   }
   return{x:Math.cos(def.pa)*def.pr,z:Math.sin(def.pa)*def.pr};
 }
+/* one cave-mouth portal (world: around the main town; island: placed by isleBuild) */
+function dgMakePortal(id,pos,parent,face){
+const def=DGDEF[id],g=grp(pos.x,0,pos.z,parent||worldG);g.rotation.y=face==null?Math.atan2(-pos.x,-pos.z):face;
+  const rock=M(def.rock||(id==='meadow'?0x6e6a5a:id==='crystal'?0x4e4a6e:0x56606e)),dark=M(0x1a1a22);
+  // cave mouth: a horseshoe of boulders around a dark opening, glowing rim + inner glow
+  BX(8,.3,4,M(0x5a5648),0,.1,.6,g);
+  const rocks=[[-3.6,0,1.9,3.4],[-3,0,-.2,3.8],[-1.7,0,-1.2,4.6],[0,0,-1.8,5.2],[1.7,0,-1.2,4.6],[3,0,-.2,3.8],[3.6,0,1.9,3.4],[-2.2,3.6,-1,2.4],[0,4.6,-1.4,2.8],[2.2,3.6,-1,2.4]];
+  for(const[x,y,z,sc]of rocks){const r=mesh(new THREE.DodecahedronGeometry(sc*.55,0),rock,x,y+sc*.42,z,g);r.scale.set(1,.9+((x*7|0)%3)*.12,1);r.rotation.y=x}
+  {const th=g.rotation.y,c=Math.cos(th),sn=Math.sin(th);for(const[x,y,z,sc]of rocks)if(y===0)addObst(pos.x+x*c+z*sn,pos.z-x*sn+z*c,sc*.5)}   // boulders block movement
+  const hole=mesh(new THREE.CircleGeometry(1.9,20),dark,0,1.9,.15,g,false);hole.scale.set(1,1.15,1);
+  const ring=mesh(new THREE.TorusGeometry(2.05,.16,6,24),EM(def.ring,1.7),0,1.9,.2,g,false);ring.scale.set(1,1.15,1);
+  const disc=mesh(new THREE.CircleGeometry(1.7,20),new THREE.MeshBasicMaterial({color:def.ring,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),0,1.9,.3,g,false);disc.scale.set(1,1.15,1);
+  for(const sx of[-1,1]){const t=glow(def.ring,2.2,.6);t.position.set(sx*2.5,2.6,1.2);g.add(t)}
+  const gl=glow(def.ring,5,.35);gl.position.set(0,1.9,.8);g.add(gl);
+  const e={kind:'portal',dg:id,name:def.name+' 입장',x:pos.x,z:pos.z,g,ring,disc,label:makeLabel(def.name,'st')};if(def.isle)e.isle=true;DGP.push(e);return e;
+
+}
 function dgBuildPortals(){
   try{
     for(const p of DGP){if(p.g&&p.g.parent)p.g.parent.remove(p.g);if(p.label&&p.label.remove)p.label.remove()}
     DGP.length=0;
-    for(const id of DGK){
-      const def=DGDEF[id],pos=dgPortalPos(def),g=grp(pos.x,0,pos.z,worldG);g.rotation.y=Math.atan2(-pos.x,-pos.z);
-      const rock=M(def.rock||(id==='meadow'?0x6e6a5a:id==='crystal'?0x4e4a6e:0x56606e)),dark=M(0x1a1a22);
-      // cave mouth: a horseshoe of boulders around a dark opening, glowing rim + inner glow
-      BX(8,.3,4,M(0x5a5648),0,.1,.6,g);
-      const rocks=[[-3.6,0,1.9,3.4],[-3,0,-.2,3.8],[-1.7,0,-1.2,4.6],[0,0,-1.8,5.2],[1.7,0,-1.2,4.6],[3,0,-.2,3.8],[3.6,0,1.9,3.4],[-2.2,3.6,-1,2.4],[0,4.6,-1.4,2.8],[2.2,3.6,-1,2.4]];
-      for(const[x,y,z,sc]of rocks){const r=mesh(new THREE.DodecahedronGeometry(sc*.55,0),rock,x,y+sc*.42,z,g);r.scale.set(1,.9+((x*7|0)%3)*.12,1);r.rotation.y=x}
-      {const th=g.rotation.y,c=Math.cos(th),sn=Math.sin(th);for(const[x,y,z,sc]of rocks)if(y===0)addObst(pos.x+x*c+z*sn,pos.z-x*sn+z*c,sc*.5)}   // boulders block movement
-      const hole=mesh(new THREE.CircleGeometry(1.9,20),dark,0,1.9,.15,g,false);hole.scale.set(1,1.15,1);
-      const ring=mesh(new THREE.TorusGeometry(2.05,.16,6,24),EM(def.ring,1.7),0,1.9,.2,g,false);ring.scale.set(1,1.15,1);
-      const disc=mesh(new THREE.CircleGeometry(1.7,20),new THREE.MeshBasicMaterial({color:def.ring,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}),0,1.9,.3,g,false);disc.scale.set(1,1.15,1);
-      for(const sx of[-1,1]){const t=glow(def.ring,2.2,.6);t.position.set(sx*2.5,2.6,1.2);g.add(t)}
-      const gl=glow(def.ring,5,.35);gl.position.set(0,1.9,.8);g.add(gl);
-      DGP.push({kind:'portal',dg:id,name:def.name+' 입장',x:pos.x,z:pos.z,g,ring,disc,label:makeLabel(def.name,'st')});
-    }
+    for(const id of DGK){if(DGDEF[id].isle)continue;dgMakePortal(id,dgPortalPos(DGDEF[id]))}
     // town map signboard
     {const g=grp(-1.5,0,-10,worldG);g.rotation.y=0;g.scale.setScalar(.7);const wood=M(0x6b4a2b);
       for(const sx of[-1.6,1.6])CY(.14,.16,3.2,wood,sx,1.6,0,g,6);
@@ -298,7 +301,7 @@ function dgLeave(msg){
   if(DG.arena)DG.arena.g.visible=false;worldG.visible=true;DG.atmo=null;if(DG.lamp&&DG.lamp.parent)scene.remove(DG.lamp);
   resetMobs();skReset();P.dashT=0;P.dashHit=null;   /* a leap / skill still running (frozen by the result page) would fly back to arena coords -> clamped to the world edge */
   const pt=DGP.find(p=>p.dg===id);
-  if(pt){const l=Math.hypot(pt.x,pt.z)||1;P.x=pt.x-pt.x/l*4.5;P.z=pt.z-pt.z/l*4.5}else{P.x=SPAWN.x;P.z=SPAWN.z}
+  if(pt&&pt.isle){const dx=isleTX()-pt.x,dz=isleTZ()-pt.z,l=Math.hypot(dx,dz)||1;P.x=pt.x+dx/l*5.5;P.z=pt.z+dz/l*5.5}else if(pt){const l=Math.hypot(pt.x,pt.z)||1;P.x=pt.x-pt.x/l*4.5;P.z=pt.z-pt.z/l*4.5}else{P.x=SPAWN.x;P.z=SPAWN.z}
   P.vx=P.vz=0;P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);cam.x=P.x;cam.z=P.z;
   const mini=$('mini');if(mini&&mini.style)mini.style.display='';
   UI.zone=-1;dgHud(false);
@@ -551,7 +554,7 @@ function dgUpdate(dt){
   guideUpdate(dt);
   if(DGP.length&&!DG.on){
     for(const p of DGP){
-      if((p.kind==='isle')!==ISLE.on){if(p.label.el&&p.label.el.style.display!=='none')p.label.el.style.display='none';continue}   // portals of the other world
+      if(!!p.isle!==ISLE.on){if(p.label.el&&p.label.el.style.display!=='none')p.label.el.style.display='none';continue}   // portals of the other world
       const near=d2(p.x,p.z,P.x,P.z)<70*70;
       if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z);if(p.kind==='portal'&&p.label.el){const tx=DGDEF[p.dg].name+(BOARD.dg===p.dg?' ★경험치 x'+XP_BOOST.mult:'');if(p._tx!==tx){p._tx=tx;p.label.el.textContent=tx}}}else if(p.label.el)p.label.el.style.display='none';
     }
@@ -670,6 +673,15 @@ function openMap(){
 }
 function drawBigMap(){
   const c=$('bigmap'),g=c&&c.getContext&&c.getContext('2d');if(!g)return;
+  const wantIsle=UI.modal==='텔레포트'?!!TPW:onIsle(P.x);
+  if(wantIsle&&typeof drawIsleBigMap==='function'){
+    const f=drawIsleBigMap(c,$('mapl'));if(!f)return;
+    c.onclick=ev=>{const r=c.getBoundingClientRect(),mx=(ev.clientX-r.left)*f.W/r.width,my=(ev.clientY-r.top)*f.W/r.height;
+      if(UI.modal==='텔레포트'){teleportTo(f.wx(mx),f.wz(my));return}
+      let best=null,bd=34;for(const d of isleDgList()){const q=Math.hypot(f.mx(d.x)-mx,f.mz(d.z)-my);if(q<bd){bd=q;best=d}}if(best)UI.act('guide',best.id)};
+    if(onIsle(P.x)){g.fillStyle='#ffd24a';g.beginPath();g.arc(f.mx(P.x),f.mz(P.z),7,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+    return;
+  }
   const W=c.width,cx=W/2,sc=(W/2-14)/WORLD_R,px=x=>cx+x*sc,pz=z=>cx+z*sc;
   const cols=['#8c8678','#5fa84a','#4a4f58','#7a4a38','#4a4a8a','#5a6678','#3a2a52','#cfe0ee','#c8a468','#d8d4e8','#3a1430'];
   g.fillStyle='#0c0f16';g.fillRect(0,0,W,W);
