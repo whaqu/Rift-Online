@@ -550,7 +550,7 @@ function buildWorld(){
   }catch(e){console.error('deco2',e)}
   /* far mountains */
   {const N=130,mt=instMesh(new THREE.ConeGeometry(1,1,6),M(0xffffff),N);mt.castShadow=false;for(let i=0;i<N;i++){const a=i/N*TAU,r=WORLD_R+9+R()*5,s=10+R()*14;instSet(mt,i,Math.cos(a)*r,s*.5,Math.sin(a)*r,s,s*(1.3+R()*1.2),s,R()*6,0x1c2036)}instDone(mt)}
-  dgBuildPortals();balFinish();if(typeof isleReset==='function')isleReset();   // portals first, so balance mode merges and culls them with the rest
+  dgBuildPortals();balFinish(worldG);if(typeof isleReset==='function')isleReset();   // portals first, so balance mode merges and culls them with the rest
 }
 
 const ATMO=[
@@ -581,6 +581,7 @@ function updateAtmo(dt,zi){
 }
 function updateWorldFx(dt,t){
   GRASS_U.uTime.value=t;
+  if(ISLE.on)return;   // on the island the first world is hidden: nothing of it is animated
   if(WORLD.emblem)WORLD.emblem.rotation.z=t*.05;
   for(const w of WORLD.wisps){w.s.position.set(w.x+Math.sin(t*.6+w.ph)*1.2,1.3+Math.sin(t*1.3+w.ph)*.5,w.z+Math.cos(t*.5+w.ph)*1.2);w.s.material.opacity=.4+Math.sin(t*2+w.ph)*.2}
   for(const p of WORLD.pulse)p.s.material.opacity=p.b*(.75+.25*Math.sin(t*2.2+p.ph));

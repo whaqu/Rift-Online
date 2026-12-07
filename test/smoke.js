@@ -994,6 +994,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     g.P.x=I.x;g.P.z=I.z-240;g.P.iframes=999;step(80,.05);T(g.MOBS.some(m=>!m.dead&&m.zid===14&&['moonstag','lakewitch'].includes(m.type)),'moon lake spawns its own monsters');
     T(g.MOBS.every(m=>m.dead||g.isleN(m.x-I.x,m.z-I.z)<.97),'island monsters stay on land');
     g.P.dead=true;g.respawn();T(g.isleTownD(g.P.x,g.P.z)<7,'dying on the island brings you back to the harbour');
+    step(2,.05);{const mainNpc=g.WORLD.npcs.find(n=>!n.isle);T(mainNpc.label.el.style.display==='none'&&g.ISLE.on,'first-world labels stay off on the island')}
     g.isleMenu();T(g.UI.modal==='리프트 귀환문','return arch window');g.UI.handlers.isback();await sleep(120);step(3);
     T(!g.onIsle(g.P.x)&&g.worldG.visible&&!g.ISLE.g.visible,'back to the village');
     g.save.treeQ=g.save.treeQ?0:1;g.buildWorld();T(!g.ISLE.g&&!g.WORLD.npcs.some(n=>n.isle),'rebuilding the world drops the island until needed');g.save.treeQ=g.save.treeQ?0:1;g.buildWorld();

@@ -38,44 +38,41 @@ function applyGfxMode(){
   if(on)balApply(BQ.lv);else{BAL.rd=70;GRASS_U.uFade.value.set(1e5,1e5+1)}
   try{resize()}catch(e){}
 }
-/* called at the end of buildWorld */
-function balFinish(){
-  WORLD.cull=null;
-  if(!balOn())return;
-  worldG.updateMatrixWorld(true);
+/* called at the end of buildWorld (root = worldG) and of isleBuild (root = the island group); returns the cull list */
+function balFinish(root,keep){
+  root=root||worldG;const main=root===worldG;if(main)WORLD.cull=null;
+  if(!balOn())return null;
+  root.updateMatrixWorld(true);
   for(const n of WORLD.npcs)n.model.g.traverse(c=>{if(c.isMesh)c.castShadow=false});   // vendor NPCs keep their model, only the shadow pass skips them
   renderer.shadowMap.needsUpdate=true;
-  balSplitGround();
-  balMergeStatic();
-  balChunkify();
-  balBuildCull();
+  balSplitGround(root);
+  balMergeStatic(root,keep);
+  balChunkify(root);
+  const L=balBuildCull(root);if(main)WORLD.cull=L;return L;
 }
-/* the ground is one 48k-vertex mesh; split its triangles into 60-unit tiles (same vertices, colours and triangles) so far tiles can be culled */
-function balSplitGround(){
-  const gm=worldG.children.find(o=>o.isMesh&&!o.isInstancedMesh&&o.geometry.index&&o.geometry.attributes.color&&o.geometry.attributes.position.count>40000);
+/* the ground is one big mesh; split its triangles into 60-unit tiles (same vertices, attributes and triangles) so far tiles can be culled */
+function balSplitGround(root){
+  let gm=null;for(const o of root.children)if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.index&&o.geometry.attributes&&o.geometry.attributes.color&&o.geometry.attributes.position.count>20000&&(!gm||o.geometry.attributes.position.count>gm.geometry.attributes.position.count))gm=o;
   if(!gm)return;
-  const g=gm.geometry,P=g.attributes.position.array,I=g.index.array,T=60,tiles=new Map();
-  const size=(WORLD_R+14)*2;
+  const g=gm.geometry,P=g.attributes.position.array,I=g.index.array,T=60,tiles=new Map(),OFF=1e5;
   for(let t=0;t<I.length;t+=3){
     const a=I[t],b=I[t+1],c=I[t+2],x=(P[a*3]+P[b*3]+P[c*3])/3,z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;
-    const k=Math.floor((x+size/2)/T)+','+Math.floor((z+size/2)/T);
+    const k=Math.floor((x+OFF)/T)+','+Math.floor((z+OFF)/T);
     let L=tiles.get(k);if(!L){L=[];tiles.set(k,L)}L.push(a,b,c);
   }
-  const N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color;
+  const names=Object.keys(g.attributes);
   for(const L of tiles.values()){
     const remap=new Map(),vs=[];
     const idx=new Uint32Array(L.length);
     for(let q=0;q<L.length;q++){let v=remap.get(L[q]);if(v===undefined){v=vs.length;remap.set(L[q],v);vs.push(L[q])}idx[q]=v}
     const tg=new THREE.BufferGeometry(),n=vs.length;
-    const pp=new Float32Array(n*3),nn=new Float32Array(n*3),uu=new Float32Array(n*2),cc=new Float32Array(n*3);
-    vs.forEach((v,i)=>{pp.set(P.subarray(v*3,v*3+3),i*3);nn.set(N.array.subarray(v*3,v*3+3),i*3);uu.set(U.array.subarray(v*2,v*2+2),i*2);cc.set(C.array.subarray(v*3,v*3+3),i*3)});
-    tg.setAttribute('position',new THREE.BufferAttribute(pp,3));tg.setAttribute('normal',new THREE.BufferAttribute(nn,3));
-    tg.setAttribute('uv',new THREE.BufferAttribute(uu,2));tg.setAttribute('color',new THREE.BufferAttribute(cc,3));
+    for(const nm of names){const A=g.attributes[nm],sz=A.itemSize,src=A.array,out=new Float32Array(n*sz);
+      vs.forEach((v,i)=>out.set(src.subarray(v*sz,v*sz+sz),i*sz));tg.setAttribute(nm,new THREE.BufferAttribute(out,sz))}
     tg.setIndex(new THREE.BufferAttribute(idx,1));tg.computeBoundingSphere();tg.computeBoundingBox();
     const tm=new THREE.Mesh(tg,gm.material);tm.receiveShadow=gm.receiveShadow;tm.castShadow=false;
-    worldG.add(tm);
+    root.add(tm);
   }
-  worldG.remove(gm);
+  root.remove(gm);
 }
 /* concatenate non-indexed geometries into one (position, normal, uv, colour; missing attributes are filled) */
 function balConcat(geos){
@@ -101,10 +98,10 @@ function balConcat(geos){
   return out;
 }
 /* merge static meshes of top-level objects per (cell, material, shadow flags); the merged result replaces them */
-function balMergeStatic(){
-  const npc=new Set(WORLD.npcs.map(n=>n.model.g)),keep=new Set([WORLD.emblem].concat(WORLD.gems||[]));
+function balMergeStatic(root,extra){
+  const npc=new Set(WORLD.npcs.map(n=>n.model.g)),keep=new Set([WORLD.emblem].concat(WORLD.gems||[],extra||[]));
   const buckets=new Map();
-  for(const o of worldG.children.slice()){
+  for(const o of root.children.slice()){
     if(o.isInstancedMesh||o.isSprite||npc.has(o)||keep.has(o))continue;
     if(!(o.isMesh||o.isGroup))continue;
     _balBox.setFromObject(o);if(_balBox.isEmpty())continue;
@@ -122,13 +119,13 @@ function balMergeStatic(){
   for(const b of buckets.values()){
     const mesh=new THREE.Mesh(balConcat(b.geos),b.mat);
     mesh.castShadow=b.cs;mesh.receiveShadow=b.rs;mesh.frustumCulled=false;mesh.renderOrder=b.ro;
-    worldG.add(mesh);
+    root.add(mesh);
   }
 }
 /* split every instanced mesh of the world into cell-sized chunks; gather nodes are re-pointed to the new chunks */
-function balChunkify(){
+function balChunkify(root){
   const remap=new Map(),macros=new Map(),MC=BAL.macro;
-  for(const m of worldG.children.slice()){
+  for(const m of root.children.slice()){
     if(!m.isInstancedMesh)continue;
     const n=m.count,A=m.instanceMatrix.array,C=m.instanceColor?m.instanceColor.array:null,g=m.geometry;
     const cell=n>1000?BAL.dcell:BAL.cell;     // dense grass: smaller chunks so the view frustum cuts more
@@ -155,10 +152,10 @@ function balChunkify(){
       /* draw-distance class: 1 = grass (fades out by BAL.gd), 2 = small props (BAL.gd+16), 0 = trees, houses and other big things (BAL.rd) */
       const kind=Object.values(GRASSM).includes(m.material)?1:pd<1.6?2:0;
       const ccx=(x0+x1)/2,ccz=(z0+z1)/2,mk=Math.floor(ccx/MC)+','+Math.floor(ccz/MC);
-      let mg=macros.get(mk);if(!mg){mg=new THREE.Group();mg.userData.balKids=[];macros.set(mk,mg);worldG.add(mg)}
+      let mg=macros.get(mk);if(!mg){mg=new THREE.Group();mg.userData.balKids=[];macros.set(mk,mg);root.add(mg)}
       mg.add(cm);mg.userData.balKids.push({o:cm,x:ccx,y:0,z:ccz,r:Math.hypot((x1-x0)/2+p,(z1-z0)/2+p),bx:[x0-p,x1+p,z0-p,z1+p,2*p],sh:false,k:kind});
     }
-    remap.set(m,map);worldG.remove(m);
+    remap.set(m,map);root.remove(m);
   }
   /* chunks never move: their group skips the per-frame matrix walk, and a hidden group skips its whole subtree in the render list */
   for(const mg of macros.values()){mg.matrixAutoUpdate=false;mg.updateMatrixWorld=function(){}}
@@ -166,9 +163,9 @@ function balChunkify(){
   for(const n of WORLD.nodes)for(const p of n.parts){const mp=remap.get(p[0]);if(mp){const t=mp[p[1]];p[0]=t[0];p[1]=t[1]}}
 }
 /* cull list: every top-level object gets a box (sprites get a sphere); huge objects such as the ground are never culled */
-function balBuildCull(){
+function balBuildCull(root){
   const list=[];
-  for(const o of worldG.children.slice()){
+  for(const o of root.children.slice()){
     if(o.userData.balKids){
       let a=1e9,b=-1e9,c=1e9,d=-1e9,h=0;for(const k of o.userData.balKids){a=Math.min(a,k.bx[0]);b=Math.max(b,k.bx[1]);c=Math.min(c,k.bx[2]);d=Math.max(d,k.bx[3]);h=Math.max(h,k.bx[4])}
       list.push({o,x:(a+b)/2,y:0,z:(c+d)/2,r:Math.hypot(b-a,d-c)/2,bx:[a,b,c,d,h],sh:false,k:0,kids:o.userData.balKids});continue}
@@ -178,7 +175,7 @@ function balBuildCull(){
     const b=_balBox,c=b.getCenter(_balV);
     list.push({o,x:c.x,y:c.y,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)*.5,bx:[b.min.x,b.max.x,b.min.z,b.max.z,b.max.y],sh:true});
   }
-  WORLD.cull=list;
+  return list;
 }
 function balTest(e,cx,cz){
   const dx=e.x-cx,dz=e.z-cz,d=Math.sqrt(dx*dx+dz*dz),lim=(e.k===1?BAL.gd:e.k===2?BAL.gd+16:BAL.rd)+e.r;
@@ -191,7 +188,7 @@ function balTest(e,cx,cz){
 }
 /* per-frame visibility: view frustum and distance from the camera (shadow casters off-screen within BAL.keep are kept) */
 function balCull(){
-  const L=WORLD.cull;if(!L)return;
+  const L=ISLE.on?ISLE.cull:WORLD.cull;if(!L)return;
   camera.updateMatrixWorld();
   _balPM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_balFr.setFromProjectionMatrix(_balPM);
   const cx=camera.position.x,cz=camera.position.z;

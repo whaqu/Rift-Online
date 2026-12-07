@@ -3693,7 +3693,7 @@ function buildWorld(){
   }catch(e){console.error('deco2',e)}
   /* far mountains */
   {const N=130,mt=instMesh(new THREE.ConeGeometry(1,1,6),M(0xffffff),N);mt.castShadow=false;for(let i=0;i<N;i++){const a=i/N*TAU,r=WORLD_R+9+R()*5,s=10+R()*14;instSet(mt,i,Math.cos(a)*r,s*.5,Math.sin(a)*r,s,s*(1.3+R()*1.2),s,R()*6,0x1c2036)}instDone(mt)}
-  dgBuildPortals();balFinish();if(typeof isleReset==='function')isleReset();   // portals first, so balance mode merges and culls them with the rest
+  dgBuildPortals();balFinish(worldG);if(typeof isleReset==='function')isleReset();   // portals first, so balance mode merges and culls them with the rest
 }
 
 const ATMO=[
@@ -3724,6 +3724,7 @@ function updateAtmo(dt,zi){
 }
 function updateWorldFx(dt,t){
   GRASS_U.uTime.value=t;
+  if(ISLE.on)return;   // on the island the first world is hidden: nothing of it is animated
   if(WORLD.emblem)WORLD.emblem.rotation.z=t*.05;
   for(const w of WORLD.wisps){w.s.position.set(w.x+Math.sin(t*.6+w.ph)*1.2,1.3+Math.sin(t*1.3+w.ph)*.5,w.z+Math.cos(t*.5+w.ph)*1.2);w.s.material.opacity=.4+Math.sin(t*2+w.ph)*.2}
   for(const p of WORLD.pulse)p.s.material.opacity=p.b*(.75+.25*Math.sin(t*2.2+p.ph));
@@ -3826,44 +3827,41 @@ function applyGfxMode(){
   if(on)balApply(BQ.lv);else{BAL.rd=70;GRASS_U.uFade.value.set(1e5,1e5+1)}
   try{resize()}catch(e){}
 }
-/* called at the end of buildWorld */
-function balFinish(){
-  WORLD.cull=null;
-  if(!balOn())return;
-  worldG.updateMatrixWorld(true);
+/* called at the end of buildWorld (root = worldG) and of isleBuild (root = the island group); returns the cull list */
+function balFinish(root,keep){
+  root=root||worldG;const main=root===worldG;if(main)WORLD.cull=null;
+  if(!balOn())return null;
+  root.updateMatrixWorld(true);
   for(const n of WORLD.npcs)n.model.g.traverse(c=>{if(c.isMesh)c.castShadow=false});   // vendor NPCs keep their model, only the shadow pass skips them
   renderer.shadowMap.needsUpdate=true;
-  balSplitGround();
-  balMergeStatic();
-  balChunkify();
-  balBuildCull();
+  balSplitGround(root);
+  balMergeStatic(root,keep);
+  balChunkify(root);
+  const L=balBuildCull(root);if(main)WORLD.cull=L;return L;
 }
-/* the ground is one 48k-vertex mesh; split its triangles into 60-unit tiles (same vertices, colours and triangles) so far tiles can be culled */
-function balSplitGround(){
-  const gm=worldG.children.find(o=>o.isMesh&&!o.isInstancedMesh&&o.geometry.index&&o.geometry.attributes.color&&o.geometry.attributes.position.count>40000);
+/* the ground is one big mesh; split its triangles into 60-unit tiles (same vertices, attributes and triangles) so far tiles can be culled */
+function balSplitGround(root){
+  let gm=null;for(const o of root.children)if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.index&&o.geometry.attributes&&o.geometry.attributes.color&&o.geometry.attributes.position.count>20000&&(!gm||o.geometry.attributes.position.count>gm.geometry.attributes.position.count))gm=o;
   if(!gm)return;
-  const g=gm.geometry,P=g.attributes.position.array,I=g.index.array,T=60,tiles=new Map();
-  const size=(WORLD_R+14)*2;
+  const g=gm.geometry,P=g.attributes.position.array,I=g.index.array,T=60,tiles=new Map(),OFF=1e5;
   for(let t=0;t<I.length;t+=3){
     const a=I[t],b=I[t+1],c=I[t+2],x=(P[a*3]+P[b*3]+P[c*3])/3,z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;
-    const k=Math.floor((x+size/2)/T)+','+Math.floor((z+size/2)/T);
+    const k=Math.floor((x+OFF)/T)+','+Math.floor((z+OFF)/T);
     let L=tiles.get(k);if(!L){L=[];tiles.set(k,L)}L.push(a,b,c);
   }
-  const N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color;
+  const names=Object.keys(g.attributes);
   for(const L of tiles.values()){
     const remap=new Map(),vs=[];
     const idx=new Uint32Array(L.length);
     for(let q=0;q<L.length;q++){let v=remap.get(L[q]);if(v===undefined){v=vs.length;remap.set(L[q],v);vs.push(L[q])}idx[q]=v}
     const tg=new THREE.BufferGeometry(),n=vs.length;
-    const pp=new Float32Array(n*3),nn=new Float32Array(n*3),uu=new Float32Array(n*2),cc=new Float32Array(n*3);
-    vs.forEach((v,i)=>{pp.set(P.subarray(v*3,v*3+3),i*3);nn.set(N.array.subarray(v*3,v*3+3),i*3);uu.set(U.array.subarray(v*2,v*2+2),i*2);cc.set(C.array.subarray(v*3,v*3+3),i*3)});
-    tg.setAttribute('position',new THREE.BufferAttribute(pp,3));tg.setAttribute('normal',new THREE.BufferAttribute(nn,3));
-    tg.setAttribute('uv',new THREE.BufferAttribute(uu,2));tg.setAttribute('color',new THREE.BufferAttribute(cc,3));
+    for(const nm of names){const A=g.attributes[nm],sz=A.itemSize,src=A.array,out=new Float32Array(n*sz);
+      vs.forEach((v,i)=>out.set(src.subarray(v*sz,v*sz+sz),i*sz));tg.setAttribute(nm,new THREE.BufferAttribute(out,sz))}
     tg.setIndex(new THREE.BufferAttribute(idx,1));tg.computeBoundingSphere();tg.computeBoundingBox();
     const tm=new THREE.Mesh(tg,gm.material);tm.receiveShadow=gm.receiveShadow;tm.castShadow=false;
-    worldG.add(tm);
+    root.add(tm);
   }
-  worldG.remove(gm);
+  root.remove(gm);
 }
 /* concatenate non-indexed geometries into one (position, normal, uv, colour; missing attributes are filled) */
 function balConcat(geos){
@@ -3889,10 +3887,10 @@ function balConcat(geos){
   return out;
 }
 /* merge static meshes of top-level objects per (cell, material, shadow flags); the merged result replaces them */
-function balMergeStatic(){
-  const npc=new Set(WORLD.npcs.map(n=>n.model.g)),keep=new Set([WORLD.emblem].concat(WORLD.gems||[]));
+function balMergeStatic(root,extra){
+  const npc=new Set(WORLD.npcs.map(n=>n.model.g)),keep=new Set([WORLD.emblem].concat(WORLD.gems||[],extra||[]));
   const buckets=new Map();
-  for(const o of worldG.children.slice()){
+  for(const o of root.children.slice()){
     if(o.isInstancedMesh||o.isSprite||npc.has(o)||keep.has(o))continue;
     if(!(o.isMesh||o.isGroup))continue;
     _balBox.setFromObject(o);if(_balBox.isEmpty())continue;
@@ -3910,13 +3908,13 @@ function balMergeStatic(){
   for(const b of buckets.values()){
     const mesh=new THREE.Mesh(balConcat(b.geos),b.mat);
     mesh.castShadow=b.cs;mesh.receiveShadow=b.rs;mesh.frustumCulled=false;mesh.renderOrder=b.ro;
-    worldG.add(mesh);
+    root.add(mesh);
   }
 }
 /* split every instanced mesh of the world into cell-sized chunks; gather nodes are re-pointed to the new chunks */
-function balChunkify(){
+function balChunkify(root){
   const remap=new Map(),macros=new Map(),MC=BAL.macro;
-  for(const m of worldG.children.slice()){
+  for(const m of root.children.slice()){
     if(!m.isInstancedMesh)continue;
     const n=m.count,A=m.instanceMatrix.array,C=m.instanceColor?m.instanceColor.array:null,g=m.geometry;
     const cell=n>1000?BAL.dcell:BAL.cell;     // dense grass: smaller chunks so the view frustum cuts more
@@ -3943,10 +3941,10 @@ function balChunkify(){
       /* draw-distance class: 1 = grass (fades out by BAL.gd), 2 = small props (BAL.gd+16), 0 = trees, houses and other big things (BAL.rd) */
       const kind=Object.values(GRASSM).includes(m.material)?1:pd<1.6?2:0;
       const ccx=(x0+x1)/2,ccz=(z0+z1)/2,mk=Math.floor(ccx/MC)+','+Math.floor(ccz/MC);
-      let mg=macros.get(mk);if(!mg){mg=new THREE.Group();mg.userData.balKids=[];macros.set(mk,mg);worldG.add(mg)}
+      let mg=macros.get(mk);if(!mg){mg=new THREE.Group();mg.userData.balKids=[];macros.set(mk,mg);root.add(mg)}
       mg.add(cm);mg.userData.balKids.push({o:cm,x:ccx,y:0,z:ccz,r:Math.hypot((x1-x0)/2+p,(z1-z0)/2+p),bx:[x0-p,x1+p,z0-p,z1+p,2*p],sh:false,k:kind});
     }
-    remap.set(m,map);worldG.remove(m);
+    remap.set(m,map);root.remove(m);
   }
   /* chunks never move: their group skips the per-frame matrix walk, and a hidden group skips its whole subtree in the render list */
   for(const mg of macros.values()){mg.matrixAutoUpdate=false;mg.updateMatrixWorld=function(){}}
@@ -3954,9 +3952,9 @@ function balChunkify(){
   for(const n of WORLD.nodes)for(const p of n.parts){const mp=remap.get(p[0]);if(mp){const t=mp[p[1]];p[0]=t[0];p[1]=t[1]}}
 }
 /* cull list: every top-level object gets a box (sprites get a sphere); huge objects such as the ground are never culled */
-function balBuildCull(){
+function balBuildCull(root){
   const list=[];
-  for(const o of worldG.children.slice()){
+  for(const o of root.children.slice()){
     if(o.userData.balKids){
       let a=1e9,b=-1e9,c=1e9,d=-1e9,h=0;for(const k of o.userData.balKids){a=Math.min(a,k.bx[0]);b=Math.max(b,k.bx[1]);c=Math.min(c,k.bx[2]);d=Math.max(d,k.bx[3]);h=Math.max(h,k.bx[4])}
       list.push({o,x:(a+b)/2,y:0,z:(c+d)/2,r:Math.hypot(b-a,d-c)/2,bx:[a,b,c,d,h],sh:false,k:0,kids:o.userData.balKids});continue}
@@ -3966,7 +3964,7 @@ function balBuildCull(){
     const b=_balBox,c=b.getCenter(_balV);
     list.push({o,x:c.x,y:c.y,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)*.5,bx:[b.min.x,b.max.x,b.min.z,b.max.z,b.max.y],sh:true});
   }
-  WORLD.cull=list;
+  return list;
 }
 function balTest(e,cx,cz){
   const dx=e.x-cx,dz=e.z-cz,d=Math.sqrt(dx*dx+dz*dz),lim=(e.k===1?BAL.gd:e.k===2?BAL.gd+16:BAL.rd)+e.r;
@@ -3979,7 +3977,7 @@ function balTest(e,cx,cz){
 }
 /* per-frame visibility: view frustum and distance from the camera (shadow casters off-screen within BAL.keep are kept) */
 function balCull(){
-  const L=WORLD.cull;if(!L)return;
+  const L=ISLE.on?ISLE.cull:WORLD.cull;if(!L)return;
   camera.updateMatrixWorld();
   _balPM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_balFr.setFromProjectionMatrix(_balPM);
   const cx=camera.position.x,cz=camera.position.z;
@@ -7193,6 +7191,7 @@ function dgUpdate(dt){
   guideUpdate(dt);
   if(DGP.length&&!DG.on){
     for(const p of DGP){
+      if((p.kind==='isle')!==ISLE.on){if(p.label.el&&p.label.el.style.display!=='none')p.label.el.style.display='none';continue}   // portals of the other world
       const near=d2(p.x,p.z,P.x,P.z)<70*70;
       if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z);if(p.kind==='portal'&&p.label.el){const tx=DGDEF[p.dg].name+(BOARD.dg===p.dg?' ★경험치 x'+XP_BOOST.mult:'');if(p._tx!==tx){p._tx=tx;p.label.el.textContent=tx}}}else if(p.label.el)p.label.el.style.display='none';
     }
@@ -10077,7 +10076,7 @@ function isleReset(){
   if(ISLE.g){scene.remove(ISLE.g);try{clearGroup(ISLE.g)}catch(e){}}
   for(const n of ISLE.npcs){try{n.label.el.remove()}catch(e){}const i=WORLD.npcs.indexOf(n);if(i>=0)WORLD.npcs.splice(i,1)}
   for(let i=DGP.length-1;i>=0;i--)if(DGP[i].kind==='isle'){try{DGP[i].label.remove()}catch(e){}DGP.splice(i,1)}
-  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,ponds:[],wisps:[],pulse:[],npcs:[]});
+  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,beam:null,ponds:[],wisps:[],pulse:[],npcs:[],cull:null});
 }
 
 /* ground: vertex colours per zone + the main world's procedural patterns, in island-local coordinates */
@@ -10236,7 +10235,7 @@ function isleBuild(){
     const fl=new THREE.Mesh(new THREE.RingGeometry(2,2.3,32),new THREE.MeshBasicMaterial({color:0x5ef0d8}));fl.rotation.x=-Math.PI/2;fl.position.set(px,.1,pz);G0.add(fl);
     const halo=glow(0x5ef0d8,7,.45);halo.position.set(px,2.6,pz);G0.add(halo);
     for(const s of[-1,1])addObst(px+s*2.4,pz,.7).solid=true;
-    const e={kind:'isle',name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={swirl,halo,disc}}
+    const e={kind:'isle',name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={g,swirl,halo,disc}}
   catch(e){console.error('isle portal',e)}
   /* the path north through all five zones */
   try{const len=ISLE.T.z+300,geo=new THREE.PlaneGeometry(4.6,len);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;if(uv&&uv.count){for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/9)}
@@ -10318,6 +10317,8 @@ function isleBuild(){
       CY(.22,.3,8,bone,0,.25,0,g,6).rotation.x=Math.PI/2;const sk=BX(1.2,.9,1.8,bone,0,.6,4.6,g);for(const t of[-1,1]){const h=CN(.18,1.2,bone,t*.45,1.3,4.2,g,5);h.rotation.x=-.6}addObst(s.x,s.z,3.2)}
     cover(15,1200,new THREE.ConeGeometry(.2,1.1,4),M(0xffffff,{roughness:1,emissive:0x401008,emissiveIntensity:.6}),[0x3a2220,0x4a2a24,0x2e1c1c],[.6,1.1],false);
   }catch(e){console.error('isle z15',e)}
+  /* balance mode: the same ground tiles, merging, chunks and culling the first world gets (animated parts are kept as they are) */
+  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g].concat((ISLE.anim||[]).map(a=>a.g)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
   G0.visible=false;
   isleMiniBuild();
 }
@@ -10370,10 +10371,10 @@ function isleTravel(go){
   if(go&&!towerDone()){UI.toast('리프트 탑 '+TOWER_MAX+'층을 깨야 건널 수 있습니다');return}
   isleBusy=true;flushKills();
   ringBurst(P.x,.2,P.z,18,0x5ef0d8,9,.5);pillar(P.x,P.z,0x5ef0d8,14,.6);sfx('tele');
-  if(go&&!ISLE.g){UI.toast('두 번째 섬을 불러오는 중…',1500)}
+  const first=go&&!ISLE.g;if(first&&typeof showLoading==='function')showLoading('두 번째 섬을 불러오는 중…');
   setTimeout(()=>{
     try{
-      if(go&&!ISLE.g)isleBuild();
+      if(first)isleBuild();
       const to=go?{x:isleTX()+rnd(-1.5,1.5),z:isleTZ()-10}:{x:TPORT.x+rnd(-1,1),z:TPORT.z+4};
       if(isAuth())resetMobs();
       P.x=to.x;P.z=to.z;P.vx=P.vz=P.ix=P.iz=0;P.iframes=Math.max(P.iframes||0,1.5);cam.x=P.x;cam.z=P.z;if(PM)PM.g.position.set(P.x,0,P.z);
@@ -10382,8 +10383,9 @@ function isleTravel(go){
       UI.feedText(go?'두 번째 섬 · 등대 마을에 도착했습니다':'리프트 마을로 돌아왔습니다',go?'#5ef0d8':'#8fe8ff');
       netPresence&&netPresence();
     }catch(e){console.error('isle travel',e)}
+    if(first&&typeof hideLoading==='function')hideLoading();
     isleBusy=false;
-  },go&&!ISLE.g?80:30);
+  },first?120:30);
 }
 const ISLE_ART='<svg viewBox="0 0 120 64" width="150" height="80"><rect width="120" height="64" rx="8" fill="#1d5f8e"/><path d="M14 44c10-14 26-26 46-28s38 6 48 20c-8 10-24 16-46 16S22 54 14 44z" fill="#e8d49a"/><path d="M24 42c10-10 22-18 38-19s30 5 38 15c-8 7-20 11-37 11S30 49 24 42z" fill="#5aa84a"/><path d="M56 22l8-12 8 12z" fill="#6a2a1a"/><circle cx="64" cy="11" r="3" fill="#ff7a3a"/><path d="M40 36c4-3 8-3 12 0M70 36c4-3 8-3 12 0" stroke="#ff9ac8" stroke-width="3" fill="none"/><rect x="58" y="42" width="4" height="10" fill="#f4f0e8"/><rect x="58" y="44" width="4" height="2" fill="#d8453a"/><circle cx="60" cy="41" r="2" fill="#fff0b0"/></svg>';
 function isleZonesHtml(){return '<div style="font-size:12px;margin-top:6px">'+ISLE_ZONES.map(z=>'<div class="row sp" style="padding:3px 0;border-bottom:1px solid #2a3046"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+z.col+';margin-right:6px"></i>'+z.name+'</span><span class="dim">Lv.'+z.lo+'~'+z.hi+' · 보상 x'+z.xm+'</span></div>').join('')+'</div>'}
@@ -10506,7 +10508,7 @@ function frame(dt){
     if(z.id!==lastZoneAudio){lastZoneAudio=z.id;musicMode(z.id?'field':'town');AU.mode=z.id?'field':'town';ambZone(z.id)}
     KBt+=dt;if(KBn&&KBt>4)flushKills();
     const bo=balOn();
-    for(const n of TEST.on||TW.on?[]:WORLD.npcs){const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
+    for(const n of TEST.on||TW.on?[]:WORLD.npcs){if(!!n.isle!==ISLE.on){if(n.label.el.style.display!=='none')n.label.el.style.display='none';continue}const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
     towerPortal(dt);isleTick(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
@@ -10516,7 +10518,7 @@ function frame(dt){
   }else{
     try{loginScene(dt)}catch(e){LOGIN.on=false;if(LOGIN.g)LOGIN.g.visible=false;console.error('login',e)}
     if(!LOGIN.g||!LOGIN.on)updateCam(dt,0,8,true);updateAtmo(dt,0);ambientFx(dt,0,0,11);
-    for(const n of WORLD.npcs)animHero(n.model,G.t,0,-1,false,1);
+    for(const n of WORLD.npcs)if(!n.isle)animHero(n.model,G.t,0,-1,false,1);
   }
   try{updateWorldFx(dt,G.t)}catch(e){}
   updateParticles(dt);updateFx(dt);updateDN(dt);
@@ -10548,7 +10550,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={cam,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={cam,isleReset,balCull,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

@@ -129,7 +129,7 @@ function isleReset(){
   if(ISLE.g){scene.remove(ISLE.g);try{clearGroup(ISLE.g)}catch(e){}}
   for(const n of ISLE.npcs){try{n.label.el.remove()}catch(e){}const i=WORLD.npcs.indexOf(n);if(i>=0)WORLD.npcs.splice(i,1)}
   for(let i=DGP.length-1;i>=0;i--)if(DGP[i].kind==='isle'){try{DGP[i].label.remove()}catch(e){}DGP.splice(i,1)}
-  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,ponds:[],wisps:[],pulse:[],npcs:[]});
+  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,beam:null,ponds:[],wisps:[],pulse:[],npcs:[],cull:null});
 }
 
 /* ground: vertex colours per zone + the main world's procedural patterns, in island-local coordinates */
@@ -288,7 +288,7 @@ function isleBuild(){
     const fl=new THREE.Mesh(new THREE.RingGeometry(2,2.3,32),new THREE.MeshBasicMaterial({color:0x5ef0d8}));fl.rotation.x=-Math.PI/2;fl.position.set(px,.1,pz);G0.add(fl);
     const halo=glow(0x5ef0d8,7,.45);halo.position.set(px,2.6,pz);G0.add(halo);
     for(const s of[-1,1])addObst(px+s*2.4,pz,.7).solid=true;
-    const e={kind:'isle',name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={swirl,halo,disc}}
+    const e={kind:'isle',name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={g,swirl,halo,disc}}
   catch(e){console.error('isle portal',e)}
   /* the path north through all five zones */
   try{const len=ISLE.T.z+300,geo=new THREE.PlaneGeometry(4.6,len);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;if(uv&&uv.count){for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/9)}
@@ -370,6 +370,8 @@ function isleBuild(){
       CY(.22,.3,8,bone,0,.25,0,g,6).rotation.x=Math.PI/2;const sk=BX(1.2,.9,1.8,bone,0,.6,4.6,g);for(const t of[-1,1]){const h=CN(.18,1.2,bone,t*.45,1.3,4.2,g,5);h.rotation.x=-.6}addObst(s.x,s.z,3.2)}
     cover(15,1200,new THREE.ConeGeometry(.2,1.1,4),M(0xffffff,{roughness:1,emissive:0x401008,emissiveIntensity:.6}),[0x3a2220,0x4a2a24,0x2e1c1c],[.6,1.1],false);
   }catch(e){console.error('isle z15',e)}
+  /* balance mode: the same ground tiles, merging, chunks and culling the first world gets (animated parts are kept as they are) */
+  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g].concat((ISLE.anim||[]).map(a=>a.g)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
   G0.visible=false;
   isleMiniBuild();
 }
@@ -422,10 +424,10 @@ function isleTravel(go){
   if(go&&!towerDone()){UI.toast('리프트 탑 '+TOWER_MAX+'층을 깨야 건널 수 있습니다');return}
   isleBusy=true;flushKills();
   ringBurst(P.x,.2,P.z,18,0x5ef0d8,9,.5);pillar(P.x,P.z,0x5ef0d8,14,.6);sfx('tele');
-  if(go&&!ISLE.g){UI.toast('두 번째 섬을 불러오는 중…',1500)}
+  const first=go&&!ISLE.g;if(first&&typeof showLoading==='function')showLoading('두 번째 섬을 불러오는 중…');
   setTimeout(()=>{
     try{
-      if(go&&!ISLE.g)isleBuild();
+      if(first)isleBuild();
       const to=go?{x:isleTX()+rnd(-1.5,1.5),z:isleTZ()-10}:{x:TPORT.x+rnd(-1,1),z:TPORT.z+4};
       if(isAuth())resetMobs();
       P.x=to.x;P.z=to.z;P.vx=P.vz=P.ix=P.iz=0;P.iframes=Math.max(P.iframes||0,1.5);cam.x=P.x;cam.z=P.z;if(PM)PM.g.position.set(P.x,0,P.z);
@@ -434,8 +436,9 @@ function isleTravel(go){
       UI.feedText(go?'두 번째 섬 · 등대 마을에 도착했습니다':'리프트 마을로 돌아왔습니다',go?'#5ef0d8':'#8fe8ff');
       netPresence&&netPresence();
     }catch(e){console.error('isle travel',e)}
+    if(first&&typeof hideLoading==='function')hideLoading();
     isleBusy=false;
-  },go&&!ISLE.g?80:30);
+  },first?120:30);
 }
 const ISLE_ART='<svg viewBox="0 0 120 64" width="150" height="80"><rect width="120" height="64" rx="8" fill="#1d5f8e"/><path d="M14 44c10-14 26-26 46-28s38 6 48 20c-8 10-24 16-46 16S22 54 14 44z" fill="#e8d49a"/><path d="M24 42c10-10 22-18 38-19s30 5 38 15c-8 7-20 11-37 11S30 49 24 42z" fill="#5aa84a"/><path d="M56 22l8-12 8 12z" fill="#6a2a1a"/><circle cx="64" cy="11" r="3" fill="#ff7a3a"/><path d="M40 36c4-3 8-3 12 0M70 36c4-3 8-3 12 0" stroke="#ff9ac8" stroke-width="3" fill="none"/><rect x="58" y="42" width="4" height="10" fill="#f4f0e8"/><rect x="58" y="44" width="4" height="2" fill="#d8453a"/><circle cx="60" cy="41" r="2" fill="#fff0b0"/></svg>';
 function isleZonesHtml(){return '<div style="font-size:12px;margin-top:6px">'+ISLE_ZONES.map(z=>'<div class="row sp" style="padding:3px 0;border-bottom:1px solid #2a3046"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+z.col+';margin-right:6px"></i>'+z.name+'</span><span class="dim">Lv.'+z.lo+'~'+z.hi+' · 보상 x'+z.xm+'</span></div>').join('')+'</div>'}

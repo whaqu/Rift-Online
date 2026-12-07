@@ -551,6 +551,7 @@ function dgUpdate(dt){
   guideUpdate(dt);
   if(DGP.length&&!DG.on){
     for(const p of DGP){
+      if((p.kind==='isle')!==ISLE.on){if(p.label.el&&p.label.el.style.display!=='none')p.label.el.style.display='none';continue}   // portals of the other world
       const near=d2(p.x,p.z,P.x,P.z)<70*70;
       if(near){p.disc.material.opacity=.22+Math.sin(G.t*2.2)*.08;p.label.pos(p.x,7,p.z);if(p.kind==='portal'&&p.label.el){const tx=DGDEF[p.dg].name+(BOARD.dg===p.dg?' ★경험치 x'+XP_BOOST.mult:'');if(p._tx!==tx){p._tx=tx;p.label.el.textContent=tx}}}else if(p.label.el)p.label.el.style.display='none';
     }
