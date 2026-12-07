@@ -10592,7 +10592,7 @@ function isleVillage(c){
     if(cone){const ch=r*3.2;CN(r+1.5,ch,roofM||slate,x,h+1.4+ch/2,z,g,16);CY(.06,.07,2.4,gold,x,h+1.4+ch+1.1,z,g,5);const f=BX(1.4,.8,.05,crim,x+.75,h+1.4+ch+1.7,z,g);}};
   const brazier=(g,x,z,sc)=>{sc=sc||1;CY(.14*sc,.2*sc,1.2*sc,M(0x2e2e38,{metalness:.5}),x,.6*sc,z,g,6);CY(.45*sc,.28*sc,.4*sc,M(0x2e2e38,{metalness:.5}),x,1.35*sc,z,g,8);SP(.32*sc,EM(0xff8a2a,2),x,1.7*sc,z,g,6,5)};
   /* the citadel: two fortress wings with keeps and round towers, joined by a great arch the road runs through */
-  const citadel=(x,z)=>{const g=grp(x,0,z,G0),WH=11;
+  const citadel=(x,z)=>{const S=.62,g=grp(x,0,z,G0),WH=11;g.scale.setScalar(S);
     BX(66,.8,26,stone,0,.4,-1,g);
     for(const sx of[-1,1]){const cx=sx*17;
       BX(20,WH,12,stoneM,cx,.8+WH/2,0,g);BX(20.6,.5,12.6,stoneD,cx,WH+.9,0,g);
@@ -10608,7 +10608,7 @@ function isleVillage(c){
       BX(10,.6,10,stoneD,kx,26,kz,g);const kg=grp(kx,26.3,kz,g);merlons(kg,10,10,0,1.1);
       const roof=CN(7.6,10,slate,kx,26.6+5,kz,g,4);roof.rotation.y=Math.PI/4;CY(.08,.1,3,gold,kx,26.6+11.5,kz,g,5);BX(2.2,1.2,.06,crim,kx+1.2,26.6+12.4,kz,g);
       banner(g,kx,17,kz+4.7,0,sx<0?crim:M(0x24407a),6.4);
-      for(const dz of[-3.5,3.5])addObst(...wp(x,z,0,cx,dz),3.2);for(const dx of[-5,5])addObst(...wp(x,z,0,cx+dx,0),3.4)}
+      for(const dz of[-3.5,3.5])addObst(...wp(x,z,0,cx*S,dz*S),3.2*S);for(const dx of[-5,5])addObst(...wp(x,z,0,(cx+dx)*S,0),3.4*S)}
     /* great arch over the road */
     BX(16.4,5.2,11.5,stoneM,0,.8+WH-3+2.6+.3,0,g);BX(17,.6,12,stoneD,0,WH+3.4,0,g);BX(16.6,.5,11.7,stoneD,0,WH-3.4,0,g);
     {const mg=grp(0,WH+3.7,0,g);merlons(mg,17,12,0,1.2)}
@@ -10622,13 +10622,13 @@ function isleVillage(c){
     for(const dz of[-1,1])for(let i=0;i<3;i++)BX(.9,1.8,.12,EM(0xffc86a,.95),-2.2+i*2.2,WH+9,dz*4.05,g);
     /* flanking round towers at the arch */
     for(const sx of[-1,1]){roundTower(g,sx*9.4,6.4,4,21,crim,true);roundTower(g,sx*28.6,5.6,3.6,16,slate,true);brazier(g,sx*5.2,8.6,1.1);brazier(g,sx*13.5,7.8,1)}
-    for(const sx of[-1,1])addObst(...wp(x,z,0,sx*9.4,6.4),4.3),addObst(...wp(x,z,0,sx*28.6,5.6),3.9);
+    for(const sx of[-1,1])addObst(...wp(x,z,0,sx*9.4*S,6.4*S),4.3*S),addObst(...wp(x,z,0,sx*28.6*S,5.6*S),3.9*S);
     banner(g,-13,7.5,6.1,0,crim,5);banner(g,13,7.5,6.1,0,M(0x24407a),5);banner(g,-22,7.5,6.1,0,M(0x24407a),5);banner(g,22,7.5,6.1,0,crim,5);
-    const gl=glow(0xffc86a,16,.35);gl.position.set(x,14,z+7);G0.add(gl);ISLE.pulse.push({s:gl,b:.35,ph:0});
+    const gl=glow(0xffc86a,16,.35);gl.position.set(x,9,z+4);G0.add(gl);ISLE.pulse.push({s:gl,b:.35,ph:0});
     return g};
   /* curtain wall with round towers and gatehouses; arcs between the gaps (east/west gates, north citadel, south harbour) */
   const castleWall=()=>{
-    const RW=48,WH2=9,arcs=[[.14,1.3],[1.98,Math.PI-.14],[-Math.PI+.14,-2.27],[-.87,-.14]],gates=[0,Math.PI];
+    const RW=48,WH2=3.6,arcs=[[.14,1.3],[1.98,Math.PI-.14],[-Math.PI+.14,-2.0],[-1.14,-.14]],gates=[0,Math.PI];
     const mer=im(new THREE.BoxGeometry(1,1,1),stoneB,320,true);let mk=0;
     const pt=(a,r)=>[TX+Math.cos(a)*(r||RW),TZ+Math.sin(a)*(r||RW)];
     for(const[a0,a1]of arcs){const n=Math.max(2,Math.ceil((a1-a0)*RW/6));
@@ -10640,16 +10640,16 @@ function isleVillage(c){
         addObst(mx,mz,2.4);if(len>5)addObst(lerpA(p0[0],p1[0],.25),lerpA(p0[1],p1[1],.25),2.2)}
       /* towers at both ends + one in the middle of long arcs */
       const ts=[a0,a1];if(a1-a0>.7)ts.push((a0+a1)/2);
-      for(const t of ts){const p=pt(t),gate=gates.some(gx=>Math.abs(Math.abs(t)-Math.abs(gx))<.2&&true)||Math.abs(t-1.3)<.01||Math.abs(t-1.98)<.01;roundTower(G0,p[0],p[1],gate?3.4:3,gate?19:14.5,t>0?crim:slate,true);addObst(p[0],p[1],gate?3.7:3.3);
-        if(gate){const q=pt(t,RW-3.4),b=grp(q[0],0,q[1],G0);banner(b,0,7,0,-t+Math.PI/2,crim,4.4)}}}
+      for(const t of ts){const p=pt(t),gate=gates.some(gx=>Math.abs(Math.abs(t)-Math.abs(gx))<.2&&true)||Math.abs(t-1.3)<.01||Math.abs(t-1.98)<.01;roundTower(G0,p[0],p[1],gate?2.4:2.1,gate?8:6,t>0?crim:slate,true);addObst(p[0],p[1],gate?2.8:2.5);
+        if(gate){const q=pt(t,RW-3.4),b=grp(q[0],0,q[1],G0);banner(b,0,3.4,0,-t+Math.PI/2,crim,2.8)}}}
     done(mer,mk);
     /* gate lintels + braziers */
-    for(const gx of gates){const p=pt(gx),ry=-Math.atan2(Math.cos(gx),-Math.sin(gx));const b=BX(3.2,3.2,2*RW*Math.sin(.14)+.4,stoneM,p[0],WH2+3.4,p[1],G0);b.rotation.y=0;b.scale.set(1,1,1);
+    for(const gx of gates){const p=pt(gx),ry=-Math.atan2(Math.cos(gx),-Math.sin(gx));const b=BX(2,1.4,2*RW*Math.sin(.14)+.4,stoneM,p[0],WH2+2.6,p[1],G0);b.rotation.y=0;b.scale.set(1,1,1);
       const gg=grp(p[0],0,p[1],G0);for(const s of[-1,1])brazier(gg,0,s*3.4,1)}
     /* harbour gate: two beacon braziers, no wall */
     {const h1=pt(1.3),h2=pt(1.98);for(const q of[h1,h2]){const gg=grp(q[0],0,q[1]+4,G0);brazier(gg,0,0,1.3)}}
   };
-  const inn=(x,z,th)=>{const g=grp(x,0,z,G0);g.rotation.y=th;
+  const inn=(x,z,th)=>{const g=grp(x,0,z,G0);g.rotation.y=th;g.scale.setScalar(.75);
     BX(17,.8,10,stone,0,.4,0,g);BX(16,6,9,stoneM,0,3.8,0,g);BX(16.4,.5,9.4,stoneD,0,6.9,0,g);BX(15.4,3.6,8.4,M(0xcfc6b0),0,8.9,0,g);for(const sx of[-1,0,1])BX(.3,3.7,8.6,beam,sx*5.2,8.9,0,g);BX(16,.4,9,beamD,0,10.8,0,g);BX(15.8,.3,8.8,beamD,0,7.2,0,g);
     for(const s of[-1,1]){const sl=BX(17.4,.3,6.6,slate,0,11.9,s*2.8,g);sl.rotation.x=-s*.62}BX(17.5,.4,.5,M(0x14202e),0,13.5,0,g);
     for(const sx of[-1,0,1]){BX(.9,1.7,.14,EM(0xffc86a,.9),sx*5.2+2.6,3.8,4.55,g);BX(.9,1.4,.14,EM(0xffc86a,.9),sx*5.2+2.6,9,4.25,g);BX(1.4,2.8,.2,beamD,sx*5.2,2.2,4.5,g)}
@@ -10657,8 +10657,8 @@ function isleVillage(c){
     roundTower(g,-8.6,-4.4,2.2,10,crim,true);roundTower(g,8.6,-4.4,2.2,10,slate,true);
     BX(.12,.12,1.8,gold,5.6,5.6,5.3,g);BX(1.3,1,.12,woodL,5.6,5.1,6,g);SP(.26,EM(0xffc84a,.9),5.6,5.1,6.1,g,8,6);
     for(let i=0;i<4;i++)barrel(g,-9.6,3.4-i*1.1,.9);crate(g,-9.4,-2.5,1,.3);crate(g,-8.2,-3.5,.9,.1);
-    for(const q of[[-5,0],[0,0],[5,0]])addObst(...wp(x,z,th,q[0]*1.4,q[1]),3.4);return g};
-  const chapel=(x,z,th)=>{const g=grp(x,0,z,G0);g.rotation.y=th;
+    for(const q of[[-5,0],[0,0],[5,0]])addObst(...wp(x,z,th,q[0]*1.05,q[1]*.75),2.8);return g};
+  const chapel=(x,z,th)=>{const g=grp(x,0,z,G0);g.rotation.y=th;g.scale.setScalar(.65);
     BX(14,.8,22,stone,0,.4,0,g);BX(11,9,18,stoneB,0,5.3,-.6,g);for(const yy of[3.4,7])BX(11.3,.3,18.3,stoneD,0,yy,-.6,g);
     for(const s of[-1,1]){const sl=BX(7.2,.3,19.4,slate,s*3.3,12.4,-.6,g);sl.rotation.z=-s*.82}BX(.6,.5,19.6,gold,0,15,-.6,g);
     for(let i=0;i<5;i++)for(const s of[-1,1]){BX(1,5,1.1,stoneB,s*5.9,3.3,-8+i*3.8,g);BX(.2,3.4,1.5,EM(i%2?0x7ac8ff:0xffa8d0,.85),s*5.52,5.8,-8+i*3.8+1.5,g)}
@@ -10669,7 +10669,7 @@ function isleVillage(c){
     BX(3.2,5.4,.4,stoneD,0,3.4,10.2,g);BX(2.6,4.8,.3,M(0x4a2a1a),0,3.1,10.3,g);BX(.12,4.6,.1,gold,0,3.1,10.5,g);
     for(const s of[-1,1])brazier(g,s*3.2,11.4,1);
     const gl=glow(0xffd88a,12,.3);gl.position.set(x,8,z);G0.add(gl);
-    for(const q of[[0,-6],[0,0],[0,6],[-4.6,8.6],[4.6,8.6]])addObst(...wp(x,z,th,q[0],q[1]),3.4);return g};
+    for(const q of[[0,-6],[0,0],[0,6],[-4.6,8.6],[4.6,8.6]])addObst(...wp(x,z,th,q[0]*.65,q[1]*.65),2.4);return g};
   const windmill=(x,z,th)=>{const g=grp(x,0,z,G0);g.rotation.y=th;CY(2.6,3.6,10,M(0xece4d0,{roughness:.95}),0,5.6,0,g,12);BX(5.4,.5,5.4,stone,0,.25,0,g).rotation.y=.4;for(let i=0;i<4;i++)BX(.18,10,.18,beam,Math.cos(i*1.57+.4)*3.1,5.6,Math.sin(i*1.57+.4)*3.1,g);
     for(let i=0;i<3;i++)CY(2.7-i*.05,2.7-i*.05,.2,beamD,0,2.5+i*3.4,0,g,12);
     CN(3.1,3.2,M(0xb84a3a),0,12.5,0,g,12);BX(1.3,2.3,.2,M(0x5a3a22),0,1.6,3.5,g);for(const s of[-1,1])BX(.8,1.1,.12,glassM,s*0,0,0,g);win(g,0,6.4,3.15,0,0x2a7a9a,true);win(g,0,9.4,2.7,0,0x2a7a9a,false);
@@ -10679,21 +10679,24 @@ function isleVillage(c){
 
   /* ---- village houses around the plaza ---- */
   try{
+    const FP=[[12,16,6],[-10,-7,5],[10,-7,5],[-10,8,5],[0,0,5],[0,-15,5],[26,-14,8],[-27,-17,8],[70,-34,5],[-12,38,6],[-12,56,6],[0,-44,26],[-21,-40,7],[21,-40,7]];
+    const fits=(lx,lz,r)=>{if(Math.hypot(lx,lz)+r>RWm-2.5)return false;for(const f of FP)if(Math.hypot(lx-f[0],lz-f[1])<r+f[2])return false;return true};
+    const RWm=48;
     const mk=(a,r,i,k)=>{const x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;if(blocked(x,z,3.4))return;const lx=Math.cos(a)*r;if(Math.abs(lx+12)<9&&Math.sin(a)>.3)return;
       const th=Math.atan2(TX-x,TZ-z)+(R()-.5)*.14,v=i;
       const o={x,z,th,v,wall:WALLS[v%5],roof:ROOFS[v%6],shut:SHUT[v%5],door:[0x6a3a22,0x2a5a7a,0x7a2a2a,0x3a6a4a][v%4]};
       if(k==='tall')Object.assign(o,{w:6.4,d:5.4,h1:3.1,h2:2.6,floors:2,wall2:WALLS[(v+2)%5],porch:v%2===0});
       else if(k==='long')Object.assign(o,{w:9,d:5,h1:3.2,porch:true});
       else Object.assign(o,{w:6,d:5,h1:3.1,porch:v%3===0});
-      house(o);
+      const rad=Math.hypot(o.w,o.d)/2+1.2;if(!fits(x-TX,z-TZ,rad))return;FP.push([x-TX,z-TZ,rad]);house(o);
       /* barrels / crates / bench beside the house */
       const sx=(i%2?1:-1)*(o.w/2+1.4),p=wp(x,z,th,sx,o.d/2-.4);
       if(i%3===0){const gg=grp(p[0],0,p[1],G0);barrel(gg,0,0);barrel(gg,.8,.5,.8);crate(gg,0,-1.1,1,.2)}else if(i%3===1){const gg=grp(p[0],0,p[1],G0);crate(gg,0,0,1,.3);crate(gg,.9,.1,.8,-.2);crate(gg,.4,.2,.7,.5).position.y=1.2}else{const q=wp(x,z,th,sx*.5,o.d/2+2.4);bench(q[0],q[1],th)}};
-    const A=[[.5,32,0,'tall'],[1.0,33,1,'cot'],[2.25,33,3,'tall'],[2.75,32,4,'cot'],[3.55,33,6,'cot'],[3.95,32,7,'tall'],[5.55,32,9,'long'],[6.0,33,10,'cot'],[.3,41,11,'cot'],[2.4,41,13,'cot'],[3.8,41,14,'long'],[5.9,41,16,'tall']];
+    const A=[[.45,30,0,'tall'],[1.0,31,1,'cot'],[2.2,31,3,'tall'],[2.75,30,4,'cot'],[3.55,31,6,'cot'],[3.95,30,7,'cot'],[5.5,31,9,'long'],[6.05,30,10,'cot'],[.2,39,11,'cot'],[2.45,39,13,'cot'],[3.75,39,14,'cot'],[5.9,39,16,'cot']];
     for(const a of A)mk(a[0],a[1],a[2],a[3]);
-    castleWall();citadel(TX,TZ-41);
+    castleWall();citadel(TX,TZ-44);
     inn(TX+26,TZ-14,Math.atan2(-26,14)+.1);chapel(TX-27,TZ-17,Math.atan2(27,17)-.1);
-    windmill(TX+70,TZ-34,.6);
+    windmill(TX+70,TZ-34,.6);ISLE.mill&&0;
   }catch(e){console.error('isle houses',e)}
 
   /* ---- plaza dressing: flower beds, lamp posts, benches, a well, stalls' goods ---- */
