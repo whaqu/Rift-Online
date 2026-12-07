@@ -1,7 +1,9 @@
 /* ---------------- player: stats, movement, attacks, skills ---------------- */
 const G={mode:'boot',t:0,ts:1,last:performance.now()};
 let P=null,PM=null,S=null;
-const inTown=(x,z)=>!TEST.on&&!TW.on&&x*x+z*z<19*19;
+const inTown=(x,z)=>!TEST.on&&!TW.on&&(onIsle(x)?isleTownD(x,z)<ISLE.R:x*x+z*z<19*19);
+/* where to come back to: the harbour town on the island, the village otherwise */
+const homeSpawn=()=>P&&onIsle(P.x)?{x:ISLE.x+ISLE.T.x,z:ISLE.z+ISLE.T.z+4}:SPAWN;
 
 function derive(){
   const pf=SES.pf,c=CLS[pf.cls],hid=hidOn(pf),job=jobDef(curJob(pf))||JOBS[pf.cls],m=job.m,L=pf.level;
@@ -10,14 +12,14 @@ function derive(){
   const wingBad=!!w&&isWing(w.base)&&!wingOk(hid,w.base),wingOn=!!w&&isWing(w.base)&&!wingBad,wa=w&&!wingBad?weaponAtk(w.base,w.enh)*wingFactor(hid,w):0,wt=w?WTMOD[wType(w.base)]:WTMOD[0];const en={};(w?w.ench:[]).forEach(e=>en[e.k]=e.l);
   const rf=weaponRuneFx(w);if(rf){for(const e in rf.en)en[e]=(en[e]||0)+rf.en[e];if(en.aspd>10)en.aspd=10}
   const burnLv=(m.burn||0)+(en.burn||0);
-  const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hid?hlvOf(pf):0;
+  const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hlvOf(pf),hx=hlvFx(hl);
   S={
     cls:pf.cls,job:curJob(pf),hidden:hid,atkCls:hid&&w?styleCls(w.base):pf.cls,level:L,
-    maxHp:Math.round(((hid?HIDDEN_HP+HLV_HP*hl:(c.hp+L*c.hpLv)*(m.hp||1))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)),
-    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+HLV_ATK*hl),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
-    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+HLV_APS*hl),
+    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)),
+    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0)),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
+    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+hx.aps),
     spd:c.spd*(m.spd||1)*(1+ab.spd)*(1+sf.spd),
-    crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+HLV_CRIT*hl),critDmg:1.6+sf.critDmg,
+    crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+hx.crit),critDmg:1.6+sf.critDmg,
     armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04)*(1-sf.armor),
     grace:(m.grace||0)+(wingOn&&wCls(w.base)==='wing'?.01:0),vamp:(m.vamp||0)+sf.vamp+(wingOn?.1:0)+ab.vamp+(en.vamp||0)*.03+(pf.cls==='rogue'&&!hid?ROGUE_VAMP:0),burnLv,
     chainP:Math.min(.6,(m.chain||0)*.10+(en.chain||0)*.12),explP:(en.explode||0)*.10,
@@ -332,7 +334,7 @@ function respawn(){
   if(TW.on){towerExit('리프트 탑에서 돌아왔습니다');return}
   if(TEST.on){P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);return}
   if(DG.on){dgRespawn();return}
-  P.dead=false;P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
+  P.dead=false;{const h=homeSpawn();P.x=h.x+rnd(-2,2);P.z=h.z}P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
   clearMobsNearTown();cam.x=P.x;cam.z=P.z;
 }
 
@@ -358,7 +360,7 @@ function tickRecall(dt){
   if(P.recall<=0){
     P.recall=0;ringBurst(P.x,.2,P.z,18,0x8fe8ff,9,.5);pillar(P.x,P.z,0x8fe8ff,14,.5);
     if(DG.on){dgLeave('귀환했습니다 (보상 없음)');return}
-    P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.iframes=Math.max(P.iframes,1);
+    {const h=homeSpawn();P.x=h.x+rnd(-2,2);P.z=h.z}P.vx=P.vz=0;P.iframes=Math.max(P.iframes,1);
     clearMobsNearTown();cam.x=P.x;cam.z=P.z;
     ringBurst(P.x,.2,P.z,18,0x8fe8ff,9,.5);pillar(P.x,P.z,0x8fe8ff,14,.5);sfx('level');UI.toast('마을로 돌아왔습니다');
   }
@@ -424,9 +426,9 @@ function usePotionKey(base){
   if(pd.kind==='erestore'){openEnchRestore();return}
   if(pd.kind==='xp'){
     if(SES.pf.semi){UI.toast(errKo('SEMI_LOCKED'));return}
-    if(SES.pf.level>=99){UI.toast(errKo('MAX_LEVEL'));return}
+    if(SES.pf.level>=LV_CAP&&hlvOf(SES.pf)>=HLV_MAX){UI.toast(errKo('MAX_LEVEL'));return}
     const lv=SES.pf.level;
-    API.call('usePotion',base).then(r=>{if(r&&r.xp){dmgNum(P.x,3,P.z,'+'+fmtN(r.xp)+' XP','xp');sfx('level');shockRing(P.x,P.z,3,0x7dffa8,.6)}if(SES.pf.level>lv)onLevelUp();UI.refreshHud();UI.afterProfile&&UI.afterProfile()}).catch(e=>UI.toast(errKo(e.message)));
+    const hl0=hlvOf(SES.pf);API.call('usePotion',base).then(r=>{if(r&&r.xp){dmgNum(P.x,3,P.z,'+'+fmtN(r.xp)+(lv>=LV_CAP?' 히든 XP':' XP'),'xp');sfx('level');shockRing(P.x,P.z,3,0x7dffa8,.6)}if(SES.pf.level>lv)onLevelUp();else if(hlvOf(SES.pf)>hl0)onHiddenLevel(hl0);UI.refreshHud();UI.afterProfile&&UI.afterProfile()}).catch(e=>UI.toast(errKo(e.message)));
     return}
   if(pd.kind==='hp'){if(P.pot.hp>0)return;if(P.hp>=S.maxHp){UI.toast('체력이 가득 찼습니다');return}P.pot.hp=2.5;healP(Math.round(S.maxHp*pd.pct));sfx('level')}
   else{const k=base;if(P.pot[k]>0){UI.toast('이미 효과가 적용 중입니다');return}P.pot[k]=30;dmgNum(P.x,3,P.z,pd.name,'info');sfx('card');burst(P.x,1,P.z,16,0xffffff,5,.5,2)}

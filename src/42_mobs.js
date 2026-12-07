@@ -32,11 +32,11 @@ let mobSeq=1,spawnT=0;
 let mobLabels=[];
 
 function makeMobObj(id,type,x,z,ml,elite,ghost,gold){
-  const d=MDEF[type],zn=zoneAt(x,z),mk=gold?makeSlime(0xffd24a):d.mk(),g=mk.g,sc=(d.scale||1)*(elite?1.55:gold?1.25:1);
+  const d=MDEF[type],zn=zoneAt(x,z),ix=zn.isle&&zn.hpX?zn:null,mk=gold?makeSlime(0xffd24a):d.mk(),g=mk.g,sc=(d.scale||1)*(elite?1.55:gold?1.25:1);
   g.scale.set(sc,sc,sc);g.position.set(x,d.fly||0,z);entG.add(g);
-  const maxHp=Math.round(mobHp(ml)*d.hpM*(elite?10:gold?3:1));
+  const maxHp=Math.round(mobHp(ml)*d.hpM*(elite?10:gold?3:1)*(ix?ix.hpX:1));
   const m={id,type,def:d,x,z,tx:x,tz:z,kx:0,kz:0,face:rnd(0,TAU),hp:maxHp,maxHp,ml,zid:zn.id,elite:!!elite,r:d.r*(elite?1.5:1),spd:d.spd*(elite?.9:1),
-    dmg:mobDmg(ml)*d.dmgM*(elite?1.5:1),m:mk,mats:cloneMats(g),golden:!!gold,dead:false,spawning:true,sp:.35,age:rnd(0,3),cd:rnd(.6,1.6),state:'chase',st:0,hitCd:0,flash:0,freeze:0,burnT:0,burnD:0,burnTick:0,
+    dmg:mobDmg(ml)*d.dmgM*(elite?1.5:1)*(ix?ix.dmX:1),m:mk,mats:cloneMats(g),golden:!!gold,dead:false,spawning:true,sp:.35,age:rnd(0,3),cd:rnd(.6,1.6),state:'chase',st:0,hitCd:0,flash:0,freeze:0,burnT:0,burnD:0,burnTick:0,
     ph:rnd(0,6),fly:d.fly||0,warn:false,tintKey:'',strafe:Math.random()<.5?1:-1,moving:false,ghost:!!ghost,wt:0,wx:0,wz:0,aggro:null,scale:sc};
   if(elite||gold){const gl=glow(0xffd24a,gold?4.5:5.5,.5);gl.position.set(0,1.2,0);g.add(gl)}
   if(gold){m.spd=d.spd*1.9;m.dmg=0;m.gAge=0;if(!ghost)UI.feedText('황금 슬라임이 나타났습니다! 잡으면 골드 대박','#ffd24a')}
@@ -59,7 +59,7 @@ function updateDying(dt){
   }
 }
 function resetMobs(){for(const m of MOBS)entG.remove(m.m.g);for(const q of DYING)entG.remove(q.g);DYING.length=0;MOBS.length=0;clearProjectiles()}
-function clearMobsNearTown(){for(const m of MOBS)if(!m.wb&&Math.hypot(m.x,m.z)<38)removeMob(m,false);compactMobs()}
+function clearMobsNearTown(){for(const m of MOBS)if(!m.wb&&townD(m.x,m.z)<38)removeMob(m,false);compactMobs()}
 function compactMobs(){for(let i=MOBS.length-1;i>=0;i--)if(MOBS[i].dead)MOBS.splice(i,1)}
 
 /* ---------- authority helpers ---------- */
@@ -76,19 +76,19 @@ function emitEvent(ev){runEnemyEvent(ev);if(typeof netEnemyEvent==='function')ne
 function spawnPack(A){
   const t=pick(A);
   for(let tries=0;tries<14;tries++){
-    const a=rnd(0,TAU),r=rnd(22,40),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r,dist=Math.hypot(x,z);
-    if(dist<24||dist>WORLD_R-4||blocked(x,z,1.6))continue;
+    const a=rnd(0,TAU),r=rnd(22,40),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;
+    if(!fieldOk(x,z)||blocked(x,z,1.6))continue;
     const zn=zoneAt(x,z);if(!zn.id||(WB.mob&&!WB.mob.dead&&d2(x,z,WB.mob.x,WB.mob.z)<30*30))continue;
     let tooClose=false;for(const q of A)if(d2(x,z,q.x,q.z)<15*15)tooClose=true;if(tooClose)continue;
     const hw=huntInfo().on,gold=!hw&&zn.id>=1&&Math.random()<.014&&!MOBS.some(q=>q.golden&&!q.dead),elite=!gold&&Math.random()<(hw?.14:isNight()?.05:.035),type=gold?'slime':pick(zn.types),n=(elite||gold)?1:(MDEF[type].pack?rndi(MDEF[type].pack[0],MDEF[type].pack[1]):zn.id>=4?rndi(1,2):rndi(1,3));
-    for(let i=0;i<n;i++){const px=x+rnd(-3,3),pz=z+rnd(-3,3);if(blocked(px,pz,1)||Math.hypot(px,pz)<22)continue;makeMobObj(mobSeq++,type,px,pz,Math.max(1,mobLevel(px,pz)),elite,false,gold)}
+    for(let i=0;i<n;i++){const px=x+rnd(-3,3),pz=z+rnd(-3,3);if(blocked(px,pz,1)||!fieldOk(px,pz))continue;makeMobObj(mobSeq++,type,px,pz,Math.max(1,mobLevel(px,pz)),elite,false,gold)}
     return;
   }
 }
 function updateSpawns(dt,A){
   spawnT-=dt;
   for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;let far=true;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<80*80){far=false;break}if(far)removeMob(m,false)}
-  if(!A.some(q=>Math.hypot(q.x,q.z)>=22))return;
+  if(!A.some(q=>townD(q.x,q.z)>=22))return;
   const cap=Math.min(50,18*A.length);let n=0;for(const m of MOBS)if(!m.dead)n++;
   if(n<cap&&spawnT<=0){spawnPack(A);spawnT=.12}
 }
@@ -142,6 +142,7 @@ function updateMobAuth(m,dt,T){
   }
   if(!m.fly||m.dg||TW.on)pushOut(m,m.r*.7);
   if(m.dg)return;
+  if(onIsle(m.x)){const tx=ISLE.x+ISLE.T.x,tz=ISLE.z+ISLE.T.z,d=Math.hypot(m.x-tx,m.z-tz);if(d<ISLE.R+1.5){const k=(ISLE.R+1.5)/(d||1);m.x=tx+(m.x-tx)*k;m.z=tz+(m.z-tz)*k}isleClamp(m,.95);return}
   const d=Math.hypot(m.x,m.z);if(d<20.5){const k=20.5/(d||1);m.x*=k;m.z*=k}
   if(d>WORLD_R-2){m.x*=(WORLD_R-2)/d;m.z*=(WORLD_R-2)/d}
 }
@@ -154,7 +155,7 @@ function castPattern(m,c,t){
 }
 function aiMob(m,dt,nt,sp){
   const t=nt.t,d=nt.d,dx=(t.x-m.x)/(d||1),dz=(t.z-m.z)/(d||1);
-  switch(m.type){
+  switch(m.def.ai||m.type){
     case 'slime':{
       if(m.hop===undefined)m.hop=0;
       if(m.cd<=0){m.cd=rnd(1,1.5);m.hop=.38}
@@ -275,7 +276,7 @@ function animMob(m,dt){
   const o=m.m,t=m.age,mv=m.moving?1:0,g=o.g;
   g.position.x=m.x;g.position.z=m.z;g.rotation.y=m.face;
   let gs=m.scale;if(m.spawning)gs=m.scale*(1-m.sp/.35*.8);const pp=m.pop||0;if(pp>0)m.pop=Math.max(0,pp-dt*7);g.scale.set(gs*(1+pp*.14),gs*(1-pp*.12),gs*(1+pp*.14));
-  const kind=m.at||m.type;
+  const kind=m.at||m.def.at||m.type;
   switch(kind){
     case 'slime':{const k=m.hop>0?1:0;o.b.scale.set(1+Math.sin(t*6+m.ph)*.06+k*-.15,1+(k?.28:Math.sin(t*6+m.ph)*.08),1+Math.sin(t*6+m.ph)*.06+k*-.15);g.position.y=k?Math.sin(clamp(1-m.hop/.38,0,1)*Math.PI)*1.1:0;break}
     case 'skel':case 'archer':{const sw=Math.sin(t*10)*.7*(mv?1:.15);o.legL.rotation.x=sw;o.legR.rotation.x=-sw;

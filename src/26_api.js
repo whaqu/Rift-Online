@@ -73,7 +73,7 @@ const LocalAPI=(()=>{
     const d=today(),es=(a.last_daily===d||a.last_daily===yday())?(a.streak||0):0,dd=a.last_daily===d?(((a.streak||1)-1)%7)+1:(es%7)+1;
     return{name:a.name,cls:a.cls,job:a.job,hidden:a.hidden||null,hiddenOn:!!a.hiddenOn,hq:a.hq?{hid:a.hq.hid,s:a.hq.s,p:a.hq.p}:null,xpd:(a.xpp&&a.xpp.d===today())?a.xpp.n:0,level:a.level,xp:a.xp,need:xpNeed(a.level),gold:a.gold,kills:a.kills,
       duel:{w:0,l:0,pt:0},
-      quest:JSON.parse(JSON.stringify(qsEnsure(a))),semi:a.name===LOCAL_SEMI,admin:a.name===LOCAL_GM,daily:{ready:a.last_daily!==d,streak:es,day:dd},gather:{xp:a.gat_xp||0,lv:gatLvOf(a.gat_xp||0)},perks:(()=>{const k=Object.assign({a:0,h:0,c:0},a.perks||{});k.pts=Math.max(0,a.level-1-k.a-k.h-k.c);return k})(),hlv:a.hlv||0,hxp:a.hxp||0,stars:Object.assign({},a.stars||{}),spts:starFree({level:a.level,hlv:a.hlv||0,stars:a.stars}),dq:JSON.parse(JSON.stringify(dqEnsure(a))),
+      quest:JSON.parse(JSON.stringify(qsEnsure(a))),semi:a.name===LOCAL_SEMI,admin:a.name===LOCAL_GM,daily:{ready:a.last_daily!==d,streak:es,day:dd},gather:{xp:a.gat_xp||0,lv:gatLvOf(a.gat_xp||0)},perks:(()=>{const k=Object.assign({a:0,h:0,c:0},a.perks||{});k.pts=Math.max(0,a.level-1-k.a-k.h-k.c);return k})(),hlv:a.hlv||0,hxp:a.hxp||0,twb:Math.min(TOWER_MAX,(a.tower&&a.tower.best)||0),stars:Object.assign({},a.stars||{}),spts:starFree({level:a.level,hlv:a.hlv||0,stars:a.stars}),dq:JSON.parse(JSON.stringify(dqEnsure(a))),
       items:db.items.filter(i=>i.owner===a.name&&!i.gone).map(i=>({id:i.id,kind:i.kind,base:i.base,enh:i.enh,ench:i.ench,qty:i.qty,eq:i.eq,listed:i.listed,rune:i.rune||null}))};
   }
   const dropScrolls=n=>{for(const i of db.items)if(i.owner===n&&!i.gone&&isBound(i)){i.qty=0;i.gone=true}};
@@ -102,7 +102,7 @@ const LocalAPI=(()=>{
     if(kind==='potion'||kind==='mat'){const it=db.items.find(i=>i.owner===n&&i.kind===kind&&i.base===base&&!i.listed&&!i.gone);if(it){it.qty+=q;return it}}
     const it={id:db.nid++,owner:n,kind,base,enh:0,ench:[],qty:q,eq:false,listed:false,gone:false};db.items.push(it);return it;
   }
-  function applyXp(a,x){if(a.name===LOCAL_SEMI)return;if(a.hidden&&a.hiddenOn&&(a.hlv||0)<HLV_MAX){a.hxp=(a.hxp||0)+x;a.hlv=a.hlv||0;while(a.hlv<HLV_MAX&&a.hxp>=HLV_XP){a.hxp-=HLV_XP;a.hlv++}if(a.hlv>=HLV_MAX)a.hxp=0}a.xp+=x;while(a.level<99&&a.xp>=xpNeed(a.level)){a.xp-=xpNeed(a.level);a.level++}if(a.level>=99)a.xp=0}
+  function applyXp(a,x){if(a.name===LOCAL_SEMI)return;a.hlv=a.hlv||0;if((a.hidden&&a.hiddenOn||a.level>=LV_CAP)&&a.hlv<HLV_MAX){a.hxp=(a.hxp||0)+x;while(a.hlv<HLV_MAX&&a.hxp>=hlvNeed(a.hlv)){a.hxp-=hlvNeed(a.hlv);a.hlv++}if(a.hlv>=HLV_MAX)a.hxp=0}a.xp+=x;while(a.level<LV_CAP&&a.xp>=xpNeed(a.level)){a.xp-=xpNeed(a.level);a.level++}if(a.level>=LV_CAP)a.xp=0}
   const isNightL=()=>{const p=((Date.now()/1000)%DAYLEN)/DAYLEN;return p>=.55&&p<.95};
   const rnd01=Math.random;
   // seed a few fake market listings so the auction house isn't empty offline
@@ -133,9 +133,10 @@ const LocalAPI=(()=>{
       if(!a.gq_ts||Date.now()-a.gq_ts>30*60e3){a.gq_n=0;a.gq_ts=Date.now()}
       const zc=[0,0,0,0,0,0,0,0,0,0,0],ze=zc.slice();let ec=0;
       for(const k of kills||[]){
-        let zz=clamp(k.z|0||1,1,10);if(zz===10&&a.level<89)zz=9;const z=zz,el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
-        const lo=[1,8,16,26,40,60,70,78,88,99][z-1],hi=[10,18,28,42,62,72,80,89,99,110][z-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
-        tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm);
+        let zz=clamp(k.z|0||1,1,15);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
+        const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
+        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
+        tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm*im);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm*im);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
         for(let i=0;i<nn;i++){if(el){mc[mz]+=2+Math.floor(rnd01()*3);if(rnd01()<.25)cores++}else if(rnd01()<.25)mc[mz]++}
@@ -233,7 +234,7 @@ const LocalAPI=(()=>{
       }
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
-      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
+      if(a.level>=XP_BOOST.minLv&&(a.hlv||0)<HLV_MAX&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
       if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&!a.hq&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
       hqProg(a,'dungeon',0,dg,1);wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
@@ -257,7 +258,7 @@ const LocalAPI=(()=>{
       const b=w.t[me.tier];if(b.hp>0||me.dmg<Math.floor(b.max/100))E('NO_RUN');me.claimed=true;
       const rk=1+Object.values(w.m).filter(x=>x.tier===me.tier&&x.dmg>me.dmg).length,hi=me.tier===2,rw=[];
       const gd=(hi?[120000,80000,60000,50000,40000]:[15000,10000,8000,6000,5000])[Math.min(rk,5)-1];a.gold+=gd;rw.push({t:'gold',n:gd});
-      if(a.level<99&&n!==LOCAL_SEMI){const xv=Math.floor(xpNeed(a.level)*[.15,.12,.10,.08,.06][Math.min(rk,5)-1]*(hi?1:.5));applyXp(a,xv);rw.push({t:'xp',n:xv})}
+      if(a.level<LV_CAP&&n!==LOCAL_SEMI){const xv=Math.floor(xpNeed(a.level)*[.15,.12,.10,.08,.06][Math.min(rk,5)-1]*(hi?1:.5));applyXp(a,xv);rw.push({t:'xp',n:xv})}
       if(n!==LOCAL_SEMI){
         const pot=hi?'hp3':'hp2',pn=hi?10:5;give(n,'potion',pot,pn);rw.push({t:'potion',base:pot,n:pn});
         if(hi)for(let i=0;i<2;i++){const er=REGION_RUNE[Math.floor(rnd01()*9)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
@@ -306,10 +307,10 @@ const LocalAPI=(()=>{
       let gold=0;
       if(act!=='info'){semiLock(n);if(a.level<TOWER_LV)E('LOW_LEVEL')}
       if(act==='start'){if(!(f===1||(f%5===1&&f<=T.best)))E('BAD_ARGS');T.cur=f-1}
-      else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=4000+f*1000;a.gold+=gold;
-        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xq2',1)}
-        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xq3',1);give(n,'potion','hp3',5)}}}
-      wr();return{best:T.best,paid:T.paid,cur:T.cur,gold,got:[],rank:T.best?[{name:n,best:T.best}]:[],profile:pf(a)};
+      else if(act==='clear'){if(f!==T.cur+1||f>TOWER_MAX)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=TOWER_MAX){T.paid=f;gold=4000+f*1000;a.gold+=gold;
+        if(f%5===0){give(n,'mat','core',3);if((a.hlv||0)<HLV_MAX)give(n,'potion','xq2',1)}
+        if(f%10===0){give(n,'mat','m10',8);if((a.hlv||0)<HLV_MAX)give(n,'potion','xq3',1);give(n,'potion','hp3',5)}}}
+      wr();const tb=Math.min(TOWER_MAX,T.best);return{best:tb,paid:T.paid,cur:T.cur,gold,got:[],rank:tb?[{name:n,best:tb}]:[],profile:pf(a)};
     },
     bountyAct(n,t,claim){
       rd();const a=auth(n,t),b=bountyEnsure(a);let bonus=false;
@@ -347,11 +348,11 @@ const LocalAPI=(()=>{
     usePotion(n,t,base){
       rd();const a=auth(n,t);if(base==='rr'||base==='er'||base==='wr'||String(base).startsWith('hc_'))E('BAD_ARGS');
       const isx=/^xp[1-3]$/.test(base),isq=/^xq[1-3]$/.test(base);let used=0,gain=0;
-      if(isx||isq){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL')}
+      if(isx||isq){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=LV_CAP&&(a.hlv||0)>=HLV_MAX)E('MAX_LEVEL')}
       if(isx){used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
       const it=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base===base&&!i.listed&&!i.gone&&i.qty>0);if(!it)E('NO_POTION');
       it.qty--;if(it.qty<=0)it.gone=true;
-      if(isx||isq){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);if(isx)a.xpp={d:today(),n:used+1}}
+      if(isx||isq){gain=Math.floor((a.level>=LV_CAP?hlvNeed(a.hlv||0):xpNeed(a.level))*POTIONS[base].pct);applyXp(a,gain);if(isx)a.xpp={d:today(),n:used+1}}
       else if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,xp:gain,profile:pf(a)};
     },
     enhance(n,t,id,useWard){semiLock(n);

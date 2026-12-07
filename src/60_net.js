@@ -185,7 +185,7 @@ function syncPeers(){
 const peerLabel=p=>(p.lv?'Lv.'+p.lv+' ':'')+p.name;
 /* level / class / job / weapon of another player; returns true when something changed */
 function applyPeerInfo(p,m){
-  const c=CLASSES.includes(m.cls)?m.cls:'warrior',j=jobDef(m.job)?m.job:c,w=typeof m.w==='string'&&m.w.length<24?m.w:null,lv=clamp(Math.floor(+m.lv)||0,0,99)||p.lv;
+  const c=CLASSES.includes(m.cls)?m.cls:'warrior',j=jobDef(m.job)?m.job:c,w=typeof m.w==='string'&&m.w.length<24?m.w:null,lv=clamp(Math.floor(+m.lv)||0,0,LV_CAP)||p.lv;
   const look=c!==p.cls||j!==p.job||w!==p.w,changed=look||lv!==p.lv;
   if(look){p.cls=c;p.job=j;p.w=w;if(p.model){entG.remove(p.model.g);p.model=null}}
   p.lv=lv;if(p.label)p.label.el.textContent=peerLabel(p);
@@ -195,7 +195,7 @@ function dropPeer(k){const p=NET.peers[k];if(!p)return;dropGolems(p);dropCape(p)
 function onPos(d){
   if(!d||typeof d.n!=='string')return;const p=NET.peers[d.n];if(!p)return;
   const x=+d.x,z=+d.z,f=+d.f;if(!isFinite(x)||!isFinite(z)||!isFinite(f))return;
-  {const nx=clamp(x,-WORLD_R,1500),nz=clamp(z,-WORLD_R,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
+  {const nx=clamp(x,-4000,1500),nz=clamp(z,-WORLD_R,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
    // packets are sparse (5/s): estimate velocity so the avatar keeps gliding between them instead of stepping
    if(p.got&&d.m&&dt>.05&&dt<.7){const vx=(nx-p.tx)/dt,vz=(nz-p.tz)/dt,sp=Math.hypot(vx,vz);if(sp<110){p.vx=lerp(p.vx||0,vx,.7);p.vz=lerp(p.vz||0,vz,.7)}else{p.vx=p.vz=0}}
    else{p.vx=p.vz=0}
@@ -300,7 +300,7 @@ function onHit(d){
 }
 function onKillCredit(d){
   if(!d||!Array.isArray(d.to)||!d.to.includes(SES.name))return;
-  registerKill({zid:clamp(d.z|0,1,10),ml:clamp(d.ml|0,1,110),elite:!!d.e,x:+d.x||P.x,z:+d.zz||P.z,r:1});
+  registerKill({zid:clamp(d.z|0,1,15),ml:clamp(d.ml|0,1,140),elite:!!d.e,x:+d.x||P.x,z:+d.zz||P.z,r:1});
 }
 function onEnemyEv(d){if(!d||!d.ev||isAuth())return;const e=d.ev;if(!isFinite(+e.x)||!isFinite(+e.z))return;runEnemyEvent(e)}
 

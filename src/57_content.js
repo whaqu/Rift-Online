@@ -94,7 +94,7 @@ UI.handlers.boxopen=async v=>{
 };
 
 /* ---- rift tower: floor after floor in a closed arena. Floors are reported to the server (rw_tower_act) ---- */
-const TOWER_LV=75,TOWER_TIME=90;
+const TOWER_LV=75,TOWER_TIME=90,TOWER_MAX=75;
 const TOWER_ATMO={bg:0x0a0618,sky:0x241a48,gr:0x100a22,hi:.65,sun:.45,sc:0xc8b8ff,rc:0x9a6aff,ri:.45,fd:.01};
 const towerScale=f=>({ml:Math.min(110,90+Math.floor(f/2)),hp:Math.pow(1.08,f-1),dmg:Math.pow(1.04,f-1),n:Math.min(12,5+Math.floor(f/4))});
 /* the colour of the tower changes every five floors */
@@ -225,30 +225,32 @@ async function towerReport(){
   try{
     const r=await API.call('towerAct','clear',f);if(!TW.on||TW.floor!==f)return;
     if(r.gold){UI.feedText(f+'층 보상 +'+fmtG(r.gold),'#ffd24a');for(const g of r.got||[])UI.feed(g)}
-    derive();UI.refreshHud();sfx('level');healP(Math.round(S.maxHp*.3));TW.ph='next';TW.wait=1.5;
+    derive();UI.refreshHud();sfx('level');healP(Math.round(S.maxHp*.3));
+    if(f>=TOWER_MAX){SES.pf.twb=TOWER_MAX;TW.ph='done';towerConquered();return}
+    TW.ph='next';TW.wait=1.5;
   }catch(e){if(/TOO_FAST/.test(e.message)){TW.ph='clear';TW.wait=1}else towerExit(errKo(e.message))}
 }
 
 /* with the RPG screen off: the game's own navy and gold, laid out as an entrance — banner, record, rewards, floors, ranking */
 const TWC_ART='<svg viewBox="0 0 64 80" width="58" height="72"><path d="M20 78l4-52h16l4 52z" fill="#3a3466"/><path d="M24 26l8-22 8 22z" fill="#6a55b8"/><path d="M18 26h28v6H18zM16 76h32v4H16z" fill="#d9b05a"/><path d="M28 78V64a4 5 0 018 0v14z" fill="#c9a2ff"/><path d="M30 38h4v8h-4zM30 52h4v6h-4z" fill="#f0d283"/><path d="M8 18l3 5-3 5-3-5zM55 36l3 5-3 5-3-5z" fill="#9a6aff"/></svg>';
 function towerPlainHtml(tw,lv){
-  const lock=lv<TOWER_LV,paid=Math.min(60,tw.paid||0);
-  let h='<div class="twc"><div class="hero">'+TWC_ART+'<div><b>끝없이 오르는 탑</b><span>혼자 도전 · 층마다 '+TOWER_TIME+'초 · 처치 후 계단으로</span></div></div>'+
-    '<div class="stats"><div><span>최고 기록</span><b>'+tw.best+'<small>층</small></b></div><div><span>오늘 보상</span><b>'+paid+'<small> / 60층</small></b><i><u style="width:'+Math.round(paid/60*100)+'%"></u></i></div></div>'+
+  const lock=lv<TOWER_LV,paid=Math.min(TOWER_MAX,tw.paid||0);
+  let h='<div class="twc"><div class="hero">'+TWC_ART+'<div><b>'+TOWER_MAX+'층의 탑</b><span>혼자 도전 · 층마다 '+TOWER_TIME+'초 · 처치 후 계단으로</span></div></div>'+
+    '<div class="stats"><div><span>최고 기록</span><b>'+tw.best+'<small>층</small></b></div><div><span>오늘 보상</span><b>'+paid+'<small> / '+TOWER_MAX+'층</small></b><i><u style="width:'+Math.round(paid/TOWER_MAX*100)+'%"></u></i></div></div>'+
     '<div class="rw"><div><b>5층마다</b>핵 · 룬</div><div><b>10층마다</b>심연의 정수</div><div><b>25층마다</b>만물의 룬</div></div>';
   if(lock)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>';
-  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const top=s[s.length-1],rest=s.slice(0,-1),show=rest.length>3?[1,...rest.slice(-2)]:rest;
+  else{const s=[1];for(let f=6;f<=Math.min(tw.best,TOWER_MAX);f+=5)s.push(f);const top=s[s.length-1],rest=s.slice(0,-1),show=rest.length>3?[1,...rest.slice(-2)]:rest;
     h+='<button class="btn go" data-a="twgo" data-v="'+top+'">'+top+'층부터 도전</button>'+(show.length?'<div class="others">'+show.map(f=>'<button class="btn sm sec" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>':'')}
   h+='<div class="rh">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rk'+(i<3?' m'+(i+1):'')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div class="dim">아직 기록이 없습니다. 첫 이름을 남겨 보세요.</div>');
-  return h+'<div class="dim" style="margin-top:8px;font-size:11px">층 보상은 하루에 한 번씩, 60층까지 받습니다.</div></div>';
+  return h+'<div class="dim" style="margin-top:8px;font-size:11px">탑은 '+TOWER_MAX+'층이 끝입니다. 층 보상은 하루에 한 번씩 '+TOWER_MAX+'층까지 받고, '+TOWER_MAX+'층을 깨면 입구가 두 번째 섬으로 가는 포탈이 됩니다.</div></div>';
 }
 /* the tower's own window: banner, record plaques, a rule scroll, floor gates and the hall of fame */
 function towerWindowHtml(tw,lv){
   if(!uiSkin())return towerPlainHtml(tw,lv);
   let h='<div class="twr"><h3>리프트 탑</h3><div class="orn"></div><div class="plq"><div><b>'+tw.best+'</b><span>최고 기록(층)</span></div><div><b>'+tw.paid+'</b><span>오늘 보상 받은 층</span></div></div>'+
-    '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 층 보상은 하루 한 번, 60층까지<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
+    '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 탑은 '+TOWER_MAX+'층까지, 층 보상은 하루 한 번<br>· '+TOWER_MAX+'층을 넘으면 입구가 두 번째 섬으로 열린다<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
   if(lv<TOWER_LV)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 문을 열 수 있습니다.</div>';
-  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
+  else{const s=[1];for(let f=6;f<=Math.min(tw.best,TOWER_MAX);f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
     h+='<div class="gates">'+show.map(f=>'<button class="gate" data-a="twgo" data-v="'+f+'"><b>'+f+'</b>층 입장</button>').join('')+'</div>'}
   h+='<h3 style="font-size:15px;margin-top:14px">명예의 전당</h3><div class="orn"></div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rank'+(i?'':' top')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div style="text-align:center;color:#b9a9d0">아직 이름을 새긴 이가 없습니다.</div>');
   return h+'</div>';
@@ -315,7 +317,7 @@ function towerPortalBuild(){
   add(new THREE.BoxGeometry(4.4,.6,.8),stone,0,4.2,0);
   const disc=add(new THREE.CircleGeometry(1.55,24),veil,0,2.1,0),swirl=add(new THREE.RingGeometry(.7,1.4,6),veil,0,2.1,.06),floor=add(new THREE.RingGeometry(1.7,1.95,32),glowM,0,.32,0);floor.rotation.x=-Math.PI/2;
   const halo=glow(0x9a6aff,6,.45);halo.position.set(0,2.3,0);g.add(halo);
-  TPORT.obj={g,disc,swirl,halo,label:makeLabel('리프트 탑','st')};
+  TPORT.obj={g,disc,swirl,halo,glowM,veil,label:makeLabel('리프트 탑','st')};
 }
 function towerPortal(dt){
   if(!TPORT.obj)towerPortalBuild();
@@ -323,8 +325,8 @@ function towerPortal(dt){
   o.g.visible=on;
   if(!on||d>40||CUT){o.label.el.style.display='none';if(!on){TPORT.near=true;return}}
   else o.label.pos(TPORT.x,5.8,TPORT.z);
-  o.swirl.rotation.z+=dt*1.8;o.halo.material.opacity=.4+Math.sin(G.t*3)*.12;
-  if(d<1.8){if(!TPORT.near&&!UI.modal&&!P.dead&&!DU.on){TPORT.near=true;sfx('tele');openChallenge('tower')}}
+  o.swirl.rotation.z+=dt*1.8;o.halo.material.opacity=.4+Math.sin(G.t*3)*.12;isleGateLook(o);
+  if(d<1.8){if(!TPORT.near&&!UI.modal&&!P.dead&&!DU.on){TPORT.near=true;sfx('tele');if(towerDone())openIsleGate();else openChallenge('tower')}}
   else if(d>3)TPORT.near=false;
 }
 function contentMenuButton(){

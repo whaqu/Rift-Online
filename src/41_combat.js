@@ -142,7 +142,8 @@ function registerKill(m){
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
   const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0)+'|'+(DG.on?DG.id:'');KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
   if(m.golden){UI.feedText('황금 슬라임 처치! 골드가 쏟아집니다','#ffd24a');shockRing(m.x,m.z,5,0xffd24a,.6);for(let i=0;i<40;i++)emit(m.x,1,m.z,rnd(-7,7),rnd(5,13),rnd(-7,7),1.1,0xffd24a,22);sfx('level')}
-  const gold=Math.floor((2+m.ml*1.6)*(el?5:1))*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=(6+m.ml*4)*(el?6:1)*w*bst;
+  const iz=m.zid>10?ISLE_ZONES[m.zid-11]:null,ixm=iz?iz.xm:1,ml=Math.min(m.ml,SES.pf.level+10);
+  const gold=Math.floor((2+ml*1.6)*(el?5:1)*ixm)*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=Math.floor((6+ml*4)*(el?6:1)*w*bst*ixm);
   dmgNum(m.x,m.r*1.5+2.2,m.z,'+'+fmtN(xp)+' XP','xp');
   const n=Math.min(8,Math.ceil(gold/6));for(let i=0;i<n;i++)emit(m.x,1,m.z,rnd(-4,4),rnd(4,9),rnd(-4,4),.8,0xffd24a,22);
   if(KBn>=12)flushKills();
@@ -154,18 +155,23 @@ async function flushKills(){
   if(claiming||!KBn||!SES.token)return;
   const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',d:p[4]||'',n:KB[k]})}
   for(const k in KB)delete KB[k];KBn=0;claiming=true;KBt=0;
-  const before=SES.pf.level;
+  const before=SES.pf.level,hb=hlvOf(SES.pf);
   try{
     const r=await API.call('claim',arr);
     if(r.gold)dmgNum(P.x,2.6,P.z,'+'+fmtN(r.gold)+' G','gold');
     for(const d of r.drops||[])UI.feed(d);
-    if(SES.pf.level>before)onLevelUp();
+    if(SES.pf.level>before)onLevelUp();else if(hlvOf(SES.pf)>hb)onHiddenLevel(hb);
     UI.refreshHud();UI.afterProfile&&UI.afterProfile();
   }catch(e){UI.toast(errKo(e.message))}
   claiming=false;
 }
+/* hidden level up (Lv.100 or the hidden class): green burst and a feed line */
+function onHiddenLevel(prev){
+  const hl=hlvOf(SES.pf);derive();P.hp=S.maxHp;sfx('level');dmgNum(P.x,3.8,P.z,'HIDDEN +'+hl,'xp');shockRing(P.x,P.z,6,0x7dffa8,.6);pillar(P.x,P.z,0x7dffa8,12,.8);burst(P.x,1,P.z,30,0x7dffa8,8,1,2);
+  UI.feedText('히든 레벨 +'+hl+' 달성','#7dffa8');UI.refreshHud();
+}
 function onLevelUp(){
   derive();P.hp=S.maxHp;sfx('level');dmgNum(P.x,3.8,P.z,'LEVEL UP','info');shockRing(P.x,P.z,5,0xffe27a,.6);shockRing(P.x,P.z,9,0xfff3b0,.9);pillar(P.x,P.z,0xffe27a,12,.8);burst(P.x,1,P.z,40,0xffe27a,9,1,2);flashDisc(P.x,P.z,4,0xffe27a,.5);cam.shake=Math.max(cam.shake,.3);
   UI.feedText('레벨 '+SES.pf.level+' 달성','#ffe27a');netSys('lv',SES.pf.level);netPresence();
-  UI.refreshHud();if(UI.refreshTouch)UI.refreshTouch();if(SES.pf.level===MAXLV)UI.toast('만렙 달성! 궁극기 해금: '+ULT[SES.pf.cls].name+' (F)');
+  UI.refreshHud();if(UI.refreshTouch)UI.refreshTouch();if(SES.pf.level===MAXLV)UI.toast('Lv.'+MAXLV+' 달성! 궁극기 해금: '+ULT[SES.pf.cls].name+' (F)');if(SES.pf.level===LV_CAP)UI.toast('만렙 Lv.'+LV_CAP+' 달성! 이제 경험치가 히든 레벨로 쌓입니다',4000);
 }

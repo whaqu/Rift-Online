@@ -137,7 +137,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
   }
   // ---- level perks ----
   {
-    setAcc({level:30});await g.API.call('claim',[]);
+    setAcc({level:30,xp:0});await g.API.call('claim',[]);
     const k0=g.perkOf(g.SES.pf);T(k0.pts===29,'perk points = level-1 ('+k0.pts+')');
     g.derive();const atk0=g.S.atk,hp0=g.S.maxHp;
     for(let i=0;i<4;i++)await g.UI.handlers.perk('a');for(let i=0;i<3;i++)await g.UI.handlers.perk('h');for(let i=0;i<5;i++)await g.UI.handlers.perk('c');
@@ -319,9 +319,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       await g.API.call('runeAttach',w.id,a.id);T(g.myOmni()===2,'angel rune gives the wing aura');
       const o=g.makeHeroFor('warrior','warrior',0xffffff);g.omniApply(o,2);T(o.omni&&o.omni.kind===2&&o.omni.pieces.length>10,'angel wings are built');o.omni.anim(1.7,0,0);g.omniApply(o,1);T(o.omni.kind===1,'aura swaps');g.omniApply(o,0);T(!o.omni,'aura removed');
       {const fx=b=>g.weaponRuneFx({base:b,rune:'angel:1'}).hp,old=g.UNAMES.sword_11;
-        T(!g.angelSyn('sword_11','angel:1')&&Math.abs(fx('sword_11')-.3)<1e-9,'no synergy without 대천사 in the name');
+        T(!g.angelSyn('sword_11','angel:1')&&Math.abs(fx('sword_11')-.8)<1e-9,'no synergy without 대천사 in the name');
         for(const n of['천사의 검','타락천사의 검']){g.UNAMES.sword_11=n;T(!g.angelSyn('sword_11','angel:1'),'no synergy for '+n)}
-        g.UNAMES.sword_11='대천사의 검';T(g.angelSyn('sword_11','angel:1')&&!g.angelSyn('sword_11','all:1')&&Math.abs(fx('sword_11')-.39)<1e-9,'대천사 weapon gets the synergy');g.UNAMES.sword_11=old}
+        g.UNAMES.sword_11='대천사의 검';T(g.angelSyn('sword_11','angel:1')&&!g.angelSyn('sword_11','all:1')&&Math.abs(fx('sword_11')-1.2)<1e-9,'대천사 weapon gets the synergy');g.UNAMES.sword_11=old}
     }
     {
       const w=g.SES.pf.items.find(i=>i.base==='sword_11_3'),d4=JSON.parse(localStorage.getItem(K));d4.acc[me].gold=150000;localStorage.setItem(K,JSON.stringify(d4));await g.API.resume(me,g.SES.token);
@@ -386,8 +386,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       T(r4.xp===Math.floor(need*.04)&&g.SES.pf.xp===r4.xp,'xp potion gives 4% of the level '+r4.xp+' '+need);
       for(let i=0;i<9;i++)await g.API.call('usePotion','xp1');
       T(await err(()=>g.API.call('usePotion','xp1'))==='XP_LIMIT','xp potions are limited to 10 a day');
-      await up(d=>{d.acc[me].level=99});
-      T(await err(()=>g.API.call('usePotion','xp1'))==='MAX_LEVEL','no xp potions at Lv.99');
+      await up(d=>{d.acc[me].level=100;d.acc[me].hlv=100});
+      T(await err(()=>g.API.call('usePotion','xp1'))==='MAX_LEVEL','no xp potions at Lv.100 with hidden +100');await up(d=>{d.acc[me].hlv=0});
       await up(d=>{const a=d.acc[me];a.level=99;a.hidden='arch';a.hiddenOn=true});
     }
     await g.API.call('equip',bow);g.derive();g.buildPlayerModel();T(g.S.atkCls==='archer','any weapon, fighting the weapon\'s way');
@@ -637,9 +637,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     await g.API.login('일반유저','pw1234');g.openGM();T(g.UI.modal!=='GM 패널','GM panel refuses normal account');
   }
   T(g.RECIPES.some(r=>r.id==='angel_wing'&&r.base==='wing_11')&&g.RECIPES.some(r=>r.id==='fall_rune'&&r.out==='rune:fall'),'wing and fall rune recipes exist');
-  T(g.weaponAtk('wing_11',0)===1500&&g.wingFactor('arch',{base:'wing_11',rune:'angel:1'})*1500===5000&&g.wingFactor('angel',{base:'wing_11',rune:'angel:1'})*1500===3000&&g.wingFactor('arch',{base:'wing_11'})===1&&!g.wingOk('fallen'),'wing attack 1500 / 3000 / 5000, no fallen');
+  T(g.weaponAtk('wing_11',0)===1500&&g.wingFactor('arch',{base:'wing_11',rune:'angel:1'})*1500===8000&&g.wingFactor('angel',{base:'wing_11',rune:'angel:1'})*1500===4500&&g.wingFactor('arch',{base:'wing_11'})===1&&!g.wingOk('fallen'),'wing attack 1500 / 4500 / 8000, no fallen');
   T(g.runeBonus('sword_10',  'fall:1')>1&&g.runeBonus('sword_5','fall:1')===0&&g.runeFx('fall:1').rg===0&&g.runeFx('angel:1').rg>0,'fall rune: abyss synergy, no regen');
-  T(g.RECIPES.some(r=>r.id==='fall_wing'&&r.base==='fwing_11')&&g.wingOk('fallen','fwing_11')&&!g.wingOk('arch','fwing_11')&&!g.wingOk('fallen','wing_11')&&g.wingFactor('fallen',{base:'fwing_11',rune:'fall:1'})*1500===5000&&g.wingFactor('fallen',{base:'fwing_11'})===1,'fallen wing: fallen only, 1500 / 5000 with fall rune');
+  T(g.RECIPES.some(r=>r.id==='fall_wing'&&r.base==='fwing_11')&&g.wingOk('fallen','fwing_11')&&!g.wingOk('arch','fwing_11')&&!g.wingOk('fallen','wing_11')&&g.wingFactor('fallen',{base:'fwing_11',rune:'fall:1'})*1500===8000&&g.wingFactor('fallen',{base:'fwing_11'})===1,'fallen wing: fallen only, 1500 / 5000 with fall rune');
   {const N=g.NET,keep={on:N.on,party:N.party,hb:N.hb,offAt:N.offAt,count:N.count,total:N.total,peers:N.peers};
     N.count=3;N.total=0;T(g.netLoad()===0,'load tier 0 for a small server');N.count=7;T(g.netLoad()===1,'load tier 1 above 5 players');N.count=3;N.total=10;T(g.netLoad()===2,'load tier 2 counts everyone online across channels');
     N.party={id:'t',leader:'other',members:['other',g.SES.name]};N.on=false;N.offAt=performance.now();N.hb={};g.netSendHit({id:77},40,{kx:1,kz:0,kb:2});g.netSendHit({id:77},25,null);
@@ -950,6 +950,53 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     g.testBegin();g.enterGame();step(10,.05);const n=g.MOBS.filter(m=>m.exhibit).length,all=g.testList();T(n===all.field.length+all.boss.length+all.world.length,'every monster is on display '+n);
     const first=g.MOBS.find(m=>m.exhibit);first.spawning=false;g.applyMobDmg(first,first.maxHp*3);step(70,.05);T(g.MOBS.filter(m=>m.exhibit&&!m.dead).length===n,'a killed exhibit comes back');
     g.testClear();g.TEST.on=false;g.TS.box=null;g.TS.heroes=[];
+  }
+  { // b69: level 100, hidden level for everyone, angel runes, tower 75, the second island
+    await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close&&g.UI.close();const K='rw_local_db_v1',dbm=f=>{const d=JSON.parse(localStorage.getItem(K));f(d.acc[g.SES.name],d);localStorage.setItem(K,JSON.stringify(d))};
+    const er=async f=>{try{await f();return''}catch(e){return e.message}};
+    T(g.LV_CAP===100&&g.MAXLV===99&&g.HLV_MAX===100&&g.hlvNeed(0)===50000&&g.hlvNeed(49)===50000&&g.hlvNeed(50)===100000,'level 100, hidden level costs');
+    dbm(a=>{a.level=99;a.xp=g.xpNeed(99)-5;a.hidden=null;a.hiddenOn=false;a.hlv=0;a.hxp=0;a.tokens=80;a.ts=Date.now();a.gold=1e7});
+    await g.API.call('claim',[{z:9,ml:99,n:30,e:true}]);T(g.SES.pf.level===100&&g.SES.pf.xp===0,'Lv.100 reached and capped');
+    dbm(a=>{a.tokens=80;a.ts=Date.now()});await g.API.call('claim',[{z:9,ml:99,n:30,e:true}]);T((g.SES.pf.hxp||0)>0||(g.SES.pf.hlv||0)>0,'Lv.100 XP fills the hidden level without a hidden class');
+    await g.API.call('buy','xp1');const l0=g.SES.pf.hlv||0,rp=await g.API.call('usePotion','xp1');T(rp.xp===Math.floor(g.hlvNeed(l0)*.04),'XP potion at Lv.100 feeds the hidden level '+rp.xp);
+    dbm(a=>{a.hlv=100;a.hxp=0});await g.API.call('buy','xp1');T(await er(()=>g.API.call('usePotion','xp1'))==='MAX_LEVEL','no potion at hidden +100');
+    dbm(a=>{a.hlv=20});await g.API.call('claim',[]);g.derive();const a20=g.S.atk,h20=g.S.maxHp;dbm(a=>{a.hlv=0});await g.API.call('claim',[]);g.derive();
+    T(a20/g.S.atk>1.65&&h20>g.S.maxHp,'hidden levels make an ordinary class stronger '+(a20/g.S.atk).toFixed(2));
+    T(Math.abs(g.hlvFx(10).atk-.5)<1e-9&&Math.abs(g.hlvFx(100).atk-2.3)<1e-9,'hidden level steps');
+    T(g.runeFx('angel:1').atk===.6&&g.runeFx('angel:1').hp===.8&&g.runeFx('fall:1').atk===.75&&g.ARCH_SYN.atk===1.6,'angel runes buffed');
+    {g.derive();const a0=g.S.atk;const w=g.SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);if(w){const r0=w.rune;w.rune='angel:1';g.derive();T(g.S.atk>a0*1.5,'angel rune raises attack');w.rune=r0;g.derive()}}
+    /* tower: 75 floors, then the portal leads to the island */
+    dbm(a=>{a.tower={best:74,day:new Date().toDateString(),paid:0,cur:74}});await g.API.call('claim',[]);T(!g.towerDone(),'tower not done at 74');
+    const c75=await g.API.call('towerAct','clear',75);T(c75.best===75&&g.SES.pf.twb===75&&g.towerDone(),'floor 75 clears the tower');
+    T(await er(()=>g.API.call('towerAct','clear',76))==='BAD_ARGS','no floor 76');
+    T(!/data-v="76"/.test(g.towerWindowHtml({best:101,paid:0,rank:[]},99))&&/data-v="71"/.test(g.towerWindowHtml({best:101,paid:0,rank:[]},99)),'tower gates stop at 71');
+    dbm(a=>{a.tokens=80;a.ts=Date.now()});const c10=await g.API.call('claim',[{z:10,ml:110,n:10}]);dbm(a=>{a.tokens=80;a.ts=Date.now()});const c15=await g.API.call('claim',[{z:15,ml:130,n:10}]);
+    T(Math.abs(c15.xp/c10.xp-8)<.05,'island zone 15 pays x8 '+(c15.xp/c10.xp).toFixed(2));
+    dbm(a=>{a.tower.best=10;a.tokens=80;a.ts=Date.now()});const cl=await g.API.call('claim',[{z:15,ml:130,n:10}]);T(cl.xp<c10.xp,'island claims need the tower');dbm(a=>{a.tower.best=75});await g.API.call('claim',[]);
+    /* island shape and zones */
+    const I=g.ISLE,TX=I.x+I.T.x,TZ=I.z+I.T.z;
+    T(g.zoneAt(TX,TZ).id===0&&g.inTown(TX,TZ)&&!g.inTown(TX,TZ-40),'harbour town is the safe zone');
+    T([200,80,-80,-240,-380].map(lz=>g.zoneAt(I.x,I.z+lz).id).join()==='11,12,13,14,15','five island zones north of the town');
+    T(g.isleN(0,I.T.z+30)<.9&&g.isleN(0,560)>1&&g.isleN(380,0)>1&&g.isleN(250,0)<1,'the island is not a circle and ends at the sea');
+    {const e={x:I.x+900,z:I.z+40};g.isleClamp(e);T(g.isleN(e.x-I.x,e.z-I.z)<=I.LIM+1e-9,'nobody walks into the sea')}
+    T(g.fieldOk(I.x,I.z)&&!g.fieldOk(TX,TZ)&&!g.fieldOk(I.x+2000,I.z),'island field spots');
+    {const lv=g.mobLevel(I.x,I.z-400);T(lv>=124&&lv<=135,'volcano monsters are Lv.124+ '+lv)}
+    /* walk into the cleared tower portal, cross to the island */
+    g.P.dead=false;g.P.x=0;g.P.z=7;step(3);g.P.x=g.TPORT.x;g.P.z=g.TPORT.z;step(3);await sleep(30);T(g.UI.modal==='두 번째 섬','the cleared tower portal offers the island');
+    g.UI.handlers.isgo();await sleep(250);step(4,.05);
+    T(g.onIsle(g.P.x)&&g.ISLE.g&&g.ISLE.g.visible&&!g.worldG.visible&&g.isleTownD(g.P.x,g.P.z)<14,'travel to the island');
+    T(g.WORLD.npcs.filter(n=>n.isle).length===3&&g.DGP.some(p=>p.kind==='isle'),'island stalls and the return arch');
+    T(g.WORLD.nodes.some(n=>g.onIsle(n.x)&&n.k==='wood')&&g.WORLD.nodes.some(n=>g.onIsle(n.x)&&n.k==='weed'),'island trees and grass can be gathered');
+    g.drawMini();
+    {const keep=g.MOBS.splice(0);const types=['reefcrab','tidesprite','mantis','sporecap','kitsune','blossomgolem','moonstag','lakewitch','drake','magmabrute'];let okm=true;
+      types.forEach((k,i)=>{const lz=[200,200,80,80,-80,-80,-240,-240,-380,-380][i];const m=g.makeMobObj(97000+i,k,I.x+20,I.z+lz,120,false,false,false);m.spawning=false;for(let f=0;f<20;f++){g.animMob(m,.05);g.updateMobAuth(m,.05,[{x:I.x+24,z:I.z+lz,me:true}])}if(!(m.maxHp>g.mobHp(120)*g.MDEF[k].hpM*2)||!Number.isFinite(m.x))okm=false});
+      T(okm&&g.MTYPES.includes('magmabrute'),'ten island monsters are built, move and are tougher');g.resetMobs();g.MOBS.push(...keep)}
+    g.P.x=I.x;g.P.z=I.z-240;g.P.iframes=999;step(80,.05);T(g.MOBS.some(m=>!m.dead&&m.zid===14&&['moonstag','lakewitch'].includes(m.type)),'moon lake spawns its own monsters');
+    T(g.MOBS.every(m=>m.dead||g.isleN(m.x-I.x,m.z-I.z)<.97),'island monsters stay on land');
+    g.P.dead=true;g.respawn();T(g.isleTownD(g.P.x,g.P.z)<7,'dying on the island brings you back to the harbour');
+    g.isleMenu();T(g.UI.modal==='리프트 귀환문','return arch window');g.UI.handlers.isback();await sleep(120);step(3);
+    T(!g.onIsle(g.P.x)&&g.worldG.visible&&!g.ISLE.g.visible,'back to the village');
+    g.save.treeQ=g.save.treeQ?0:1;g.buildWorld();T(!g.ISLE.g&&!g.WORLD.npcs.some(n=>n.isle),'rebuilding the world drops the island until needed');g.save.treeQ=g.save.treeQ?0:1;g.buildWorld();
   }
   {
     await g.API.login('테스트','newpass123');g.enterGame();step(3);g.UI.close&&g.UI.close();

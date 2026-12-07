@@ -1632,9 +1632,13 @@ function armorBonus(pieces){
 /* level-up perks: every level (from 2) grants 1 point to spend on atk / hp / cooldown */
 const PERK={a:{n:'공격력',per:.025,col:'#ff9a7a',d:'공격력 +2.5%'},h:{n:'체력',per:.03,col:'#6bd98a',d:'최대 체력 +3%'},c:{n:'쿨타임 감소',per:.01,col:'#7ac8ff',d:'스킬·대시 쿨타임 -1% (최대 40%)'}};
 const perkOf=pf=>Object.assign({a:0,h:0,c:0,pts:0},pf&&pf.perks||{});
-/* hidden level: every XP gained while the hidden class is in use also fills a separate bar (77,777 per level, up to +10) */
-const HLV_MAX=10,HLV_XP=77777,HLV_HP=1500,HLV_ATK=.05,HLV_APS=.02,HLV_CRIT=.01;
-const hlvOf=pf=>pf&&pf.hidden?Math.min(HLV_MAX,pf.hlv||0):0;
+/* hidden level: XP fills a separate bar while the hidden class is in use, or for anyone at Lv.100 (50,000 per level up to +50, then 100,000; up to +100) */
+const LV_CAP=100,HLV_MAX=100,HLV_HP=1500,HLV_ATK=.05,HLV_APS=.02,HLV_CRIT=.01;
+const hlvNeed=l=>l<50?50000:100000,HLV_XP=50000;
+const hlvOf=pf=>pf?Math.min(HLV_MAX,pf.hlv||0):0;
+const hlvGains=pf=>!!pf&&((pf.hidden&&pf.hiddenOn)||pf.level>=LV_CAP);
+/* the first 10 hidden levels keep their old full value; later levels give smaller steps */
+const hlvFx=hl=>{const a=Math.min(10,hl),b=Math.max(0,hl-10);return{atk:HLV_ATK*a+.02*b,aps:HLV_APS*a+.005*b,crit:HLV_CRIT*a+.002*b,hp:HLV_HP*a+500*b,hpPct:.01*hl}};
 /* constellations (Lv.30+): 1 point per level from 30 (+2 per hidden level) → ranks; reaching 5 / 12 / 20 ranks of one constellation unlocks its special abilities */
 const STAR_LV=30,STAR_MAX=20,STAR_RESET=50000;
 const STARS=[
@@ -1682,12 +1686,12 @@ const POTIONS={
   rr:{name:'룬의 복원서',kind:'restore',price:100000,col:'#7dffd0',desc:'사용해 무기를 고르면 그 무기의 룬이 사라지지 않고 가방으로 돌아옵니다'},
   er:{name:'인첸트의 숨결 복원서',kind:'erestore',price:100000,col:'#9ad0ff',desc:'사용해 무기를 고르면 그 무기의 인첸트가 모두 사라집니다 (강화·룬은 유지)'},
   wr:{name:'무기의 복원서',kind:'wrestore',price:150000,col:'#ffb86a',desc:'사용해 제작한 무기를 고르면 무기가 분해되고 제작 재료가 가방으로 돌아옵니다'},
-  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
-  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
-  xq1:{name:'보상 경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#b8ffd0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
-  xq2:{name:'보상 경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#8affd8',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
-  xq3:{name:'보상 경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#6afff0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
-  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
+  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xq1:{name:'보상 경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#b8ffd0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xq2:{name:'보상 경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#8affd8',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xq3:{name:'보상 경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#6afff0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
   ward:{name:'강화 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'+7 이상 강화에 실패해도 강화 단계가 떨어지지 않게 합니다. 강화 창에서 체크하면 실패 시 1개 소모됩니다. 5개 묶음 50,000G (수량은 묶음 수)'}
 };
 /* crafting table: 5x5 shaped recipes (Minecraft style, the shape may sit anywhere it fits).
@@ -1726,9 +1730,9 @@ const RECIPES=[
 /* the recipe a crafted weapon came from (undefined for every other item) */
 const recipeOf=b=>RECIPES.find(r=>r.base===b);
 /* crafted weapons cannot be sold to the shop (trade and auction are fine). Must match rw_sell */
-/* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 3000 (천사) / 5000 (대천사) */
+/* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 4500 (천사) / 8000 (대천사) */
 const isWing=b=>wCls(b)==='wing'||wCls(b)==='fwing',wingOk=(h,b)=>b&&wCls(b)==='fwing'?h==='fallen':h==='angel'||h==='arch';
-const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?5000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?5000:3000)/1500:1;
+const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?8000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?8000:4500)/1500:1;
 const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base));
 const recipeCells=r=>{const o=[];for(const row of r.pattern)for(const ch of row)o.push(r.key[ch]||null);return o};
 const recipeNeed=r=>{const o={};for(const k of recipeCells(r))if(k)o[k]=(o[k]||0)+1;return o};
@@ -1815,16 +1819,17 @@ function runeBase(k,g){
 function runeFx(s){
   if(!s)return null;const p=String(s).split(':'),k=p[0],g=Math.max(1,Math.min(3,+p[1]||1));
   if(k==='all'){const o={en:{},hp:0,rg:0,aura:true};for(const r of RUNE_KEYS){const q=runeBase(r,2);for(const e in q.en)o.en[e]=(o.en[e]||0)+q.en[e]*2;o.hp+=q.hp*2;o.rg+=q.rg*2}return o}
-  if(k==='angel')return{en:{vamp:3,armor:3},hp:.30,rg:.02,aura:true};
-  if(k==='fall')return{en:{vamp:3,armor:3},hp:.30,rg:0,aura:true};   // like the 대천사 rune, without the regeneration (가호)
+  /* b69: both crafted angel runes were buffed a lot (atk = attack power multiplier) */
+  if(k==='angel')return{en:{vamp:6,armor:6,crit:6,aspd:4},hp:.80,rg:.05,atk:.60,aura:true};
+  if(k==='fall')return{en:{vamp:8,armor:5,crit:8,aspd:4},hp:.60,rg:0,atk:.75,aura:true};   // no regeneration (가호), more attack and drain
   if(!RUNES[k])return null;const o=runeBase(k,g);o.aura=false;return o;
 }
-const scaleFx=(o,k)=>{for(const e in o.en)o.en[e]*=k;o.hp*=k;o.rg*=k;return o};
+const scaleFx=(o,k)=>{for(const e in o.en)o.en[e]*=k;o.hp*=k;o.rg*=k;if(o.atk)o.atk*=k;return o};
 /* rune effect of an equipped weapon, including the same-region bonus */
 /* 대천사 synergy: a crafted weapon with 대천사 in its name (not just 천사 / 타락천사) holding the 대천사 rune */
-const ANGEL_SYN=1.3;
+const ANGEL_SYN=1.5;
 const angelSyn=(base,rune)=>String(rune||'').split(':')[0]==='angel'&&!!recipeOf(base)&&String(wName(base)).includes('대천사');
-/* 타락천사 암흑의 룬: x1.3 on an 심연 (10th grade) weapon, and x1.3 again for a 타락천사 */
+/* 타락천사 암흑의 룬: x1.5 on an 심연 (10th grade) weapon, and x1.5 again for a 타락천사 */
 const fallSyn=(base,rune)=>{if(String(rune||'').split(':')[0]!=='fall')return 1;let k=1;if(wTier(base)===10)k*=ANGEL_SYN;if(typeof SES!=='undefined'&&SES.pf&&SES.pf.hiddenOn&&SES.pf.hidden==='fallen')k*=ANGEL_SYN;return k};
 const runeBonus=(base,rune)=>angelSyn(base,rune)?ANGEL_SYN:fallSyn(base,rune)>1?fallSyn(base,rune):runeMatch(base,rune)?RUNE_MATCH:0;
 function weaponRuneFx(w){const o=w&&w.rune?runeFx(w.rune):null,k=o?runeBonus(w.base,w.rune):0;return k?scaleFx(o,k):o}
@@ -1868,7 +1873,7 @@ function runeFrom(k){
 function runeDesc(k,g,mult){
   const o=runeFx(k+':'+g);if(!o)return '';const t=[];if(mult)scaleFx(o,mult);
   for(const e in o.en){const d=ENCH[e];if(d)t.push(d.name+' +'+(+(o.en[e]*d.per).toFixed(1))+(e==='pierce'?'':'%'))}
-  if(o.hp)t.push('체력 +'+(+(o.hp*100).toFixed(1))+'%');if(o.rg)t.push('재생 +'+(o.rg*100).toFixed(1)+'%/s');
+  if(o.atk)t.push('공격력 +'+Math.round(o.atk*100)+'%');if(o.hp)t.push('체력 +'+(+(o.hp*100).toFixed(1))+'%');if(o.rg)t.push('재생 +'+(o.rg*100).toFixed(1)+'%/s');
   return t.join(' · ');
 }
 const ZONES=[
@@ -1885,6 +1890,34 @@ const ZONES=[
   {id:10,name:'태초의 심연',r0:576,r1:648,lo:99,hi:110,types:['abyssknight','abyssknight','abyssmage','phantom'],ground:0x2a1424,alt:0x20101e}
 ];
 const WORLD_R=648;
+/* ---- 두 번째 섬 (b69): a separate island far to the west of the main world, in the same channel. Opens after clearing the rift tower (75 floors) ---- */
+const ISLE={x:-3200,z:0,a:300,b:480,T:{x:0,z:345},R:22,LIM:.965};
+const onIsle=x=>x<-1600;
+/* coastline: an ellipse with a wavy edge (bays and capes). isleN < 1 is land */
+const isleEdge=th=>1+.09*Math.sin(3*th+1.3)+.06*Math.sin(5*th+.4)+.035*Math.sin(9*th+2.1)+.02*Math.sin(14*th);
+const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/ISLE.b)/isleEdge(Math.atan2(lz,lx));
+/* bands run north (negative z) from the southern harbour town; the wobble keeps the borders natural */
+const isleS=(lx,lz)=>lz+25*Math.sin(lx*.02)+15*Math.sin(lx*.05+1);
+const ISLE_TOWN={id:0,name:'등대 마을',lo:0,hi:0,isle:true,atmo:11};
+const ISLE_ZONES=[
+  {id:11,name:'산호 해안',lo:100,hi:108,s0:460,s1:170,isle:true,hpX:2.5,dmX:2.5,xm:2.5,types:['reefcrab','reefcrab','tidesprite'],col:'#e8d49a'},
+  {id:12,name:'반딧불 밀림',lo:106,hi:114,s0:170,s1:0,isle:true,hpX:3.2,dmX:3.2,xm:3.5,types:['mantis','mantis','sporecap'],col:'#2f6a3a'},
+  {id:13,name:'벚꽃 계곡',lo:112,hi:120,s0:0,s1:-165,isle:true,hpX:4,dmX:4,xm:5,types:['kitsune','kitsune','blossomgolem'],col:'#e8a8c8'},
+  {id:14,name:'달빛 수정 호수',lo:118,hi:126,s0:-165,s1:-320,isle:true,hpX:5,dmX:5,xm:6.5,types:['moonstag','moonstag','lakewitch'],col:'#3a4a8a'},
+  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'}
+];
+const isleTownD=(x,z)=>Math.hypot(x-ISLE.x-ISLE.T.x,z-ISLE.z-ISLE.T.z);
+function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:ISLE_ZONES[4]}
+function isleZoneAt(x,z){if(isleTownD(x,z)<ISLE.R)return ISLE_TOWN;return isleZoneL(x-ISLE.x,z-ISLE.z)}
+/* distance to the nearest town square (main world: origin, island: the harbour) */
+const townD=(x,z)=>onIsle(x)?isleTownD(x,z):Math.hypot(x,z);
+/* may a monster stand here? (field only, away from towns and the shore) */
+function fieldOk(x,z){
+  if(onIsle(x)){const lx=x-ISLE.x,lz=z-ISLE.z;return isleN(lx,lz)<.93&&isleTownD(x,z)>=27}
+  const d=Math.hypot(x,z);return d>=24&&d<=WORLD_R-4;
+}
+/* keep an entity on the island (players, monsters) */
+function isleClamp(e,lim){const lx=e.x-ISLE.x,lz=e.z-ISLE.z,n=isleN(lx,lz),L=lim||ISLE.LIM;if(n>L){const k=L/n;e.x=ISLE.x+lx*k;e.z=ISLE.z+lz*k}}
 const DG_X=800;   // x beyond this is an instanced arena (dungeon at 1000, duel at 1300), not the field
 /* day / night: one cycle = 16 min on the shared wall clock, night is phase [.55,.95) (same rule as the server) */
 const DAYLEN=960;
@@ -1920,9 +1953,9 @@ const DGDEF={
 const DGK=Object.keys(DGDEF).sort((a,b)=>DGDEF[a].need-DGDEF[b].need);
 const DG={on:false,id:null,cx:1000,cz:0,R:34,atmo:null,shapes:null,lamp:null,zone:null,ph:'idle',t:0,wave:0,wn:0,pt:0,dmg:{},deaths:0,maxDeaths:3,leader:null,boss:null,res:null,st:null,lastSt:0,arena:null,mkBk:'meadow'};
 /* recommended level shown to players: never above the level cap (monster levels may go higher) */
-const zoneRec=z=>{const lo=Math.min(99,z.lo),hi=Math.min(99,z.hi);return lo<hi&&z.hi<=99?lo+'~'+hi:String(hi)};
-function zoneAt(x,z){if(DG.on&&x>DG_X)return DG.zone;const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
-function mobLevel(x,z){const zn=zoneAt(x,z);if(!zn.id)return 0;const k=clamp((Math.hypot(x,z)-zn.r0)/(zn.r1-zn.r0),0,1);return Math.max(zn.lo,Math.min(zn.hi,Math.round(zn.lo+k*(zn.hi-zn.lo)+rnd(-1,1))))}
+const zoneRec=z=>{if(z.isle)return z.lo+'~'+z.hi;const lo=Math.min(99,z.lo),hi=Math.min(99,z.hi);return lo<hi&&z.hi<=99?lo+'~'+hi:String(hi)};
+function zoneAt(x,z){if(DG.on&&x>DG_X)return DG.zone;if(onIsle(x))return isleZoneAt(x,z);const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
+function mobLevel(x,z){const zn=zoneAt(x,z);if(!zn.id)return 0;const k=zn.isle?clamp((zn.s0-isleS(x-ISLE.x,z-ISLE.z))/(zn.s0-zn.s1),0,1):clamp((Math.hypot(x,z)-zn.r0)/(zn.r1-zn.r0),0,1);return Math.max(zn.lo,Math.min(zn.hi,Math.round(zn.lo+k*(zn.hi-zn.lo)+rnd(-1,1))))}
 const mobHp=ml=>Math.round(30+ml*ml*1.6);
 const mobDmg=ml=>6+ml*2.2;
 
@@ -2062,7 +2095,7 @@ const LocalAPI=(()=>{
     const d=today(),es=(a.last_daily===d||a.last_daily===yday())?(a.streak||0):0,dd=a.last_daily===d?(((a.streak||1)-1)%7)+1:(es%7)+1;
     return{name:a.name,cls:a.cls,job:a.job,hidden:a.hidden||null,hiddenOn:!!a.hiddenOn,hq:a.hq?{hid:a.hq.hid,s:a.hq.s,p:a.hq.p}:null,xpd:(a.xpp&&a.xpp.d===today())?a.xpp.n:0,level:a.level,xp:a.xp,need:xpNeed(a.level),gold:a.gold,kills:a.kills,
       duel:{w:0,l:0,pt:0},
-      quest:JSON.parse(JSON.stringify(qsEnsure(a))),semi:a.name===LOCAL_SEMI,admin:a.name===LOCAL_GM,daily:{ready:a.last_daily!==d,streak:es,day:dd},gather:{xp:a.gat_xp||0,lv:gatLvOf(a.gat_xp||0)},perks:(()=>{const k=Object.assign({a:0,h:0,c:0},a.perks||{});k.pts=Math.max(0,a.level-1-k.a-k.h-k.c);return k})(),hlv:a.hlv||0,hxp:a.hxp||0,stars:Object.assign({},a.stars||{}),spts:starFree({level:a.level,hlv:a.hlv||0,stars:a.stars}),dq:JSON.parse(JSON.stringify(dqEnsure(a))),
+      quest:JSON.parse(JSON.stringify(qsEnsure(a))),semi:a.name===LOCAL_SEMI,admin:a.name===LOCAL_GM,daily:{ready:a.last_daily!==d,streak:es,day:dd},gather:{xp:a.gat_xp||0,lv:gatLvOf(a.gat_xp||0)},perks:(()=>{const k=Object.assign({a:0,h:0,c:0},a.perks||{});k.pts=Math.max(0,a.level-1-k.a-k.h-k.c);return k})(),hlv:a.hlv||0,hxp:a.hxp||0,twb:Math.min(TOWER_MAX,(a.tower&&a.tower.best)||0),stars:Object.assign({},a.stars||{}),spts:starFree({level:a.level,hlv:a.hlv||0,stars:a.stars}),dq:JSON.parse(JSON.stringify(dqEnsure(a))),
       items:db.items.filter(i=>i.owner===a.name&&!i.gone).map(i=>({id:i.id,kind:i.kind,base:i.base,enh:i.enh,ench:i.ench,qty:i.qty,eq:i.eq,listed:i.listed,rune:i.rune||null}))};
   }
   const dropScrolls=n=>{for(const i of db.items)if(i.owner===n&&!i.gone&&isBound(i)){i.qty=0;i.gone=true}};
@@ -2091,7 +2124,7 @@ const LocalAPI=(()=>{
     if(kind==='potion'||kind==='mat'){const it=db.items.find(i=>i.owner===n&&i.kind===kind&&i.base===base&&!i.listed&&!i.gone);if(it){it.qty+=q;return it}}
     const it={id:db.nid++,owner:n,kind,base,enh:0,ench:[],qty:q,eq:false,listed:false,gone:false};db.items.push(it);return it;
   }
-  function applyXp(a,x){if(a.name===LOCAL_SEMI)return;if(a.hidden&&a.hiddenOn&&(a.hlv||0)<HLV_MAX){a.hxp=(a.hxp||0)+x;a.hlv=a.hlv||0;while(a.hlv<HLV_MAX&&a.hxp>=HLV_XP){a.hxp-=HLV_XP;a.hlv++}if(a.hlv>=HLV_MAX)a.hxp=0}a.xp+=x;while(a.level<99&&a.xp>=xpNeed(a.level)){a.xp-=xpNeed(a.level);a.level++}if(a.level>=99)a.xp=0}
+  function applyXp(a,x){if(a.name===LOCAL_SEMI)return;a.hlv=a.hlv||0;if((a.hidden&&a.hiddenOn||a.level>=LV_CAP)&&a.hlv<HLV_MAX){a.hxp=(a.hxp||0)+x;while(a.hlv<HLV_MAX&&a.hxp>=hlvNeed(a.hlv)){a.hxp-=hlvNeed(a.hlv);a.hlv++}if(a.hlv>=HLV_MAX)a.hxp=0}a.xp+=x;while(a.level<LV_CAP&&a.xp>=xpNeed(a.level)){a.xp-=xpNeed(a.level);a.level++}if(a.level>=LV_CAP)a.xp=0}
   const isNightL=()=>{const p=((Date.now()/1000)%DAYLEN)/DAYLEN;return p>=.55&&p<.95};
   const rnd01=Math.random;
   // seed a few fake market listings so the auction house isn't empty offline
@@ -2122,9 +2155,10 @@ const LocalAPI=(()=>{
       if(!a.gq_ts||Date.now()-a.gq_ts>30*60e3){a.gq_n=0;a.gq_ts=Date.now()}
       const zc=[0,0,0,0,0,0,0,0,0,0,0],ze=zc.slice();let ec=0;
       for(const k of kills||[]){
-        let zz=clamp(k.z|0||1,1,10);if(zz===10&&a.level<89)zz=9;const z=zz,el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
-        const lo=[1,8,16,26,40,60,70,78,88,99][z-1],hi=[10,18,28,42,62,72,80,89,99,110][z-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
-        tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm);
+        let zz=clamp(k.z|0||1,1,15);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
+        const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
+        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
+        tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm*im);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm*im);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
         for(let i=0;i<nn;i++){if(el){mc[mz]+=2+Math.floor(rnd01()*3);if(rnd01()<.25)cores++}else if(rnd01()<.25)mc[mz]++}
@@ -2222,7 +2256,7 @@ const LocalAPI=(()=>{
       }
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
-      if(a.level>=XP_BOOST.minLv&&a.level<99&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
+      if(a.level>=XP_BOOST.minLv&&(a.hlv||0)<HLV_MAX&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
       if(dg===HIDDEN_DG&&a.level>=HIDDEN_LV&&!a.hidden&&!a.hq&&n!==LOCAL_SEMI&&!db.items.some(i=>i.owner===n&&!i.gone&&isBound(i))){const ks=Object.keys(HIDDEN),k=Math.floor(rnd01()/HIDDEN_DROP);if(k<ks.length){const b=HIDDEN[ks[k]].item;give(n,'potion',b,1);rw.push({t:'hidden',base:b})}}
       hqProg(a,'dungeon',0,dg,1);wr();qsProg(a,'dungeon',DGSRV[dg][2],1);
       wr();return{rewards:n===LOCAL_SEMI?rw.filter(x=>x.t==='gold'):rw,rank:rk,profile:pf(a)};
@@ -2246,7 +2280,7 @@ const LocalAPI=(()=>{
       const b=w.t[me.tier];if(b.hp>0||me.dmg<Math.floor(b.max/100))E('NO_RUN');me.claimed=true;
       const rk=1+Object.values(w.m).filter(x=>x.tier===me.tier&&x.dmg>me.dmg).length,hi=me.tier===2,rw=[];
       const gd=(hi?[120000,80000,60000,50000,40000]:[15000,10000,8000,6000,5000])[Math.min(rk,5)-1];a.gold+=gd;rw.push({t:'gold',n:gd});
-      if(a.level<99&&n!==LOCAL_SEMI){const xv=Math.floor(xpNeed(a.level)*[.15,.12,.10,.08,.06][Math.min(rk,5)-1]*(hi?1:.5));applyXp(a,xv);rw.push({t:'xp',n:xv})}
+      if(a.level<LV_CAP&&n!==LOCAL_SEMI){const xv=Math.floor(xpNeed(a.level)*[.15,.12,.10,.08,.06][Math.min(rk,5)-1]*(hi?1:.5));applyXp(a,xv);rw.push({t:'xp',n:xv})}
       if(n!==LOCAL_SEMI){
         const pot=hi?'hp3':'hp2',pn=hi?10:5;give(n,'potion',pot,pn);rw.push({t:'potion',base:pot,n:pn});
         if(hi)for(let i=0;i<2;i++){const er=REGION_RUNE[Math.floor(rnd01()*9)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
@@ -2295,10 +2329,10 @@ const LocalAPI=(()=>{
       let gold=0;
       if(act!=='info'){semiLock(n);if(a.level<TOWER_LV)E('LOW_LEVEL')}
       if(act==='start'){if(!(f===1||(f%5===1&&f<=T.best)))E('BAD_ARGS');T.cur=f-1}
-      else if(act==='clear'){if(f!==T.cur+1)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=60){T.paid=f;gold=4000+f*1000;a.gold+=gold;
-        if(f%5===0){give(n,'mat','core',3);if(a.level<99)give(n,'potion','xq2',1)}
-        if(f%10===0){give(n,'mat','m10',8);if(a.level<99)give(n,'potion','xq3',1);give(n,'potion','hp3',5)}}}
-      wr();return{best:T.best,paid:T.paid,cur:T.cur,gold,got:[],rank:T.best?[{name:n,best:T.best}]:[],profile:pf(a)};
+      else if(act==='clear'){if(f!==T.cur+1||f>TOWER_MAX)E('BAD_ARGS');T.cur=f;T.best=Math.max(T.best,f);if(f>T.paid&&f<=TOWER_MAX){T.paid=f;gold=4000+f*1000;a.gold+=gold;
+        if(f%5===0){give(n,'mat','core',3);if((a.hlv||0)<HLV_MAX)give(n,'potion','xq2',1)}
+        if(f%10===0){give(n,'mat','m10',8);if((a.hlv||0)<HLV_MAX)give(n,'potion','xq3',1);give(n,'potion','hp3',5)}}}
+      wr();const tb=Math.min(TOWER_MAX,T.best);return{best:tb,paid:T.paid,cur:T.cur,gold,got:[],rank:tb?[{name:n,best:tb}]:[],profile:pf(a)};
     },
     bountyAct(n,t,claim){
       rd();const a=auth(n,t),b=bountyEnsure(a);let bonus=false;
@@ -2336,11 +2370,11 @@ const LocalAPI=(()=>{
     usePotion(n,t,base){
       rd();const a=auth(n,t);if(base==='rr'||base==='er'||base==='wr'||String(base).startsWith('hc_'))E('BAD_ARGS');
       const isx=/^xp[1-3]$/.test(base),isq=/^xq[1-3]$/.test(base);let used=0,gain=0;
-      if(isx||isq){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=99)E('MAX_LEVEL')}
+      if(isx||isq){if(n===LOCAL_SEMI)E('SEMI_LOCKED');if(a.level>=LV_CAP&&(a.hlv||0)>=HLV_MAX)E('MAX_LEVEL')}
       if(isx){used=a.xpp&&a.xpp.d===today()?a.xpp.n:0;if(used>=XP_BOOST.xpPotionDay)E('XP_LIMIT')}
       const it=db.items.find(i=>i.owner===n&&i.kind==='potion'&&i.base===base&&!i.listed&&!i.gone&&i.qty>0);if(!it)E('NO_POTION');
       it.qty--;if(it.qty<=0)it.gone=true;
-      if(isx||isq){gain=Math.floor(xpNeed(a.level)*POTIONS[base].pct);applyXp(a,gain);if(isx)a.xpp={d:today(),n:used+1}}
+      if(isx||isq){gain=Math.floor((a.level>=LV_CAP?hlvNeed(a.hlv||0):xpNeed(a.level))*POTIONS[base].pct);applyXp(a,gain);if(isx)a.xpp={d:today(),n:used+1}}
       else if(base!=='tp')dqProg(a,'potion',0,1);wr();return{ok:true,xp:gain,profile:pf(a)};
     },
     enhance(n,t,id,useWard){semiLock(n);
@@ -3131,6 +3165,7 @@ function pushOut(e,r,air){
   if(TEST.on){e.x=clamp(e.x,-TEST_R,TEST_R);e.z=clamp(e.z,-TEST_R,TEST_R);return}
   if(DU.on&&e.x>1200)duelClampXZ(e);
   else if(DG.on&&e.x>DG_X)dgClampXZ(e);
+  else if(onIsle(e.x))isleClamp(e);
   else{const d=Math.hypot(e.x,e.z),lim=WORLD_R-1.2;if(d>lim){e.x*=lim/d;e.z*=lim/d}}
   const cx=Math.floor(e.x/WORLD.cell),cz=Math.floor(e.z/WORLD.cell);
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
@@ -3658,7 +3693,7 @@ function buildWorld(){
   }catch(e){console.error('deco2',e)}
   /* far mountains */
   {const N=130,mt=instMesh(new THREE.ConeGeometry(1,1,6),M(0xffffff),N);mt.castShadow=false;for(let i=0;i<N;i++){const a=i/N*TAU,r=WORLD_R+9+R()*5,s=10+R()*14;instSet(mt,i,Math.cos(a)*r,s*.5,Math.sin(a)*r,s,s*(1.3+R()*1.2),s,R()*6,0x1c2036)}instDone(mt)}
-  dgBuildPortals();balFinish();   // portals first, so balance mode merges and culls them with the rest
+  dgBuildPortals();balFinish();if(typeof isleReset==='function')isleReset();   // portals first, so balance mode merges and culls them with the rest
 }
 
 const ATMO=[
@@ -3995,7 +4030,9 @@ function balMobs(){
 /* ---------------- player: stats, movement, attacks, skills ---------------- */
 const G={mode:'boot',t:0,ts:1,last:performance.now()};
 let P=null,PM=null,S=null;
-const inTown=(x,z)=>!TEST.on&&!TW.on&&x*x+z*z<19*19;
+const inTown=(x,z)=>!TEST.on&&!TW.on&&(onIsle(x)?isleTownD(x,z)<ISLE.R:x*x+z*z<19*19);
+/* where to come back to: the harbour town on the island, the village otherwise */
+const homeSpawn=()=>P&&onIsle(P.x)?{x:ISLE.x+ISLE.T.x,z:ISLE.z+ISLE.T.z+4}:SPAWN;
 
 function derive(){
   const pf=SES.pf,c=CLS[pf.cls],hid=hidOn(pf),job=jobDef(curJob(pf))||JOBS[pf.cls],m=job.m,L=pf.level;
@@ -4004,14 +4041,14 @@ function derive(){
   const wingBad=!!w&&isWing(w.base)&&!wingOk(hid,w.base),wingOn=!!w&&isWing(w.base)&&!wingBad,wa=w&&!wingBad?weaponAtk(w.base,w.enh)*wingFactor(hid,w):0,wt=w?WTMOD[wType(w.base)]:WTMOD[0];const en={};(w?w.ench:[]).forEach(e=>en[e.k]=e.l);
   const rf=weaponRuneFx(w);if(rf){for(const e in rf.en)en[e]=(en[e]||0)+rf.en[e];if(en.aspd>10)en.aspd=10}
   const burnLv=(m.burn||0)+(en.burn||0);
-  const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hid?hlvOf(pf):0;
+  const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hlvOf(pf),hx=hlvFx(hl);
   S={
     cls:pf.cls,job:curJob(pf),hidden:hid,atkCls:hid&&w?styleCls(w.base):pf.cls,level:L,
-    maxHp:Math.round(((hid?HIDDEN_HP+HLV_HP*hl:(c.hp+L*c.hpLv)*(m.hp||1))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)),
-    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+HLV_ATK*hl),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
-    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+HLV_APS*hl),
+    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)),
+    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0)),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
+    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+hx.aps),
     spd:c.spd*(m.spd||1)*(1+ab.spd)*(1+sf.spd),
-    crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+HLV_CRIT*hl),critDmg:1.6+sf.critDmg,
+    crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+hx.crit),critDmg:1.6+sf.critDmg,
     armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04)*(1-sf.armor),
     grace:(m.grace||0)+(wingOn&&wCls(w.base)==='wing'?.01:0),vamp:(m.vamp||0)+sf.vamp+(wingOn?.1:0)+ab.vamp+(en.vamp||0)*.03+(pf.cls==='rogue'&&!hid?ROGUE_VAMP:0),burnLv,
     chainP:Math.min(.6,(m.chain||0)*.10+(en.chain||0)*.12),explP:(en.explode||0)*.10,
@@ -4326,7 +4363,7 @@ function respawn(){
   if(TW.on){towerExit('리프트 탑에서 돌아왔습니다');return}
   if(TEST.on){P.dead=false;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);return}
   if(DG.on){dgRespawn();return}
-  P.dead=false;P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
+  P.dead=false;{const h=homeSpawn();P.x=h.x+rnd(-2,2);P.z=h.z}P.vx=P.vz=0;P.hp=S.maxHp;P.iframes=1.5;UI.deadOn(false);
   clearMobsNearTown();cam.x=P.x;cam.z=P.z;
 }
 
@@ -4352,7 +4389,7 @@ function tickRecall(dt){
   if(P.recall<=0){
     P.recall=0;ringBurst(P.x,.2,P.z,18,0x8fe8ff,9,.5);pillar(P.x,P.z,0x8fe8ff,14,.5);
     if(DG.on){dgLeave('귀환했습니다 (보상 없음)');return}
-    P.x=SPAWN.x+rnd(-2,2);P.z=SPAWN.z;P.vx=P.vz=0;P.iframes=Math.max(P.iframes,1);
+    {const h=homeSpawn();P.x=h.x+rnd(-2,2);P.z=h.z}P.vx=P.vz=0;P.iframes=Math.max(P.iframes,1);
     clearMobsNearTown();cam.x=P.x;cam.z=P.z;
     ringBurst(P.x,.2,P.z,18,0x8fe8ff,9,.5);pillar(P.x,P.z,0x8fe8ff,14,.5);sfx('level');UI.toast('마을로 돌아왔습니다');
   }
@@ -4418,9 +4455,9 @@ function usePotionKey(base){
   if(pd.kind==='erestore'){openEnchRestore();return}
   if(pd.kind==='xp'){
     if(SES.pf.semi){UI.toast(errKo('SEMI_LOCKED'));return}
-    if(SES.pf.level>=99){UI.toast(errKo('MAX_LEVEL'));return}
+    if(SES.pf.level>=LV_CAP&&hlvOf(SES.pf)>=HLV_MAX){UI.toast(errKo('MAX_LEVEL'));return}
     const lv=SES.pf.level;
-    API.call('usePotion',base).then(r=>{if(r&&r.xp){dmgNum(P.x,3,P.z,'+'+fmtN(r.xp)+' XP','xp');sfx('level');shockRing(P.x,P.z,3,0x7dffa8,.6)}if(SES.pf.level>lv)onLevelUp();UI.refreshHud();UI.afterProfile&&UI.afterProfile()}).catch(e=>UI.toast(errKo(e.message)));
+    const hl0=hlvOf(SES.pf);API.call('usePotion',base).then(r=>{if(r&&r.xp){dmgNum(P.x,3,P.z,'+'+fmtN(r.xp)+(lv>=LV_CAP?' 히든 XP':' XP'),'xp');sfx('level');shockRing(P.x,P.z,3,0x7dffa8,.6)}if(SES.pf.level>lv)onLevelUp();else if(hlvOf(SES.pf)>hl0)onHiddenLevel(hl0);UI.refreshHud();UI.afterProfile&&UI.afterProfile()}).catch(e=>UI.toast(errKo(e.message)));
     return}
   if(pd.kind==='hp'){if(P.pot.hp>0)return;if(P.hp>=S.maxHp){UI.toast('체력이 가득 찼습니다');return}P.pot.hp=2.5;healP(Math.round(S.maxHp*pd.pct));sfx('level')}
   else{const k=base;if(P.pot[k]>0){UI.toast('이미 효과가 적용 중입니다');return}P.pot[k]=30;dmgNum(P.x,3,P.z,pd.name,'info');sfx('card');burst(P.x,1,P.z,16,0xffffff,5,.5,2)}
@@ -4573,7 +4610,8 @@ function registerKill(m){
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
   const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0)+'|'+(DG.on?DG.id:'');KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
   if(m.golden){UI.feedText('황금 슬라임 처치! 골드가 쏟아집니다','#ffd24a');shockRing(m.x,m.z,5,0xffd24a,.6);for(let i=0;i<40;i++)emit(m.x,1,m.z,rnd(-7,7),rnd(5,13),rnd(-7,7),1.1,0xffd24a,22);sfx('level')}
-  const gold=Math.floor((2+m.ml*1.6)*(el?5:1))*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=(6+m.ml*4)*(el?6:1)*w*bst;
+  const iz=m.zid>10?ISLE_ZONES[m.zid-11]:null,ixm=iz?iz.xm:1,ml=Math.min(m.ml,SES.pf.level+10);
+  const gold=Math.floor((2+ml*1.6)*(el?5:1)*ixm)*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=Math.floor((6+ml*4)*(el?6:1)*w*bst*ixm);
   dmgNum(m.x,m.r*1.5+2.2,m.z,'+'+fmtN(xp)+' XP','xp');
   const n=Math.min(8,Math.ceil(gold/6));for(let i=0;i<n;i++)emit(m.x,1,m.z,rnd(-4,4),rnd(4,9),rnd(-4,4),.8,0xffd24a,22);
   if(KBn>=12)flushKills();
@@ -4585,20 +4623,25 @@ async function flushKills(){
   if(claiming||!KBn||!SES.token)return;
   const arr=[];for(const k in KB){const p=k.split('|');arr.push({z:+p[0],ml:+p[1],e:p[2]==='1',g:p[3]==='1',d:p[4]||'',n:KB[k]})}
   for(const k in KB)delete KB[k];KBn=0;claiming=true;KBt=0;
-  const before=SES.pf.level;
+  const before=SES.pf.level,hb=hlvOf(SES.pf);
   try{
     const r=await API.call('claim',arr);
     if(r.gold)dmgNum(P.x,2.6,P.z,'+'+fmtN(r.gold)+' G','gold');
     for(const d of r.drops||[])UI.feed(d);
-    if(SES.pf.level>before)onLevelUp();
+    if(SES.pf.level>before)onLevelUp();else if(hlvOf(SES.pf)>hb)onHiddenLevel(hb);
     UI.refreshHud();UI.afterProfile&&UI.afterProfile();
   }catch(e){UI.toast(errKo(e.message))}
   claiming=false;
 }
+/* hidden level up (Lv.100 or the hidden class): green burst and a feed line */
+function onHiddenLevel(prev){
+  const hl=hlvOf(SES.pf);derive();P.hp=S.maxHp;sfx('level');dmgNum(P.x,3.8,P.z,'HIDDEN +'+hl,'xp');shockRing(P.x,P.z,6,0x7dffa8,.6);pillar(P.x,P.z,0x7dffa8,12,.8);burst(P.x,1,P.z,30,0x7dffa8,8,1,2);
+  UI.feedText('히든 레벨 +'+hl+' 달성','#7dffa8');UI.refreshHud();
+}
 function onLevelUp(){
   derive();P.hp=S.maxHp;sfx('level');dmgNum(P.x,3.8,P.z,'LEVEL UP','info');shockRing(P.x,P.z,5,0xffe27a,.6);shockRing(P.x,P.z,9,0xfff3b0,.9);pillar(P.x,P.z,0xffe27a,12,.8);burst(P.x,1,P.z,40,0xffe27a,9,1,2);flashDisc(P.x,P.z,4,0xffe27a,.5);cam.shake=Math.max(cam.shake,.3);
   UI.feedText('레벨 '+SES.pf.level+' 달성','#ffe27a');netSys('lv',SES.pf.level);netPresence();
-  UI.refreshHud();if(UI.refreshTouch)UI.refreshTouch();if(SES.pf.level===MAXLV)UI.toast('만렙 달성! 궁극기 해금: '+ULT[SES.pf.cls].name+' (F)');
+  UI.refreshHud();if(UI.refreshTouch)UI.refreshTouch();if(SES.pf.level===MAXLV)UI.toast('Lv.'+MAXLV+' 달성! 궁극기 해금: '+ULT[SES.pf.cls].name+' (F)');if(SES.pf.level===LV_CAP)UI.toast('만렙 Lv.'+LV_CAP+' 달성! 이제 경험치가 히든 레벨로 쌓입니다',4000);
 }
 
 /* ---------------- monsters: authority simulation + remote ghosts ---------------- */
@@ -4635,11 +4678,11 @@ let mobSeq=1,spawnT=0;
 let mobLabels=[];
 
 function makeMobObj(id,type,x,z,ml,elite,ghost,gold){
-  const d=MDEF[type],zn=zoneAt(x,z),mk=gold?makeSlime(0xffd24a):d.mk(),g=mk.g,sc=(d.scale||1)*(elite?1.55:gold?1.25:1);
+  const d=MDEF[type],zn=zoneAt(x,z),ix=zn.isle&&zn.hpX?zn:null,mk=gold?makeSlime(0xffd24a):d.mk(),g=mk.g,sc=(d.scale||1)*(elite?1.55:gold?1.25:1);
   g.scale.set(sc,sc,sc);g.position.set(x,d.fly||0,z);entG.add(g);
-  const maxHp=Math.round(mobHp(ml)*d.hpM*(elite?10:gold?3:1));
+  const maxHp=Math.round(mobHp(ml)*d.hpM*(elite?10:gold?3:1)*(ix?ix.hpX:1));
   const m={id,type,def:d,x,z,tx:x,tz:z,kx:0,kz:0,face:rnd(0,TAU),hp:maxHp,maxHp,ml,zid:zn.id,elite:!!elite,r:d.r*(elite?1.5:1),spd:d.spd*(elite?.9:1),
-    dmg:mobDmg(ml)*d.dmgM*(elite?1.5:1),m:mk,mats:cloneMats(g),golden:!!gold,dead:false,spawning:true,sp:.35,age:rnd(0,3),cd:rnd(.6,1.6),state:'chase',st:0,hitCd:0,flash:0,freeze:0,burnT:0,burnD:0,burnTick:0,
+    dmg:mobDmg(ml)*d.dmgM*(elite?1.5:1)*(ix?ix.dmX:1),m:mk,mats:cloneMats(g),golden:!!gold,dead:false,spawning:true,sp:.35,age:rnd(0,3),cd:rnd(.6,1.6),state:'chase',st:0,hitCd:0,flash:0,freeze:0,burnT:0,burnD:0,burnTick:0,
     ph:rnd(0,6),fly:d.fly||0,warn:false,tintKey:'',strafe:Math.random()<.5?1:-1,moving:false,ghost:!!ghost,wt:0,wx:0,wz:0,aggro:null,scale:sc};
   if(elite||gold){const gl=glow(0xffd24a,gold?4.5:5.5,.5);gl.position.set(0,1.2,0);g.add(gl)}
   if(gold){m.spd=d.spd*1.9;m.dmg=0;m.gAge=0;if(!ghost)UI.feedText('황금 슬라임이 나타났습니다! 잡으면 골드 대박','#ffd24a')}
@@ -4662,7 +4705,7 @@ function updateDying(dt){
   }
 }
 function resetMobs(){for(const m of MOBS)entG.remove(m.m.g);for(const q of DYING)entG.remove(q.g);DYING.length=0;MOBS.length=0;clearProjectiles()}
-function clearMobsNearTown(){for(const m of MOBS)if(!m.wb&&Math.hypot(m.x,m.z)<38)removeMob(m,false);compactMobs()}
+function clearMobsNearTown(){for(const m of MOBS)if(!m.wb&&townD(m.x,m.z)<38)removeMob(m,false);compactMobs()}
 function compactMobs(){for(let i=MOBS.length-1;i>=0;i--)if(MOBS[i].dead)MOBS.splice(i,1)}
 
 /* ---------- authority helpers ---------- */
@@ -4679,19 +4722,19 @@ function emitEvent(ev){runEnemyEvent(ev);if(typeof netEnemyEvent==='function')ne
 function spawnPack(A){
   const t=pick(A);
   for(let tries=0;tries<14;tries++){
-    const a=rnd(0,TAU),r=rnd(22,40),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r,dist=Math.hypot(x,z);
-    if(dist<24||dist>WORLD_R-4||blocked(x,z,1.6))continue;
+    const a=rnd(0,TAU),r=rnd(22,40),x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;
+    if(!fieldOk(x,z)||blocked(x,z,1.6))continue;
     const zn=zoneAt(x,z);if(!zn.id||(WB.mob&&!WB.mob.dead&&d2(x,z,WB.mob.x,WB.mob.z)<30*30))continue;
     let tooClose=false;for(const q of A)if(d2(x,z,q.x,q.z)<15*15)tooClose=true;if(tooClose)continue;
     const hw=huntInfo().on,gold=!hw&&zn.id>=1&&Math.random()<.014&&!MOBS.some(q=>q.golden&&!q.dead),elite=!gold&&Math.random()<(hw?.14:isNight()?.05:.035),type=gold?'slime':pick(zn.types),n=(elite||gold)?1:(MDEF[type].pack?rndi(MDEF[type].pack[0],MDEF[type].pack[1]):zn.id>=4?rndi(1,2):rndi(1,3));
-    for(let i=0;i<n;i++){const px=x+rnd(-3,3),pz=z+rnd(-3,3);if(blocked(px,pz,1)||Math.hypot(px,pz)<22)continue;makeMobObj(mobSeq++,type,px,pz,Math.max(1,mobLevel(px,pz)),elite,false,gold)}
+    for(let i=0;i<n;i++){const px=x+rnd(-3,3),pz=z+rnd(-3,3);if(blocked(px,pz,1)||!fieldOk(px,pz))continue;makeMobObj(mobSeq++,type,px,pz,Math.max(1,mobLevel(px,pz)),elite,false,gold)}
     return;
   }
 }
 function updateSpawns(dt,A){
   spawnT-=dt;
   for(const m of MOBS){if(m.dead||m.ghost||m.wb)continue;let far=true;for(const q of A)if(d2(m.x,m.z,q.x,q.z)<80*80){far=false;break}if(far)removeMob(m,false)}
-  if(!A.some(q=>Math.hypot(q.x,q.z)>=22))return;
+  if(!A.some(q=>townD(q.x,q.z)>=22))return;
   const cap=Math.min(50,18*A.length);let n=0;for(const m of MOBS)if(!m.dead)n++;
   if(n<cap&&spawnT<=0){spawnPack(A);spawnT=.12}
 }
@@ -4745,6 +4788,7 @@ function updateMobAuth(m,dt,T){
   }
   if(!m.fly||m.dg||TW.on)pushOut(m,m.r*.7);
   if(m.dg)return;
+  if(onIsle(m.x)){const tx=ISLE.x+ISLE.T.x,tz=ISLE.z+ISLE.T.z,d=Math.hypot(m.x-tx,m.z-tz);if(d<ISLE.R+1.5){const k=(ISLE.R+1.5)/(d||1);m.x=tx+(m.x-tx)*k;m.z=tz+(m.z-tz)*k}isleClamp(m,.95);return}
   const d=Math.hypot(m.x,m.z);if(d<20.5){const k=20.5/(d||1);m.x*=k;m.z*=k}
   if(d>WORLD_R-2){m.x*=(WORLD_R-2)/d;m.z*=(WORLD_R-2)/d}
 }
@@ -4757,7 +4801,7 @@ function castPattern(m,c,t){
 }
 function aiMob(m,dt,nt,sp){
   const t=nt.t,d=nt.d,dx=(t.x-m.x)/(d||1),dz=(t.z-m.z)/(d||1);
-  switch(m.type){
+  switch(m.def.ai||m.type){
     case 'slime':{
       if(m.hop===undefined)m.hop=0;
       if(m.cd<=0){m.cd=rnd(1,1.5);m.hop=.38}
@@ -4878,7 +4922,7 @@ function animMob(m,dt){
   const o=m.m,t=m.age,mv=m.moving?1:0,g=o.g;
   g.position.x=m.x;g.position.z=m.z;g.rotation.y=m.face;
   let gs=m.scale;if(m.spawning)gs=m.scale*(1-m.sp/.35*.8);const pp=m.pop||0;if(pp>0)m.pop=Math.max(0,pp-dt*7);g.scale.set(gs*(1+pp*.14),gs*(1-pp*.12),gs*(1+pp*.14));
-  const kind=m.at||m.type;
+  const kind=m.at||m.def.at||m.type;
   switch(kind){
     case 'slime':{const k=m.hop>0?1:0;o.b.scale.set(1+Math.sin(t*6+m.ph)*.06+k*-.15,1+(k?.28:Math.sin(t*6+m.ph)*.08),1+Math.sin(t*6+m.ph)*.06+k*-.15);g.position.y=k?Math.sin(clamp(1-m.hop/.38,0,1)*Math.PI)*1.1:0;break}
     case 'skel':case 'archer':{const sw=Math.sin(t*10)*.7*(mv?1:.15);o.legL.rotation.x=sw;o.legR.rotation.x=-sw;
@@ -5293,7 +5337,7 @@ function shove(m,dx,dz,dist){
   if(m.ghost)netSendHit(m,1,kk);else{const res=m.elite?.3:1;m.kx=kk.kx*kk.kb*res*1.6;m.kz=kk.kz*kk.kb*res*1.6}
 }
 function boom(x,z,r,col,shake){shockRing(x,z,r+.8,col,.45);flashDisc(x,z,r,col,.35);burst(x,1,z,24,col,10,.55,8);sfx('boom');cam.shake=Math.max(cam.shake,shake||.4)}
-function blinkTo(x,z,air){const d=Math.hypot(x,z);if(!DG.on&&!DU.on&&d>WORLD_R-2){x*=(WORLD_R-2)/d;z*=(WORLD_R-2)/d}P.x=x;P.z=z;P.vx=P.vz=0;pushOut(P,P.r,air)}
+function blinkTo(x,z,air){const d=Math.hypot(x,z);if(!DG.on&&!DU.on&&!onIsle(x)&&d>WORLD_R-2){x*=(WORLD_R-2)/d;z*=(WORLD_R-2)/d}P.x=x;P.z=z;P.vx=P.vz=0;pushOut(P,P.r,air)}
 function leapTo(x,z,dur,h,done){P.leap={t:0,dur,x0:P.x,z0:P.z,x1:x,z1:z,h,done};P.iframes=Math.max(P.iframes,dur+.2);sfx('dash')}
 const clearShots=(x,z,r)=>{for(const b of EB)if(d2(b.x,b.z,x,z)<r*r)b.life=0};
 function dropStar(x,z,col,size,dur,done){const g=glow(col,size,.9);g.position.set(x,22,z);entG.add(g);act(dur,t=>{const k=t/dur;g.position.y=22*(1-k*k)+1},done,g)}
@@ -5418,7 +5462,7 @@ const SK={
     let d=null,len=Q_FREE;
     if(m){const dx=m.x-x0,dz=m.z-z0,l=Math.hypot(dx,dz)||1;d={x:dx/l,z:dz/l};len=Math.min(15,l+(m.r||.6)+3.4)}
     else d=il>.2?{x:P.ix/il,z:P.iz/il}:qDir()||{x:Math.sin(P.face),z:Math.cos(P.face)};
-    let x1=x0+d.x*len,z1=z0+d.z*len;const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
+    let x1=x0+d.x*len,z1=z0+d.z*len;const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&!onIsle(x1)&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
     const amb=P.stealth>0;P.stealth=0;P.iframes=Math.max(P.iframes,.3);P.qGuard=.8;P.face=Math.atan2(d.x,d.z);P.atkAnim=0;P.atkDur=.2;
     let st=P.qIai;
     if(!st||st.done){st=P.qIai={lines:[],killed:new Set(),seq:0,done:false,col:c.col,c};
@@ -5981,7 +6025,7 @@ function castFx(sk){
    An account keeps its base class and 2nd job; one hidden class can be learned on top and swapped on and off anywhere.
    To add one: add an entry to HIDDEN (skills = [Q,E,R,F] with SK functions) and a row to the server table rw_hidden_class.
    Story: 천사 is the messenger of heaven; 대천사 and 타락천사 were once brothers in arms and are now rivals (equal strength). */
-const HIDDEN_LV=99,HIDDEN_DROP=.01,HIDDEN_DG='sky',ARCH_SYN={atk:1.3,cd:.85,ult:4};
+const HIDDEN_LV=99,HIDDEN_DROP=.01,HIDDEN_DG='sky',ARCH_SYN={atk:1.6,cd:.7,ult:8};
 /* a hidden class has its own base hp (gear, runes and perks add on top), stronger skills and shorter cooldowns */
 const HIDDEN_HP=10000,HID_SKILL=2,HID_CD=.75,HID_APS=3,HID_F_CD=5;
 /* super armor: no knockback / stun / dungeon hit floor; fixed (armor-ignoring) hits are cut down (duels use no class corrections) */
@@ -6392,11 +6436,11 @@ function openHidden(){
     const on=!!hidOn(pf);
     let s='<div class="card"><div class="row sp"><b style="font-size:18px;color:'+h.col+'">'+h.name+'</b><span class="dim">'+(on?'사용 중':'원래 직업 사용 중')+'</span></div><div class="dim" style="margin:4px 0">'+h.story+'</div><div style="font-size:12px">'
       +['Q','E','R','F'].map((k,i)=>'<div><b class="gold">'+k+' '+h.skills[i].name+'</b> — '+h.skills[i].desc+'</div>').join('')+'</div>'
-      +(pf.hidden==='arch'?'<div class="gold" style="margin-top:6px;font-size:12px">대천사 축복의 룬을 장착하면: 스킬 피해 +30%, 쿨타임 -15%, 최후의 심판 +4초</div>':'')
-      +'<div class="dim" style="margin-top:6px;font-size:12px">기본 체력 '+fmtN(HIDDEN_HP)+'(히든 레벨 하나마다 +'+fmtN(HLV_HP)+', 최대 '+fmtN(HIDDEN_HP+HLV_HP*HLV_MAX)+'). 맞아도 밀리거나 기절하지 않습니다. '+(HIDDEN[pf.hidden].m.grace?'가호: 적을 때릴 때마다 체력이 찹니다. ':'흡혈: 준 피해만큼 체력을 빨아들입니다. ')+'대시를 두 번 눌러 꾹 누르고 있으면 날개를 펴고 빠르게 활공합니다(떼면 착지). 히든 상태에서는 모든 무기를 장착할 수 있고(능력치·마법부여 적용), 기본 공격은 날개로 합니다.</div></div>';
+      +(pf.hidden==='arch'?'<div class="gold" style="margin-top:6px;font-size:12px">대천사 축복의 룬을 장착하면: 스킬 피해 +60%, 쿨타임 -30%, 최후의 심판 +8초</div>':'')
+      +'<div class="dim" style="margin-top:6px;font-size:12px">기본 체력 '+fmtN(HIDDEN_HP)+'(히든 레벨 하나마다 +'+fmtN(HLV_HP)+', +10 이후는 +500, 최대 '+fmtN(HIDDEN_HP+hlvFx(HLV_MAX).hp)+'). 맞아도 밀리거나 기절하지 않습니다. '+(HIDDEN[pf.hidden].m.grace?'가호: 적을 때릴 때마다 체력이 찹니다. ':'흡혈: 준 피해만큼 체력을 빨아들입니다. ')+'대시를 두 번 눌러 꾹 누르고 있으면 날개를 펴고 빠르게 활공합니다(떼면 착지). 히든 상태에서는 모든 무기를 장착할 수 있고(능력치·마법부여 적용), 기본 공격은 날개로 합니다.</div></div>';
     {const hl=hlvOf(pf),mx=hl>=HLV_MAX;
-      s+='<div class="hlp"><div class="row sp"><b style="color:#7dffa8">히든 레벨 +'+hl+(mx?' (최대)':'')+'</b><span class="dim" style="font-size:12px">'+(mx?'MAX':fmtN(pf.hxp||0)+' / '+fmtN(HLV_XP))+'</span></div>'+(mx?'':'<div class="pb"><i style="width:'+Math.min(100,(pf.hxp||0)/HLV_XP*100)+'%"></i></div>')
-        +'<div class="dim" style="font-size:12px;margin-top:5px">히든 상태로 경험치를 얻으면 별도로 쌓입니다. 한 레벨마다 체력 +'+fmtN(HLV_HP)+', 공격력 +'+Math.round(HLV_ATK*100)+'%, 공격 속도 +'+Math.round(HLV_APS*100)+'%, 치명타 +'+Math.round(HLV_CRIT*100)+'%, 별 포인트 +2.</div></div>'}
+      s+='<div class="hlp"><div class="row sp"><b style="color:#7dffa8">히든 레벨 +'+hl+(mx?' (최대)':'')+'</b><span class="dim" style="font-size:12px">'+(mx?'MAX':fmtN(pf.hxp||0)+' / '+fmtN(hlvNeed(hl)))+'</span></div>'+(mx?'':'<div class="pb"><i style="width:'+Math.min(100,(pf.hxp||0)/hlvNeed(hl)*100)+'%"></i></div>')
+        +'<div class="dim" style="font-size:12px;margin-top:5px">히든 상태이거나 Lv.'+LV_CAP+'이면 경험치가 별도로 쌓입니다(+50까지 레벨당 '+fmtN(hlvNeed(0))+', 이후 '+fmtN(hlvNeed(50))+', 최대 +'+HLV_MAX+'). +10까지 레벨마다 체력 +'+fmtN(HLV_HP)+', 공격력 +'+Math.round(HLV_ATK*100)+'%, 공격 속도 +'+Math.round(HLV_APS*100)+'%, 치명타 +'+Math.round(HLV_CRIT*100)+'%, 이후 레벨마다 체력 +500, 공격력 +2%, 공격 속도 +0.5%, 치명타 +0.2%(원래 직업이면 체력 +1%/레벨). 별 포인트 +2. 지금 공격력 +'+Math.round(hlvFx(hl).atk*100)+'%.</div></div>'}
     s+='<div class="row sp" style="margin-top:10px;gap:8px"><button class="btn" data-a="hswap">'+(on?JOBS[pf.job].name+'(으)로 돌아가기':h.name+'(으)로 바꾸기')+'</button><button class="btn sm sec" data-a="hdrop">히든 클래스 포기</button></div>';
     return s;
   });
@@ -7250,7 +7294,7 @@ function openBoard(){
     const can=pf.level>=def.need||pf.level>=50,ok=pf.level>=XP_BOOST.minLv;
     h+='<div class="card" style="border-color:#7dffa8"><div class="row sp"><b style="font-size:17px;color:#7dffa8">오늘의 경험치 부스트 던전</b><span class="gold">경험치 x'+XP_BOOST.mult+'</span></div>'
       +'<div style="font-size:20px;font-weight:800;margin:8px 0;color:#'+def.ring.toString(16).padStart(6,'0')+'">'+def.name+'</div>'
-      +'<div class="dim" style="font-size:12px">Lv.'+XP_BOOST.minLv+' 이상만 적용 · 던전 안에서 몬스터를 처치하면 경험치 x'+XP_BOOST.mult+'<br>클리어하면 경험치 물약(소) 2개를 반드시 받습니다 (Lv.99 제외)</div>'
+      +'<div class="dim" style="font-size:12px">Lv.'+XP_BOOST.minLv+' 이상만 적용 · 던전 안에서 몬스터를 처치하면 경험치 x'+XP_BOOST.mult+'<br>클리어하면 경험치 물약(소) 2개를 반드시 받습니다 (Lv.100 제외)</div>'
       +'<div style="margin-top:8px" class="'+(ok?'grn':'red')+'">'+(ok?(can?'지금 입장할 수 있습니다':'입장 레벨 Lv.'+def.need+' (Lv.50부터는 모든 던전에 들어갈 수 있습니다)'):'Lv.'+XP_BOOST.minLv+'부터 적용됩니다')+'</div>'
       +'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="bdguide">길 안내</button></div></div>';
     h+='<div class="card"><b>경험치 물약</b><div class="dim" style="font-size:12px;margin-top:4px">상점에서 구입하거나 던전 클리어로 얻습니다. 오늘 사용 '+(pf.xpd||0)+' / '+XP_BOOST.xpPotionDay+'개</div></div>';
@@ -8366,7 +8410,7 @@ function nearNpc(){
 function interact(){
   if(UI.modal)return;const n=nearNpc();if(!n)return;
   flushKills();flushGather();
-  ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,portal:()=>openPortal(n),map:openMap,board:openBoard,quest:()=>openQuest(n.line)})[n.kind]();
+  ({shop:openShop,smith:openSmith,auction:()=>openAuction('list'),job:openJob,isle:()=>isleMenu(),portal:()=>openPortal(n),map:openMap,board:openBoard,quest:()=>openQuest(n.line)})[n.kind]();
 }
 
 /* ---------- key settings ---------- */
@@ -8414,8 +8458,8 @@ function updateAutoBtn(){
 }
 UI.refreshHud=function(){
   if(!SES.pf||!P)return;const pf=SES.pf;
-  $('pname').textContent=pf.name;$('pjob').textContent=jobDef(curJob(pf)).name;hidHud();$('plv').textContent='경험치 '+fmtN(pf.xp)+' / '+fmtN(pf.need)+(hidOn(pf)&&hlvOf(pf)<HLV_MAX?' · 히든 '+fmtN(pf.hxp||0)+'/'+fmtN(HLV_XP):'');$('plvn').textContent=pf.level;{const hv=$('plvh');if(hv){const on=!!hidOn(pf),t=on?'+'+hlvOf(pf):'';if(hv._t!==t){hv._t=t;hv.textContent=t;hv.classList.toggle('mx',on&&hlvOf(pf)>=HLV_MAX);hv.title='히든 레벨'}}}$('pgold').textContent=fmtG(pf.gold);
-  $('xpfill').style.width=Math.min(100,pf.xp/pf.need*100)+'%';
+  $('pname').textContent=pf.name;$('pjob').textContent=jobDef(curJob(pf)).name;hidHud();$('plv').textContent='경험치 '+fmtN(pf.xp)+' / '+fmtN(pf.need)+(hlvGains(pf)&&hlvOf(pf)<HLV_MAX?' · 히든 '+fmtN(pf.hxp||0)+'/'+fmtN(hlvNeed(hlvOf(pf))):'');$('plvn').textContent=pf.level;{const hv=$('plvh');if(hv){const on=hlvOf(pf)>0||!!hidOn(pf),t=on?'+'+hlvOf(pf):'';if(hv._t!==t){hv._t=t;hv.textContent=t;hv.classList.toggle('mx',on&&hlvOf(pf)>=HLV_MAX);hv.title='히든 레벨'}}}$('pgold').textContent=fmtG(pf.gold);
+  $('xpfill').style.width=(pf.level>=LV_CAP?(hlvOf(pf)>=HLV_MAX?100:Math.min(100,(pf.hxp||0)/hlvNeed(hlvOf(pf))*100)):Math.min(100,pf.xp/pf.need*100))+'%';
   const qs=$('quick').children;for(let i=0;i<qs.length;i++){const b=POTION_ORDER[i],it=pf.items.find(x=>x.kind==='potion'&&x.base===b&&!x.listed),n=it?it.qty:0;qs[i].classList.toggle('off',!n);qs[i].querySelector('.ct').textContent=n||''}
   for(const k of['q','e','r','f']){const sk=skillOf(k),el=$('sk-'+k);if(!el)continue;el.style.display=sk?'grid':'none';if(sk){el.title=sk.desc||'';el.querySelector('.nm').textContent=sk.name;el.querySelector('.ic0').innerHTML=skIcon(sk,30)}}
   const dn=$('sk-dash');if(dn){const hd=HIDDEN[hidOn(SES.pf)];dn.querySelector('.nm').textContent=hd?'비행':'대시';dn.querySelector('.ic0').innerHTML=hd?ic('h_fly',hd.col,30):ic('dash','#9fc8ff',30)}
@@ -8496,7 +8540,7 @@ UI.hudTick=function(dt){
   const qs=$('quick').children;for(let i=0;i<qs.length;i++){const b=POTION_ORDER[i],pd=POTIONS[b],cdv=pd.kind==='hp'?P.pot.hp:P.pot[b];domX(domQ(qs[i],'.cdm'),'scaleY('+clamp(cdv/(pd.kind==='hp'?2.5:30),0,1).toFixed(3)+')')}
   {const zb=$('zone');const hide=!!(DG.on||DU.on);if(zb&&UI._zh!==hide){UI._zh=hide;zb.style.display=hide?'none':''}}
   if(TW.on){const key='tw'+TW.floor;if(UI.zone!==key){UI.zone=key;$('znm').textContent='리프트 탑';$('znlv').textContent=TW.floor+'층 · 전투 구역'}}
-  else{const z=zoneAt(P.x,P.z);if(UI.zone!==z.id){UI.zone=z.id;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+zoneRec(z):'안전 지대'}}
+  else{const z=zoneAt(P.x,P.z),zk=z.isle?'i'+z.id:z.id;if(UI.zone!==zk){UI.zone=zk;$('znm').textContent=z.name;$('znlv').textContent=z.id?'권장 Lv.'+zoneRec(z):'안전 지대'}}
   const n=nearNpc(),pr=$('prompt'),use=$('tb-use');
   if(n&&!UI.modal){const ph=(IS_TOUCH?'':'<kbd>'+keyLabel('e')+'</kbd>')+n.name;if(pr._h!==ph){pr._h=ph;pr.innerHTML=ph}pr.classList.add('show');if(use){use.classList.remove('hidden');domT(domQ(use,'span'),n.name)}}
   else{pr.classList.remove('show');if(use)use.classList.add('hidden')}
@@ -8510,9 +8554,11 @@ function drawMini(){
   const c=$('mini'),g=c.getContext&&c.getContext('2d');if(!g)return;const W=c.width,sc=W/2/105,cx=W/2,ox=cx-P.x*sc,oz=cx-P.z*sc;
   g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(cx,cx,W/2-1,0,TAU);g.clip();g.fillStyle='#10131b';g.fillRect(0,0,W,W);
   const cols=['#6f8a56','#5fa84a','#4a4f58','#7a4a38','#4a4a8a','#5a6678','#3a2a52','#cfe0ee','#c8a468','#d8d4e8','#3a1430'];
+  const isl=onIsle(P.x);
+  if(isl)isleMini(g,W,ox,oz,sc);else{
   for(let i=ZONES.length-1;i>=0;i--){g.fillStyle=cols[i];g.beginPath();g.arc(ox,oz,ZONES[i].r1*sc,0,TAU);g.fill()}
   g.fillStyle='#8c8678';g.beginPath();g.arc(ox,oz,19*sc,0,TAU);g.fill();
-  g.fillStyle='#10131b';g.beginPath();g.rect(0,0,W,W);g.arc(ox,oz,WORLD_R*sc,0,TAU,true);g.fill('evenodd');
+  g.fillStyle='#10131b';g.beginPath();g.rect(0,0,W,W);g.arc(ox,oz,WORLD_R*sc,0,TAU,true);g.fill('evenodd');}
   const px=x=>ox+x*sc,pz=z=>oz+z*sc;
   g.fillStyle='#d9534f';for(const m of MOBS){if(m.dead)continue;if(m.golden){g.fillStyle='#ffd24a';g.fillRect(px(m.x)-4,pz(m.z)-4,8,8);g.fillStyle='#d9534f';continue}if(d2(m.x,m.z,P.x,P.z)<45*45){g.fillRect(px(m.x)-2,pz(m.z)-2,4,4)}}
   g.fillStyle='#6bd4ff';for(const k in NET.peers){const p=NET.peers[k];if(p.got){g.beginPath();g.arc(px(p.x),pz(p.z),4,0,TAU);g.fill()}}
@@ -8520,7 +8566,7 @@ function drawMini(){
     g.fillStyle='#000';g.beginPath();g.arc(cx+dx,cx+dz,11,0,TAU);g.fill();g.fillStyle=Math.sin(G.t*6)>0?'#ff3a3a':'#ffd24a';g.beginPath();g.arc(cx+dx,cx+dz,8,0,TAU);g.fill()}
   // dungeon entrances: ringed icon when in range, small dot on the rim toward far ones
   const rim=cx-11;
-  for(const p of DGP){if(p.kind!=='portal')continue;
+  for(const p of isl?[]:DGP){if(p.kind!=='portal')continue;
     let dx=(p.x-P.x)*sc,dz=(p.z-P.z)*sc;const l=Math.hypot(dx,dz),far=l>rim;if(far){dx*=rim/l;dz*=rim/l}
     const x=cx+dx,y=cx+dz,col='#'+('000000'+DGDEF[p.dg].ring.toString(16)).slice(-6);
     g.fillStyle='#000';g.beginPath();g.arc(x,y,far?7:12,0,TAU);g.fill();
@@ -8529,7 +8575,7 @@ function drawMini(){
       g.font='bold 17px sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';
       const t=DGDEF[p.dg].name.replace(/ 던전$/,''),ty=y<40?y+28:y-17;g.strokeText(t,x,ty);g.fillStyle='#ffe9a0';g.fillText(t,x,ty)}
   }
-  if(!DG.on&&!TW.on&&!TEST.on){const x=px(TPORT.x),y=pz(TPORT.z);g.fillStyle='#000';g.beginPath();g.arc(x,y,8,0,TAU);g.fill();g.fillStyle='#b88aff';g.beginPath();g.arc(x,y,5.5,0,TAU);g.fill()}
+  if(!DG.on&&!TW.on&&!TEST.on&&!isl){const x=px(TPORT.x),y=pz(TPORT.z);g.fillStyle='#000';g.beginPath();g.arc(x,y,8,0,TAU);g.fill();g.fillStyle='#b88aff';g.beginPath();g.arc(x,y,5.5,0,TAU);g.fill()}
   const gt=guideTarget();if(gt){let dx=gt.x-P.x,dz=gt.z-P.z;const k=Math.min(1,90/(Math.hypot(dx,dz)||1));dx=cx+dx*k*sc;dz=cx+dz*k*sc;
     g.strokeStyle='#ffd24a';g.lineWidth=3;g.beginPath();g.moveTo(cx,cx);g.lineTo(dx,dz);g.stroke();g.fillStyle='#ffd24a';g.beginPath();g.arc(dx,dz,8,0,TAU);g.fill()}
   g.fillStyle='#ffd24a';g.beginPath();g.arc(px(P.x),pz(P.z),5,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
@@ -8840,7 +8886,7 @@ UI.handlers.boxopen=async v=>{
 };
 
 /* ---- rift tower: floor after floor in a closed arena. Floors are reported to the server (rw_tower_act) ---- */
-const TOWER_LV=75,TOWER_TIME=90;
+const TOWER_LV=75,TOWER_TIME=90,TOWER_MAX=75;
 const TOWER_ATMO={bg:0x0a0618,sky:0x241a48,gr:0x100a22,hi:.65,sun:.45,sc:0xc8b8ff,rc:0x9a6aff,ri:.45,fd:.01};
 const towerScale=f=>({ml:Math.min(110,90+Math.floor(f/2)),hp:Math.pow(1.08,f-1),dmg:Math.pow(1.04,f-1),n:Math.min(12,5+Math.floor(f/4))});
 /* the colour of the tower changes every five floors */
@@ -8971,30 +9017,32 @@ async function towerReport(){
   try{
     const r=await API.call('towerAct','clear',f);if(!TW.on||TW.floor!==f)return;
     if(r.gold){UI.feedText(f+'층 보상 +'+fmtG(r.gold),'#ffd24a');for(const g of r.got||[])UI.feed(g)}
-    derive();UI.refreshHud();sfx('level');healP(Math.round(S.maxHp*.3));TW.ph='next';TW.wait=1.5;
+    derive();UI.refreshHud();sfx('level');healP(Math.round(S.maxHp*.3));
+    if(f>=TOWER_MAX){SES.pf.twb=TOWER_MAX;TW.ph='done';towerConquered();return}
+    TW.ph='next';TW.wait=1.5;
   }catch(e){if(/TOO_FAST/.test(e.message)){TW.ph='clear';TW.wait=1}else towerExit(errKo(e.message))}
 }
 
 /* with the RPG screen off: the game's own navy and gold, laid out as an entrance — banner, record, rewards, floors, ranking */
 const TWC_ART='<svg viewBox="0 0 64 80" width="58" height="72"><path d="M20 78l4-52h16l4 52z" fill="#3a3466"/><path d="M24 26l8-22 8 22z" fill="#6a55b8"/><path d="M18 26h28v6H18zM16 76h32v4H16z" fill="#d9b05a"/><path d="M28 78V64a4 5 0 018 0v14z" fill="#c9a2ff"/><path d="M30 38h4v8h-4zM30 52h4v6h-4z" fill="#f0d283"/><path d="M8 18l3 5-3 5-3-5zM55 36l3 5-3 5-3-5z" fill="#9a6aff"/></svg>';
 function towerPlainHtml(tw,lv){
-  const lock=lv<TOWER_LV,paid=Math.min(60,tw.paid||0);
-  let h='<div class="twc"><div class="hero">'+TWC_ART+'<div><b>끝없이 오르는 탑</b><span>혼자 도전 · 층마다 '+TOWER_TIME+'초 · 처치 후 계단으로</span></div></div>'+
-    '<div class="stats"><div><span>최고 기록</span><b>'+tw.best+'<small>층</small></b></div><div><span>오늘 보상</span><b>'+paid+'<small> / 60층</small></b><i><u style="width:'+Math.round(paid/60*100)+'%"></u></i></div></div>'+
+  const lock=lv<TOWER_LV,paid=Math.min(TOWER_MAX,tw.paid||0);
+  let h='<div class="twc"><div class="hero">'+TWC_ART+'<div><b>'+TOWER_MAX+'층의 탑</b><span>혼자 도전 · 층마다 '+TOWER_TIME+'초 · 처치 후 계단으로</span></div></div>'+
+    '<div class="stats"><div><span>최고 기록</span><b>'+tw.best+'<small>층</small></b></div><div><span>오늘 보상</span><b>'+paid+'<small> / '+TOWER_MAX+'층</small></b><i><u style="width:'+Math.round(paid/TOWER_MAX*100)+'%"></u></i></div></div>'+
     '<div class="rw"><div><b>5층마다</b>핵 · 룬</div><div><b>10층마다</b>심연의 정수</div><div><b>25층마다</b>만물의 룬</div></div>';
   if(lock)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 도전할 수 있습니다.</div>';
-  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const top=s[s.length-1],rest=s.slice(0,-1),show=rest.length>3?[1,...rest.slice(-2)]:rest;
+  else{const s=[1];for(let f=6;f<=Math.min(tw.best,TOWER_MAX);f+=5)s.push(f);const top=s[s.length-1],rest=s.slice(0,-1),show=rest.length>3?[1,...rest.slice(-2)]:rest;
     h+='<button class="btn go" data-a="twgo" data-v="'+top+'">'+top+'층부터 도전</button>'+(show.length?'<div class="others">'+show.map(f=>'<button class="btn sm sec" data-a="twgo" data-v="'+f+'">'+f+'층부터</button>').join('')+'</div>':'')}
   h+='<div class="rh">순위</div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rk'+(i<3?' m'+(i+1):'')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div class="dim">아직 기록이 없습니다. 첫 이름을 남겨 보세요.</div>');
-  return h+'<div class="dim" style="margin-top:8px;font-size:11px">층 보상은 하루에 한 번씩, 60층까지 받습니다.</div></div>';
+  return h+'<div class="dim" style="margin-top:8px;font-size:11px">탑은 '+TOWER_MAX+'층이 끝입니다. 층 보상은 하루에 한 번씩 '+TOWER_MAX+'층까지 받고, '+TOWER_MAX+'층을 깨면 입구가 두 번째 섬으로 가는 포탈이 됩니다.</div></div>';
 }
 /* the tower's own window: banner, record plaques, a rule scroll, floor gates and the hall of fame */
 function towerWindowHtml(tw,lv){
   if(!uiSkin())return towerPlainHtml(tw,lv);
   let h='<div class="twr"><h3>리프트 탑</h3><div class="orn"></div><div class="plq"><div><b>'+tw.best+'</b><span>최고 기록(층)</span></div><div><b>'+tw.paid+'</b><span>오늘 보상 받은 층</span></div></div>'+
-    '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 층 보상은 하루 한 번, 60층까지<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
+    '<div class="scroll">홀로 오르는 자에게만 문이 열린다.<br>· 층마다 '+TOWER_TIME+'초 안에 모두 처치하고 계단을 오를 것<br>· 탑은 '+TOWER_MAX+'층까지, 층 보상은 하루 한 번<br>· '+TOWER_MAX+'층을 넘으면 입구가 두 번째 섬으로 열린다<br>· 5층마다 핵과 룬 · 10층마다 심연의 정수 · 25층마다 만물의 룬</div>';
   if(lv<TOWER_LV)h+='<div class="lock">Lv.'+TOWER_LV+' 이상만 문을 열 수 있습니다.</div>';
-  else{const s=[1];for(let f=6;f<=tw.best;f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
+  else{const s=[1];for(let f=6;f<=Math.min(tw.best,TOWER_MAX);f+=5)s.push(f);const show=s.length>4?[1,...s.slice(-3)]:s;
     h+='<div class="gates">'+show.map(f=>'<button class="gate" data-a="twgo" data-v="'+f+'"><b>'+f+'</b>층 입장</button>').join('')+'</div>'}
   h+='<h3 style="font-size:15px;margin-top:14px">명예의 전당</h3><div class="orn"></div>'+((tw.rank||[]).length?tw.rank.map((r,i)=>'<div class="rank'+(i?'':' top')+'"><i>'+(i+1)+'</i>'+esc(r.name)+'<em>'+r.best+'층</em></div>').join(''):'<div style="text-align:center;color:#b9a9d0">아직 이름을 새긴 이가 없습니다.</div>');
   return h+'</div>';
@@ -9061,7 +9109,7 @@ function towerPortalBuild(){
   add(new THREE.BoxGeometry(4.4,.6,.8),stone,0,4.2,0);
   const disc=add(new THREE.CircleGeometry(1.55,24),veil,0,2.1,0),swirl=add(new THREE.RingGeometry(.7,1.4,6),veil,0,2.1,.06),floor=add(new THREE.RingGeometry(1.7,1.95,32),glowM,0,.32,0);floor.rotation.x=-Math.PI/2;
   const halo=glow(0x9a6aff,6,.45);halo.position.set(0,2.3,0);g.add(halo);
-  TPORT.obj={g,disc,swirl,halo,label:makeLabel('리프트 탑','st')};
+  TPORT.obj={g,disc,swirl,halo,glowM,veil,label:makeLabel('리프트 탑','st')};
 }
 function towerPortal(dt){
   if(!TPORT.obj)towerPortalBuild();
@@ -9069,8 +9117,8 @@ function towerPortal(dt){
   o.g.visible=on;
   if(!on||d>40||CUT){o.label.el.style.display='none';if(!on){TPORT.near=true;return}}
   else o.label.pos(TPORT.x,5.8,TPORT.z);
-  o.swirl.rotation.z+=dt*1.8;o.halo.material.opacity=.4+Math.sin(G.t*3)*.12;
-  if(d<1.8){if(!TPORT.near&&!UI.modal&&!P.dead&&!DU.on){TPORT.near=true;sfx('tele');openChallenge('tower')}}
+  o.swirl.rotation.z+=dt*1.8;o.halo.material.opacity=.4+Math.sin(G.t*3)*.12;isleGateLook(o);
+  if(d<1.8){if(!TPORT.near&&!UI.modal&&!P.dead&&!DU.on){TPORT.near=true;sfx('tele');if(towerDone())openIsleGate();else openChallenge('tower')}}
   else if(d>3)TPORT.near=false;
 }
 function contentMenuButton(){
@@ -9441,7 +9489,7 @@ function syncPeers(){
 const peerLabel=p=>(p.lv?'Lv.'+p.lv+' ':'')+p.name;
 /* level / class / job / weapon of another player; returns true when something changed */
 function applyPeerInfo(p,m){
-  const c=CLASSES.includes(m.cls)?m.cls:'warrior',j=jobDef(m.job)?m.job:c,w=typeof m.w==='string'&&m.w.length<24?m.w:null,lv=clamp(Math.floor(+m.lv)||0,0,99)||p.lv;
+  const c=CLASSES.includes(m.cls)?m.cls:'warrior',j=jobDef(m.job)?m.job:c,w=typeof m.w==='string'&&m.w.length<24?m.w:null,lv=clamp(Math.floor(+m.lv)||0,0,LV_CAP)||p.lv;
   const look=c!==p.cls||j!==p.job||w!==p.w,changed=look||lv!==p.lv;
   if(look){p.cls=c;p.job=j;p.w=w;if(p.model){entG.remove(p.model.g);p.model=null}}
   p.lv=lv;if(p.label)p.label.el.textContent=peerLabel(p);
@@ -9451,7 +9499,7 @@ function dropPeer(k){const p=NET.peers[k];if(!p)return;dropGolems(p);dropCape(p)
 function onPos(d){
   if(!d||typeof d.n!=='string')return;const p=NET.peers[d.n];if(!p)return;
   const x=+d.x,z=+d.z,f=+d.f;if(!isFinite(x)||!isFinite(z)||!isFinite(f))return;
-  {const nx=clamp(x,-WORLD_R,1500),nz=clamp(z,-WORLD_R,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
+  {const nx=clamp(x,-4000,1500),nz=clamp(z,-WORLD_R,WORLD_R),now=performance.now(),dt=(now-(p.pt||0))/1000;
    // packets are sparse (5/s): estimate velocity so the avatar keeps gliding between them instead of stepping
    if(p.got&&d.m&&dt>.05&&dt<.7){const vx=(nx-p.tx)/dt,vz=(nz-p.tz)/dt,sp=Math.hypot(vx,vz);if(sp<110){p.vx=lerp(p.vx||0,vx,.7);p.vz=lerp(p.vz||0,vz,.7)}else{p.vx=p.vz=0}}
    else{p.vx=p.vz=0}
@@ -9556,7 +9604,7 @@ function onHit(d){
 }
 function onKillCredit(d){
   if(!d||!Array.isArray(d.to)||!d.to.includes(SES.name))return;
-  registerKill({zid:clamp(d.z|0,1,10),ml:clamp(d.ml|0,1,110),elite:!!d.e,x:+d.x||P.x,z:+d.zz||P.z,r:1});
+  registerKill({zid:clamp(d.z|0,1,15),ml:clamp(d.ml|0,1,140),elite:!!d.e,x:+d.x||P.x,z:+d.zz||P.z,r:1});
 }
 function onEnemyEv(d){if(!d||!d.ev||isAuth())return;const e=d.ev;if(!isFinite(+e.x)||!isFinite(+e.z))return;runEnemyEvent(e)}
 
@@ -9898,6 +9946,475 @@ function openTest(){
   UI.handlers.tshurt=()=>testHurt();
 }
 
+/* ================= 두 번째 섬 (b69) =================
+   Opens after clearing the rift tower (75 floors): the tower's portal in the village then leads here.
+   The island lives far to the west of the main world (ISLE.x), in the same Realtime channel, and is
+   built lazily the first time the player arrives. Data (zones, coastline) is in 25_data.js. */
+
+/* ---------- new monsters (appended to MDEF: the party snapshot sends types by index) ---------- */
+function makeReefCrab(){
+  const g=grp(),b=grp(0,0,0,g),sh=M(0xe8604a),dk=M(0xa83a2a),cl=M(0xff8a5a),wh=M(0xfff4e0),bl=M(0x15151c);
+  const bd=SP(.85,sh,0,.78,0,b,10,8);bd.scale.set(1.3,.55,1.05);
+  const cor=[M(0xff7ab8,{emissive:0xff4a9a,emissiveIntensity:.35}),M(0xffb04a,{emissive:0xff8a2a,emissiveIntensity:.3}),M(0xb07aff,{emissive:0x8a4aff,emissiveIntensity:.35})];
+  for(let i=0;i<6;i++){const c=CY(.05,.09,.45+(i%3)*.18,cor[i%3],(i-2.5)*.24,1.25,-.15+(i%2)*.25,b,5);c.rotation.z=(i-2.5)*.22;SP(.08,cor[i%3],(i-2.5)*.24+Math.sin((i-2.5)*.22)*-.3,1.5+(i%3)*.09,-.15+(i%2)*.25,b,5,4)}
+  for(const s of[-1,1]){CY(.03,.03,.32,sh,s*.25,1.02,.6,b,4);SP(.1,wh,s*.25,1.2,.6,b,6,5);SP(.05,bl,s*.25,1.22,.69,b,5,4)}
+  const pin=[];for(const s of[-1,1]){const a=grp(s*.85,.78,.45,b);BX(.18,.18,.6,sh,s*.1,0,.3,a);const cw=SP(.36,cl,s*.12,.05,.82,a,8,6);cw.scale.set(1,.7,1.35);const f=CN(.11,.45,cl,s*.22,.1,1.2,a,4);f.rotation.x=Math.PI/2;pin.push(a)}
+  const tail=grp(0,.9,-.7,b);SP(.22,cor[0],0,.1,0,tail,6,5);
+  const gl=glow(0xff8a5a,1.6,.35);gl.position.set(0,1.3,0);b.add(gl);
+  const legs=[];for(let i=0;i<3;i++)for(const s of[-1,1]){const l=grp(s*.85,.62,.25-i*.36,b);const c=CY(.05,.04,.9,dk,s*.36,-.2,0,l,4);c.rotation.z=s*.9;legs.push({g:l,s,i})}
+  return fin({g,b,legs,tail,pin,gl,kind:'reefcrab'},8,.04,1.15);
+}
+function makeTideSprite(){
+  const g=grp(),b=grp(0,.4,0,g),wa=M(0x4ad8ff,{transparent:true,opacity:.74,emissive:0x1a8ab0,emissiveIntensity:.6,roughness:.15}),fo=M(0xeaffff,{transparent:true,opacity:.88,emissive:0x8af0ff,emissiveIntensity:.5});
+  const body=SP(.6,wa,0,.75,0,b,10,8);body.scale.set(1,1.45,1);const tail=CN(.45,1.3,wa,0,-.5,0,b,8);tail.rotation.x=Math.PI;
+  for(let i=0;i<7;i++){const a=i/7*TAU,c=CN(.15,.65,fo,Math.cos(a)*.42,1.5,Math.sin(a)*.42,b,5);c.rotation.z=-Math.cos(a)*.7;c.rotation.x=Math.sin(a)*.7}
+  const head=grp(0,1.6,0,b);SP(.34,wa,0,0,0,head,10,8);SP(.07,EM(0xffffff,1.8),-.12,.03,.28,head,5,4);SP(.07,EM(0xffffff,1.8),.12,.03,.28,head,5,4);
+  const armL=grp(-.55,1.15,0,b),armR=grp(.55,1.15,0,b);for(const a of[armL,armR]){const c=CN(.12,1,wa,0,-.45,0,a,6);c.rotation.x=Math.PI;SP(.13,fo,0,-.95,0,a,6,5)}
+  const gl=glow(0x5ef0ff,3.6,.45);gl.position.set(0,.9,0);b.add(gl);
+  return fin({g,b,armL,armR,tail,head,gl,kind:'tidesprite'},4,.05,.8);
+}
+function makeMantis(){
+  const o=makeHum({kind:'mantis',skin:0x7ad84a,cloth:0x3a8a2a,trim:0xc8ff6a,eye:0xffe04a,bulk:.85,head:'bare',weapon:'blades',glow:0xb8ff5a});
+  const h=o.head,em=EM(0xffe04a,1.4);SP(.13,em,-.2,.06,.16,h,6,5);SP(.13,em,.2,.06,.16,h,6,5);
+  for(const s of[-1,1]){const a=CY(.015,.02,.8,M(0x3a8a2a),s*.12,.55,-.05,h,4);a.rotation.z=-s*.5;a.rotation.x=-.3;const w=BX(.06,1.3,.5,M(0x9aff7a,{transparent:true,opacity:.55,emissive:0x4aa82a,emissiveIntensity:.4}),s*.3,1.4,-.35,o.b);w.rotation.z=s*.25}
+  return o;
+}
+function makeSporecap(){
+  const o=makeHum({kind:'sporecap',skin:0xf0e0c8,cloth:0xe8d8c0,trim:0xc86bff,eye:0xffe27a,bulk:1.05,head:'bare',skirt:true,weapon:'staff',glow:0xd07aff,sleeve:true});
+  const cap=SP(.75,M(0xb03ae0,{emissive:0x6a1a9a,emissiveIntensity:.35}),0,.32,0,o.head,12,8);cap.scale.set(1,.55,1);
+  const dot=M(0xfff4ff,{emissive:0xffffff,emissiveIntensity:.5});for(let i=0;i<7;i++){const a=i/7*TAU;SP(.1,dot,Math.cos(a)*.48,.48,Math.sin(a)*.48,o.head,5,4)}SP(.12,dot,0,.72,0,o.head,5,4);
+  return o;
+}
+function makeKitsune(){
+  const o=makeQuad({kind:'kitsune',body:0xfff0f4,dk:0xff9ac8,eye:0xff4a8a,ears:1,snout:0xffffff,len:1.5});
+  const fur=[M(0xfff0f4),M(0xffb0d8)],fire=EM(0xff7ad8,1.5);
+  for(let i=0;i<8;i++){const a=(i-3.5)*.22,t=CN(.13,1.05,fur[i%2],Math.sin(a)*.25,.15+Math.abs(a)*.2,-.45,o.tail,5);t.rotation.x=-1.0-Math.abs(a)*.3;t.rotation.z=a;SP(.09,fire,Math.sin(a)*.6,.55+Math.abs(a)*.25,-.85,o.tail,5,4)}
+  const gl=glow(0xff7ad8,2.4,.45);gl.position.set(0,.6,-.7);o.tail.add(gl);
+  return o;
+}
+function makeBlossomGolem(){
+  const g=grp(),b=grp(0,0,0,g),bark=M(0x6a4632),bk2=M(0x52362a),pk=M(0xffb0d4,{emissive:0xff7ab8,emissiveIntensity:.25}),pk2=M(0xff8ac0,{emissive:0xff5aa0,emissiveIntensity:.25}),cr=EM(0xff7ab8,1.2);
+  const legL=grp(-.55,1.2,0,b),legR=grp(.55,1.2,0,b);for(const l of[legL,legR]){CY(.32,.42,1.2,bk2,0,-.6,0,l,7);for(let i=0;i<3;i++){const r=CY(.06,.1,.7,bk2,Math.cos(i*2.1)*.35,-1.1,Math.sin(i*2.1)*.35,l,4);r.rotation.z=Math.cos(i*2.1)*.7;r.rotation.x=-Math.sin(i*2.1)*.7}}
+  const torso=grp(0,2.3,0,b);CY(.75,.95,1.9,bark,0,0,0,torso,9);SP(.38,cr,0,.15,.68,torso,8,6);const cg=glow(0xff7ab8,2.6,.8);cg.position.set(0,.15,.9);torso.add(cg);
+  const head=grp(0,3.55,0,b);CY(.42,.6,.8,bark,0,0,0,head,8);BX(.55,.1,.08,EM(0xffe0f0,1.6),0,.05,.52,head);
+  for(let i=0;i<9;i++){const a=i/9*TAU,s=SP(.45+(i%3)*.12,i%2?pk:pk2,Math.cos(a)*.75,.55+(i%2)*.25,Math.sin(a)*.75,head,8,6);s.scale.y=.8}SP(.6,pk,0,.95,0,head,9,7);
+  const armL=grp(-1.15,2.9,0,b),armR=grp(1.15,2.9,0,b);
+  for(const a of[armL,armR]){CY(.28,.32,1.6,bark,0,-.8,0,a,7);SP(.5,bk2,0,-1.75,0,a,7,6);SP(.4,pk,0,.2,0,a,7,6)}
+  return fin({g,b,legL,legR,armL,armR,torso,head,core:cg,kind:'blossomgolem'},10,.1,1.7);
+}
+function makeMoonStag(){
+  const o=makeQuad({kind:'moonstag',body:0xdfe8ff,dk:0x7a8ac8,eye:0x8ae0ff,snout:0xf4f8ff,len:1.8});
+  const an=EM(0x9ae8ff,.9);
+  for(const s of[-1,1]){const base=limbGeo(s*.2,.35,0,s*.55,1.25,-.15,.06,.04,5);mesh(base,an,0,0,0,o.head);
+    for(let k=0;k<3;k++){const y=.6+k*.25,x=s*(.3+k*.08);mesh(limbGeo(x,y,-.05,x+s*.3,y+.4,.15-k*.1,.035,.02,4),an,0,0,0,o.head)}}
+  const moon=mesh(new THREE.TorusGeometry(.32,.07,6,16,Math.PI*1.3),EM(0xe8f4ff,1.4),0,1.05,.86,o.b);moon.rotation.z=.6;
+  const gl=glow(0x8ae0ff,3,.5);gl.position.set(0,1.6,.6);o.b.add(gl);
+  return o;
+}
+function makeLakeWitch(){
+  const o=makeHum({kind:'lakewitch',skin:0xe8f0ff,cloth:0x3a4aa0,trim:0x8ae0ff,eye:0x8ae0ff,bulk:.9,head:'hood',noLegs:true,skirt:true,weapon:'staff',glow:0x8ae0ff,wings:0x9ad8ff,halo:true,sleeve:true});
+  const m=mesh(new THREE.TorusGeometry(.22,.05,6,14,Math.PI*1.4),EM(0xe8f4ff,1.6),0,.6,.1,o.armR);m.rotation.z=-.8;
+  return o;
+}
+function makeDrake(){
+  const g=grp(),b=grp(0,.2,0,g),sc=M(0x8a2a1a),bel=M(0xffb060),hn=M(0x2a1a14),mem=M(0xd8452a,{side:THREE.DoubleSide,emissive:0x8a1a0a,emissiveIntensity:.3});
+  const body=SP(.5,sc,0,0,0,b,10,8);body.scale.set(.9,.8,1.6);const belly=SP(.3,bel,0,-.2,.25,b,8,6);belly.scale.set(1,.6,1.7);
+  const head=grp(0,.35,.9,b);BX(.42,.34,.62,sc,0,0,.1,head);BX(.32,.12,.36,bel,0,-.15,.34,head);
+  for(const s of[-1,1]){const h=CN(.06,.42,hn,s*.13,.22,-.14,head,4);h.rotation.x=-1.1;SP(.05,EM(0xffd24a,1.8),s*.15,.07,.32,head,5,4)}
+  for(let i=0;i<4;i++){const t=SP(.26-i*.05,sc,0,-.02*i,-.85-i*.38,b,6,5);t.scale.set(1,.8,1.3)}{const tp=CN(.15,.36,hn,0,-.1,-2.45,b,4);tp.rotation.x=-Math.PI/2}
+  for(let i=0;i<5;i++){const sp=CN(.07,.24,hn,0,.38-i*.02,.5-i*.38,b,4);sp.rotation.x=-.4}
+  const wl=grp(-.35,.15,0,b),wr=grp(.35,.15,0,b);
+  for(const[w,s]of[[wl,-1],[wr,1]]){BX(1.7,.08,.1,hn,s*.85,0,.25,w);for(let i=0;i<3;i++){const f=BX(.05,.05,1.15-i*.2,hn,s*(.55+i*.5),0,-.25,w);f.rotation.y=s*(.2+i*.15)}BX(1.8,.03,.95,mem,s*.9,0,-.2,w)}
+  const gl=glow(0xff6a2a,2.8,.5);gl.position.set(0,-.2,.2);b.add(gl);
+  return fin({g,b,wl,wr,head,gl,kind:'drake'},5,.05,.9);
+}
+function makeMagmaBrute(){
+  const o=makeHum({kind:'magmabrute',skin:0x3a2420,cloth:0x2a1814,trim:0xff5a1a,eye:0xffd24a,bulk:1.9,head:'bare',brow:true,sleeve:true,weapon:'club',glow:0xff6a2a});
+  const lv=EM(0xff6a1a,1.4);for(let i=0;i<5;i++){const c=BX(.06,.5+i%2*.3,.05,lv,(i-2)*.22,1.25+(i%3)*.18,.4,o.b);c.rotation.z=(i-2)*.4}
+  for(const s of[-1,1]){const r=OC(.38,M(0x2a1a16),s*.85,1.95,0,o.b);r.scale.set(1,.8,1);SP(.12,lv,s*.85,2.25,0,o.b,5,4)}
+  return o;
+}
+{
+  const ch=(min,max,tel,dur,sp,rec,cd)=>({min,max,tel,dur,sp,rec,cd});
+  const NEW={
+    reefcrab:{n:'산호 집게게',hpM:2.2,spd:3.6,r:1.1,dmgM:1.3,mk:makeReefCrab,ai:'scorpion',at:'scorpion',col:0xff7a5a,mat:'chitin',snd:'hiss'},
+    tidesprite:{n:'파도 정령',hpM:1.1,spd:3.4,r:.8,dmgM:1.2,mk:makeTideSprite,fly:1,ai:'wraith',at:'wraith',col:0x5ef0ff,mat:'ghost',snd:'chime',cast:{kind:'fan',lo:7,hi:12,col:0x5ef0ff,cd:[2,3],wind:.55}},
+    mantis:{n:'밀림 사마귀',hpM:1.4,spd:4.8,r:.8,dmgM:1.5,mk:makeMantis,scale:1.05,ai:'phantom',at:'phantom',col:0x9aff5a,mat:'chitin',snd:'whoosh'},
+    sporecap:{n:'독버섯 요정',hpM:1.3,spd:3,r:.85,dmgM:1.2,mk:makeSporecap,ai:'icewitch',at:'icewitch',col:0xd07aff,mat:'flesh',snd:'chime',cast:{kind:'nova',lo:6,hi:11,col:0xc86bff,cd:[2.8,3.8],wind:.8}},
+    kitsune:{n:'구미호',hpM:1.3,spd:6,r:.8,dmgM:1.3,mk:makeKitsune,contact:true,ai:'frostwolf',at:'frostwolf',col:0xffb0d8,mat:'flesh',snd:'howl',ch:ch(3,11,.4,.5,3.4,.6,[1.8,2.8]),pack:[2,3]},
+    blossomgolem:{n:'벚꽃 수호목',hpM:3,spd:2.6,r:1.4,dmgM:1.5,mk:makeBlossomGolem,scale:.62,contact:true,ai:'golem',at:'golem',col:0xff9ad0,mat:'stone'},
+    moonstag:{n:'달빛 사슴',hpM:1.8,spd:4.6,r:1,dmgM:1.4,mk:makeMoonStag,contact:true,ai:'boar',at:'boar',col:0xbfe0ff,mat:'flesh',snd:'growl',ch:ch(4,13,.5,.6,4,.7,[2.2,3.4])},
+    lakewitch:{n:'호수의 무녀',hpM:1.2,spd:3.3,r:.8,dmgM:1.4,mk:makeLakeWitch,fly:.9,scale:1.1,ai:'seraph',at:'seraph',col:0x8ae0ff,mat:'holy',snd:'chime',cast:{kind:'rain',lo:8,hi:14,col:0x8ae0ff,cd:[2.8,3.8],wind:.85}},
+    drake:{n:'화산 비룡',hpM:1.6,spd:5.4,r:1,dmgM:1.5,mk:makeDrake,fly:2,ai:'stormhawk',at:'stormhawk',col:0xff6a2a,mat:'flesh',snd:'screech',cast:{kind:'strike',lo:8,hi:15,col:0xff6a2a,cd:[2.2,3.2],wind:.5}},
+    magmabrute:{n:'용암 거한',hpM:3.2,spd:2.8,r:1.3,dmgM:1.7,mk:makeMagmaBrute,scale:.8,ai:'yeti',at:'yeti',col:0xff5a1a,mat:'stone',snd:'growl'}
+  };
+  for(const k in NEW){MDEF[k]=NEW[k];MTYPES.push(k)}
+  /* atmosphere, ambience, music and drifting particles for zones 11..15 */
+  ATMO[11]={bg:0x86c4e2,sky:0xd4eeff,gr:0x5a7a62,hi:.88,sun:.9,sc:0xfff4dc,rc:0x7ae0ff,ri:.45,fd:.0040};
+  ATMO[12]={bg:0x4a7a5a,sky:0xb8e8c0,gr:0x2a4a2a,hi:.92,sun:.8,sc:0xe8ffd0,rc:0x9aff7a,ri:.5,fd:.0066};
+  ATMO[13]={bg:0xe0aec8,sky:0xffe0ee,gr:0x5a6458,hi:.88,sun:.88,sc:0xfff0f0,rc:0xff9ad0,ri:.5,fd:.0048};
+  ATMO[14]={bg:0x1e2a5a,sky:0x8aa8ff,gr:0x141a3a,hi:.86,sun:.56,sc:0xc8d8ff,rc:0x8ae0ff,ri:.75,fd:.0058};
+  ATMO[15]={bg:0x5a2418,sky:0xff9a6a,gr:0x2a100a,hi:.86,sun:.76,sc:0xffb080,rc:0xff5a2a,ri:.7,fd:.0070};
+  ZAMB[11]={f:600,q:.4,g:.07,t:'lowpass'};ZAMB[12]={f:1300,q:1.2,g:.04,t:'bandpass'};ZAMB[13]={f:900,q:.5,g:.03,t:'bandpass'};ZAMB[14]={f:2000,q:.8,g:.025,t:'highpass'};ZAMB[15]={f:150,q:.9,g:.08,t:'lowpass'};
+  while(ZMUS.length<11)ZMUS.push(ZMUS[ZMUS.length-1]);
+  ZMUS[11]={b:196,w:'sine',s:[0,2,4,7,9],oc:[2,4],r:.55};ZMUS[12]={b:164.8,w:'triangle',s:[0,3,5,7,10],oc:[2,4],r:.6};ZMUS[13]={b:220,w:'sine',s:[0,2,5,7,9],oc:[2,4,4],r:.45};
+  ZMUS[14]={b:174.6,w:'sine',s:[0,2,3,7,8],oc:[2,4],r:.4};ZMUS[15]={b:110,w:'sawtooth',s:[0,1,5,7,8],oc:[1,2],r:.55};
+  while(AMB.length<11)AMB.push(AMB[0]);
+  AMB[11]={rate:7,cols:[0xffffff,0xbff4ff,0xfff4c8],vy:[.05,.3],sp:.8,y:[.3,3],life:[3,5]};
+  AMB[12]={rate:12,cols:[0xd8ff6a,0x9aff5a,0xfff07a],vy:[-.1,.3],sp:.45,y:[.4,4],life:[3,5.5]};
+  AMB[13]={rate:22,cols:[0xffb8d8,0xff9ac8,0xfff0f6],vy:[-.6,-.2],sp:.9,y:[2,7],life:[3.5,5.5]};
+  AMB[14]={rate:12,cols:[0x9ae8ff,0xe8f4ff,0xb8a8ff],vy:[.1,.6],sp:.3,y:[.3,5],life:[3.5,6]};
+  AMB[15]={rate:22,cols:[0xff8a3a,0xffc060,0x5a4a46],vy:[1,3],sp:.8,y:[.2,1.5],life:[1.8,3.2]};
+}
+
+/* ---------- island state ---------- */
+Object.assign(ISLE,{g:null,on:false,anim:null,mini:null,portal:null,ponds:[],wisps:[],pulse:[],npcs:[],smokeT:0});
+const ISLE_COAST=[170,0,-165,-320];
+const isleTX=()=>ISLE.x+ISLE.T.x,isleTZ=()=>ISLE.z+ISLE.T.z;
+const towerDone=()=>!!(SES&&SES.pf&&(SES.pf.twb||0)>=TOWER_MAX);
+
+function isleReset(){
+  if(ISLE.g){scene.remove(ISLE.g);try{clearGroup(ISLE.g)}catch(e){}}
+  for(const n of ISLE.npcs){try{n.label.el.remove()}catch(e){}const i=WORLD.npcs.indexOf(n);if(i>=0)WORLD.npcs.splice(i,1)}
+  for(let i=DGP.length-1;i>=0;i--)if(DGP[i].kind==='isle'){try{DGP[i].label.remove()}catch(e){}DGP.splice(i,1)}
+  Object.assign(ISLE,{g:null,on:false,anim:null,portal:null,ponds:[],wisps:[],pulse:[],npcs:[]});
+}
+
+/* ground: vertex colours per zone + the main world's procedural patterns, in island-local coordinates */
+function isleGroundMat(){
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0});
+  m.onBeforeCompile=sh=>{sh.uniforms.uTime=GRASS_U.uTime;sh.uniforms.uIC={value:new THREE.Vector2(ISLE.x,ISLE.z)};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSand;varying float vSand;varying vec2 vIL;uniform vec2 uIC;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvSand=aSand;vIL=(modelMatrix*vec4(position,1.)).xz-uIC;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSand;varying vec2 vIL;uniform float uTime;\n'+(balOn()?GD_COMMON.replace('for(int i=0;i<4;i++){s+=a*gn(p)','for(int i=0;i<3;i++){s+=a*gn(p)'):GD_COMMON))
+      .replace('#include <color_fragment>','#include <color_fragment>\nvec3 gM=vec3(1.),gE=vec3(0.);{float s=vIL.y+25.*sin(vIL.x*.02)+15.*sin(vIL.x*.05+1.);int zi=s>170.?1:s>0.?2:s>-165.?1:s>-320.?7:3;if(vSand>.5)zi=8;gd(zi,vIL,uTime,gM,gE);}\ndiffuseColor.rgb*=gM;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;');
+  };
+  return m;
+}
+function plankTex(){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),R=mulberry(5);
+  for(let i=0;i<8;i++){const y=i*32,v=R();g.fillStyle='rgb('+(150+v*40|0)+','+(106+v*30|0)+','+(68+v*20|0)+')';g.fillRect(0,y,256,32);
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,y+30,256,2);const off=R()*256;g.fillRect(off,y,2,32);g.fillRect((off+128)%256,y,2,32);
+    for(let k=0;k<30;k++){g.fillStyle='rgba(60,35,15,'+(R()*.15).toFixed(3)+')';g.fillRect(R()*256,y+R()*30,20+R()*60,1)}
+    g.fillStyle='rgba(40,30,25,.6)';for(const x of[off+6,off+134]){g.fillRect(x%256,y+8,2,2);g.fillRect(x%256,y+22,2,2)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);return t;
+}
+/* curved palm: trunk rings + coconuts in one geometry, nine drooping fronds in another */
+function palmGeo(){
+  if(ISLE.pg)return ISLE.pg;
+  const tr=[],lf=[];let x=0,y=0;
+  for(let i=0;i<6;i++){const h=.95,a=.07*i,r=.22-i*.015;tr.push([new THREE.CylinderGeometry(r*.92,r,h,7),x+Math.sin(a)*h/2,y+Math.cos(a)*h/2,0,0,0,-a]);x+=Math.sin(a)*h;y+=Math.cos(a)*h;tr.push([new THREE.TorusGeometry(r*.95,.035,4,8),x,y,0,Math.PI/2,0,0])}
+  for(let i=0;i<3;i++)tr.push([new THREE.SphereGeometry(.17,6,5),x+Math.cos(i*2.1)*.2,y-.15,Math.sin(i*2.1)*.2]);
+  for(let i=0;i<9;i++)lf.push([frondSafe(2.9,.6,.45+(i%3)*.22,i/9*TAU+.2,x,y+.05,0)]);
+  return ISLE.pg={T:mergeGeos(tr),L:mergeGeos(lf)};
+}
+function coralGeo(seed){
+  const R=mulberry(seed),P=[];
+  const br=(x,y,z,dx,dy,dz,r,d)=>{const L=.45+R()*.4,ex=x+dx*L,ey=y+dy*L,ez=z+dz*L;P.push([limbGeo(x,y,z,ex,ey,ez,r,r*.7,5)]);
+    if(d>0){for(let k=0;k<2;k++){const a=R()*TAU;br(ex,ey,ez,dx*.6+Math.cos(a)*.5,dy*.8+.3,dz*.6+Math.sin(a)*.5,r*.72,d-1)}}else P.push([new THREE.SphereGeometry(r*1.5,5,4),ex,ey,ez])};
+  for(let i=0;i<3;i++){const a=i/3*TAU+R();br(0,0,0,Math.cos(a)*.4,1,Math.sin(a)*.4,.13,2)}
+  return mergeGeos(P);
+}
+function frondSafe(L,w,d,th,x,y,z){try{return frondGeo(L,w,d,th,x,y,z)}catch(e){return new THREE.ConeGeometry(w,L,4)}}
+function fernGeo(){const P=[];for(let i=0;i<8;i++)P.push([frondSafe(2.3,.55,.85+(i%2)*.3,i/8*TAU,0,.1,0)]);return mergeGeos(P)}
+/* large round things (volcano, lakes): a grid of circles, because obstacles are looked up per 8 m cell */
+function bigObst(cx,cz,R,water){
+  for(let r=R-4;r>2;r-=7){const n=Math.max(1,Math.ceil(TAU*r/6.5));for(let i=0;i<n;i++){const a=i/n*TAU,o=addObst(cx+Math.cos(a)*r,cz+Math.sin(a)*r,4.6);if(water)o.water=true}}
+  const o=addObst(cx,cz,Math.min(R,4.6));if(water)o.water=true;
+}
+
+function isleBuild(){
+  if(ISLE.g)isleReset();
+  const G0=new THREE.Group();scene.add(G0);ISLE.g=G0;
+  const X=ISLE.x,Z=ISLE.z,TX=isleTX(),TZ=isleTZ(),R=mulberry(77123),low=balOn(),q=low?.5:IS_TOUCH?.72:1,cnt=n=>Math.max(1,Math.round(n*q));
+  const im=(geo,mat,n,sh)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,n));m.castShadow=sh!==false;m.receiveShadow=true;m.frustumCulled=false;G0.add(m);return m};
+  const done=(m,k)=>{m.count=k;instDone(m)};
+  const zoneOf=(lx,lz)=>isleZoneL(lx,lz).id;
+  const onPathL=(lx,lz)=>Math.abs(lx)<4.2&&lz<ISLE.T.z;
+  /* random free spot in a zone (world coords), or null */
+  const spot=(zid,rad,minN,maxN)=>{const zn=ISLE_ZONES[zid-11];
+    for(let t=0;t<30;t++){const lx=(R()*2-1)*ISLE.a*1.08,lz=zn.s1-30+R()*(zn.s0-zn.s1+60);
+      if(zoneOf(lx,lz)!==zid||onPathL(lx,lz))continue;const n=isleN(lx,lz);if(n>(maxN||.9)||n<(minN||0))continue;
+      const x=X+lx,z=Z+lz;if(isleTownD(x,z)<30)continue;if(blocked(x,z,rad))continue;return{x,z,lx,lz}}
+    return null};
+  const placeIn=(zid,n,rad,fn,minN,maxN)=>{let k=0;for(let i=0;i<n;i++){const s=spot(zid,rad,minN,maxN);if(!s)continue;fn(k,s.x,s.z,s);k++}return k};
+  const pulse=(x,y,z,col,sz,op)=>{const g=glow(col,sz,op);g.position.set(x,y,z);G0.add(g);ISLE.pulse.push({s:g,b:op,ph:R()*6});return g};
+
+  /* ---- ground: land at y=0, the sea floor sinks past the shore ---- */
+  try{
+    const W=ISLE.a*2.7,H=ISLE.b*2.55,geo=new THREE.PlaneGeometry(W,H,Math.round(W/(low?6:4.5)),Math.round(H/(low?6:4.5)));geo.rotateX(-Math.PI/2);
+    const pos=geo.attributes.position,PA=pos.array,col=new Float32Array(pos.count*3),sand=new Float32Array(pos.count),cc=new THREE.Color(),c2=new THREE.Color();
+    const ZC=[[0x4a8634,0x56923c],[0x2a6a2c,0x347a34],[0x3c8632,0x48943a],[0x3a4a78,0x46588a],[0x3a2a26,0x2a1e1c]];
+    for(let i=0;i<pos.count;i++){
+      const lx=PA[i*3],lz=PA[i*3+2],n=isleN(lx,lz),s=isleS(lx,lz);
+      const zi=s>170?0:s>0?1:s>-165?2:s>-320?3:4,nn=Math.sin(lx*.11+Math.sin(lz*.13)*2)+Math.cos(lz*.09+Math.sin(lx*.17)*1.7)+Math.sin((lx+lz)*.31)*.4;
+      cc.set(ZC[zi][0]);c2.set(ZC[zi][1]);cc.lerp(c2,clamp(nn*.5+.5,0,1));
+      /* soft borders between zones */
+      for(let b=0;b<4;b++){const d=s-ISLE_COAST[b];if(Math.abs(d)<16){const o=d>0?b+1:b;if(o!==zi){c2.set(ZC[o][0]);cc.lerp(c2,.5-Math.abs(d)/32)}}}
+      if(zi===2&&Math.sin(lx*.05+Math.cos(lz*.04)*3)>.8){c2.set(0xd87aa8);cc.lerp(c2,.5)}   // petal carpets in the cherry valley
+      let y=0,sd=0;
+      if(n>.925){const k=clamp((n-.925)/.03,0,1);c2.set(0xd4b47c);cc.lerp(c2,k);sd=k>.5?1:0}
+      if(n>.985){c2.set(0xb89a68);cc.lerp(c2,clamp((n-.985)/.02,0,1))}
+      if(n>1){y=-Math.min(7,(n-1)*55);c2.set(n<1.06?0x5ad0d0:0x1a5a7a);cc.lerp(c2,clamp((n-1)/.04,0,1));if(n>1.06){c2.set(0x123a5a);cc.lerp(c2,clamp((n-1.06)/.1,0,1))}}
+      PA[i*3+1]=y;const r=(R()-.5)*.07;col[i*3]=clamp(cc.r+r,0,1);col[i*3+1]=clamp(cc.g+r,0,1);col[i*3+2]=clamp(cc.b+r,0,1);sand[i]=sd;
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aSand',new THREE.BufferAttribute(sand,1));pos.needsUpdate=true;if(geo.computeVertexNormals)geo.computeVertexNormals();geo.translate(X,0,Z);
+    const gm=new THREE.Mesh(geo,isleGroundMat());gm.receiveShadow=true;G0.add(gm);
+  }catch(e){console.error('isle ground',e)}
+  /* ---- sea: one big translucent sheet over the sinking sand (shallows look turquoise) + a foam line ---- */
+  {const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({color:0x1670b0,transparent:true,opacity:.84,roughness:.45,metalness:.05,emissive:0x0a3c70,emissiveIntensity:.55,depthWrite:false}));
+    sea.rotation.x=-Math.PI/2;sea.position.set(X,-.22,Z);sea.renderOrder=1;G0.add(sea);
+    const N=240,P=[],I=[];for(let i=0;i<=N;i++){const th=i/N*TAU,k=Math.hypot(Math.cos(th)/ISLE.a,Math.sin(th)/ISLE.b),rc=isleEdge(th)/k;for(const f of[.992,1.03]){P.push(X+Math.cos(th)*rc*f,-.12,Z+Math.sin(th)*rc*f)}if(i<N){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));if(fg.setIndex)fg.setIndex(I);
+    const foam=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));foam.renderOrder=2;G0.add(foam);
+    ISLE.sea=sea;ISLE.foam=foam;
+    /* far rocky islets on the horizon */
+    const rk=im(new THREE.DodecahedronGeometry(1,0),M(0xffffff,{roughness:1}),14,false);for(let i=0;i<14;i++){const a=i/14*TAU+R()*.3,r=900+R()*500,s=14+R()*30;instSet(rk,i,X+Math.cos(a)*r*.8,s*.15,Z+Math.sin(a)*r,s,s*(.5+R()*.6),s,R()*6,pick([0x4a5a50,0x5a6a5e,0x3e4a44]))}instDone(rk)}
+
+  /* ---- 등대 마을: wooden deck, clam-shell fountain, lighthouse, tiki stalls, a pier ---- */
+  try{
+    const deck=new THREE.Mesh(new THREE.CircleGeometry(19,48),new THREE.MeshStandardMaterial({map:plankTex(),roughness:.85}));deck.rotation.x=-Math.PI/2;deck.position.set(TX,.06,TZ);deck.receiveShadow=true;G0.add(deck);
+    const rimR=new THREE.Mesh(new THREE.RingGeometry(19,19.9,48),new THREE.MeshStandardMaterial({color:0x6a4a2e,roughness:.9}));rimR.rotation.x=-Math.PI/2;rimR.position.set(TX,.08,TZ);G0.add(rimR);
+    const safe=new THREE.Mesh(new THREE.RingGeometry(21.85,22.05,64),flatMat(0x5ef0d8,.35));safe.rotation.x=-Math.PI/2;safe.position.set(TX,.09,TZ);G0.add(safe);
+    const town=grp(TX,0,TZ,G0),wood=M(0x7a5434),rope=M(0xd8c090),stone=M(0xd8ccb0,{roughness:.9}),pearl=EM(0xfff0f6,1.2),water=M(0x5ee0ff,{emissive:0x2aa0c0,emissiveIntensity:.5,transparent:true,opacity:.85});
+    /* clam-shell fountain with a glowing pearl */
+    CY(3,3.3,.8,stone,0,.4,0,town,18);CY(2.5,2.5,.5,water,0,.8,0,town,18);
+    const shell=M(0xffd8e4,{roughness:.4,metalness:.15,side:THREE.DoubleSide});
+    for(const s of[0,1]){const h=mesh(new THREE.SphereGeometry(1.8,16,8,0,Math.PI,0,Math.PI/2),shell,0,1.05,0,town);h.scale.set(1,.55,1);h.rotation.y=s*Math.PI;if(s){h.rotation.x=-1.1;h.position.set(0,1.1,-.5)}}
+    SP(.65,pearl,0,1.6,.1,town,14,10);{const g=glow(0xffe8f4,5,.6);g.position.set(TX,1.7,TZ+.1);G0.add(g);ISLE.pulse.push({s:g,b:.55,ph:0})}
+    addObst(TX,TZ,3.4);
+    /* posts with string lights round the deck, gaps for the four ways out */
+    const posts=[],bulbC=[0xffd27a,0xff9ac8,0x7ae8ff,0xb8ff7a];
+    for(let i=0;i<24;i++){const a=i/24*TAU;if(Math.abs(Math.sin(a))<.08||Math.abs(Math.cos(a))<.08)continue;const x=Math.cos(a)*19.4,z=Math.sin(a)*19.4;CY(.12,.15,3.2,wood,x,1.6,z,town,6);posts.push([x,z]);addObst(TX+x,TZ+z,.35);
+      if(i%3===0){SP(.22,EM(0xffb04a,1.6),x,3.35,z,town,6,5);const g=glow(0xffa040,2.8,.55);g.position.set(TX+x,3.35,TZ+z);G0.add(g)}}
+    if(!low){const bm=im(new THREE.IcosahedronGeometry(.09,0),M(0xffffff,{emissive:0xffffff,emissiveIntensity:1}),posts.length*7,false);let k=0;
+      for(let i=0;i<posts.length;i++){const a=posts[i],b=posts[(i+1)%posts.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])>6)continue;
+        for(let j=1;j<=6;j++){const t=j/7;instSet(bm,k++,TX+lerp(a[0],b[0],t),3.05-Math.sin(t*Math.PI)*.55,TZ+lerp(a[1],b[1],t),1,1,1,0,bulbC[(i+j)%4])}}done(bm,k)}
+    /* tiki stalls */
+    const thatch=M(0xc8a45a,{roughness:1}),cloth={shop:0x2aa8c8,smith:0xc8582a,auction:0x3ac08a};
+    const stall=(kind,name,lx,lz,face)=>{const g=grp(TX+lx,0,TZ+lz,G0);g.rotation.y=face;
+      for(const sx of[-2.3,2.3])for(const sz of[-1.3,1.3])CY(.13,.15,3,M(0x9a7a4a),sx,1.5,sz,g,6);
+      const roof=CN(3.9,1.8,thatch,0,3.8,0,g,4);roof.rotation.y=Math.PI/4;roof.scale.set(1,1,.72);
+      for(let i=0;i<8;i++){const f=CN(.25,.5,thatch,-2.6+i*.75,2.75,1.75,g,3);f.rotation.x=Math.PI}
+      BX(4.4,.9,.8,M(0x7a5434),0,.75,1.0,g);BX(4.6,.12,1.0,M(cloth[kind]),0,1.26,1.0,g);
+      if(kind==='shop'){for(let i=0;i<3;i++)SP(.22,EM([0xff7ab8,0x5ee7ff,0xffd24a][i],.8),-1+i,1.5,1.0,g,6,5)}
+      if(kind==='smith'){BX(.9,.5,.6,M(0x3a3a44,{metalness:.6}),1.3,1.55,1.0,g);SP(.38,EM(0xff6a1a,1.4),-1.3,.6,-.5,g,6,5);const fl=glow(0xff7a2a,2.4,.6);fl.position.set(-1.3,1,-.5);g.add(fl)}
+      if(kind==='auction'){BX(.9,1.1,.1,M(0xe6dcc0),-1.6,2,1.25,g);BX(.9,1.1,.1,M(0xe6dcc0),1.6,2,1.25,g)}
+      const lan=SP(.2,EM(0xffb04a,1.5),2.3,2.7,1.5,g,6,5);
+      const npc=makeNPC(kind);npc.g.position.set(TX+lx+Math.sin(face)*-.2,.3,TZ+lz+Math.cos(face)*-.2);npc.g.rotation.y=face;G0.add(npc.g);addObst(TX+lx,TZ+lz,2.5);
+      const n={kind,name,x:TX+lx+Math.sin(face)*2.4,z:TZ+lz+Math.cos(face)*2.4,model:npc,label:makeLabel(name,'st'),isle:true};WORLD.npcs.push(n);ISLE.npcs.push(n)};
+    stall('shop','섬 잡화점',-10,-7,.9);stall('smith','섬 대장간',10,-7,-.9);stall('auction','섬 경매장',-10,8,2.2);
+    /* lighthouse on the shore rock, with a turning beam */
+    {const lx=12,lz=16,g=grp(TX+lx,0,TZ+lz,G0),red=M(0xd8453a),wh=M(0xf4f0e8),dk=M(0x3a3a44,{metalness:.4});
+      const rock=mesh(new THREE.DodecahedronGeometry(3.4,0),M(0x8a8a80,{roughness:1}),0,.6,0,g);rock.scale.set(1,.45,1);
+      for(let i=0;i<6;i++)CY(1.55-i*.12,1.65-i*.12,1.9,i%2?wh:red,0,1.6+i*1.9,0,g,16);
+      CY(1.3,1.3,.25,dk,0,13.1,0,g,16);for(let i=0;i<12;i++){const a=i/12*TAU;CY(.04,.04,1,dk,Math.cos(a)*1.25,13.7,Math.sin(a)*1.25,g,4)}
+      CY(.85,.85,1.6,M(0xfff4c8,{emissive:0xffe08a,emissiveIntensity:1.2,transparent:true,opacity:.85}),0,14.1,0,g,12);CN(1.1,1.4,red,0,15.6,0,g,12);SP(.2,M(0xd8b24a,{metalness:.6}),0,16.4,0,g,6,5);
+      const lamp=glow(0xfff0b0,9,.75);lamp.position.set(TX+lx,14.1,TZ+lz);G0.add(lamp);
+      const piv=grp(TX+lx,14.1,TZ+lz,G0),bg=new THREE.ConeGeometry(4.5,70,18,1,true);bg.translate(0,-35,0);
+      const beam=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.z=Math.PI/2+.08;piv.add(beam);
+      const b2=new THREE.Mesh(bg,beam.material);b2.rotation.z=-Math.PI/2-.08;piv.add(b2);ISLE.beam={piv,lamp};addObst(TX+lx,TZ+lz,3)}
+    /* pier into the sea with two little boats */
+    {const lx=-12,z0=TZ+20,len=150,pk=M(0x8a6440);const p=mesh(new THREE.BoxGeometry(3.2,.25,len),M(0x9a7450,{roughness:.9}),X+ISLE.T.x+lx,.25,z0+len/2,G0);p.receiveShadow=true;
+      const pl=im(new THREE.CylinderGeometry(.16,.18,2.6,6),pk,Math.floor(len/6)*2);let k=0;for(let i=0;i<Math.floor(len/6);i++)for(const s of[-1.5,1.5])instSet(pl,k++,X+ISLE.T.x+lx+s,-1.05,z0+i*6+3,1,1,1,0);done(pl,k);
+      for(const[bx,bz,ry,c]of[[lx-6,145,.3,0xd8453a],[lx+6,175,-.4,0x2aa8c8]]){const g=grp(X+ISLE.T.x+bx,-.05,TZ+bz,G0);g.rotation.y=ry;const h=mesh(new THREE.SphereGeometry(1.6,12,6,0,TAU,Math.PI/2,Math.PI/2),M(c,{side:THREE.DoubleSide}),0,.5,0,g);h.scale.set(.75,.55,1.9);BX(.08,3.6,.08,M(0x6a4a2e),0,2,0,g);const sail=BX(.04,2.6,1.6,M(0xfff4e0,{side:THREE.DoubleSide}),0,2.3,.85,g);sail.rotation.x=.05;ISLE.anim=ISLE.anim||[];ISLE.anim.push({g,ph:R()*6,y:-.05})}}
+    /* stilt huts and palms just outside the deck */
+    {const hut=(a,r)=>{const x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r,g=grp(x,0,z,G0);g.rotation.y=-a+Math.PI/2;
+        for(const sx of[-1.6,1.6])for(const sz of[-1.6,1.6])CY(.12,.14,1.6,M(0x8a6a44),sx,.8,sz,g,5);
+        BX(3.8,.2,3.8,M(0x9a7450),0,1.65,0,g);BX(3.2,2,3.2,M(0xe0c89a),0,2.75,0,g);BX(1,1.3,.1,M(0x5a3a22),0,2.4,1.61,g);
+        for(const s of[-1,1])BX(.6,.6,.08,EM(0xffd27a,.8),s*1.0,2.9,1.62,g);const roof=CN(3.2,2.2,thatch,0,4.85,0,g,4);roof.rotation.y=Math.PI/4;addObst(x,z,2.7)};
+      [[.6,30],[2.5,31],[3.7,30],[5.6,32]].forEach(h=>hut(h[0]*1,h[1]))}
+  }catch(e){console.error('isle town',e)}
+  /* return portal (an arch of coral and shells), registered like a dungeon portal so E / the use button opens it */
+  try{const px=TX,pz=TZ-15,g=grp(px,0,pz,G0),c1=M(0xff7ab8,{emissive:0xff4a9a,emissiveIntensity:.3}),c2=M(0xffb04a,{emissive:0xff8a2a,emissiveIntensity:.25});
+    for(const s of[-1,1])for(let i=0;i<8;i++)SP(.5-i*.025,i%2?c1:c2,s*(2.4-Math.sin(i*.5)*.15),.4+i*.6,0,g,8,6);
+    const arch=mesh(new THREE.TorusGeometry(2.4,.34,8,24,Math.PI),c1,0,4.6,0,g);arch.scale.y=.75;
+    SP(.45,EM(0x5ef0d8,1.5),0,6.4,0,g,10,8);
+    const veil=new THREE.MeshBasicMaterial({color:0x2ad8c8,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const disc=mesh(new THREE.CircleGeometry(2,28),veil,0,2.5,0,g),swirl=mesh(new THREE.RingGeometry(.8,1.6,6),veil,0,2.5,.05,g);disc.scale.y=1.2;
+    const fl=new THREE.Mesh(new THREE.RingGeometry(2,2.3,32),new THREE.MeshBasicMaterial({color:0x5ef0d8}));fl.rotation.x=-Math.PI/2;fl.position.set(px,.1,pz);G0.add(fl);
+    const halo=glow(0x5ef0d8,7,.45);halo.position.set(px,2.6,pz);G0.add(halo);
+    for(const s of[-1,1])addObst(px+s*2.4,pz,.7).solid=true;
+    const e={kind:'isle',name:'리프트 귀환문',x:px,z:pz+1.5,g,disc,label:makeLabel('리프트 귀환문','st')};DGP.push(e);ISLE.portal={swirl,halo,disc}}
+  catch(e){console.error('isle portal',e)}
+  /* the path north through all five zones */
+  try{const len=ISLE.T.z+300,geo=new THREE.PlaneGeometry(4.6,len);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;if(uv&&uv.count){for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/9)}
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:pathTexture(),transparent:true,roughness:1,depthWrite:false}));m.position.set(X,.03,Z+ISLE.T.z-19-len/2+19);m.receiveShadow=true;m.renderOrder=-1;G0.add(m)}catch(e){}
+
+  const grassG=TQ()?grassGeo(17,.85,.085,.42,11):grassGeoLow(12,.8,.1,.38,11),leafG=TQ()?grassGeo(8,.6,.34,1.05,23,{leaf:true}):grassGeoLow(7,.55,.3,.95,23),tallG=TQ()?grassGeo(14,1.3,.07,.32,37):grassGeoLow(12,1.2,.08,.3,37);
+  const cover=(zid,n,geo,mat,cols,sc,weed)=>{n=cnt(n);const m=im(geo,mat,n,false);m.receiveShadow=true;const k=placeIn(zid,n,.05,(i,x,z)=>{const s=sc[0]+R()*sc[1];instSet(m,i,x,0,z,s,s*(.8+R()*.5),s,R()*6,cols[Math.floor(R()*cols.length)]);if(weed)regNode('weed',x,z,[[m,i]],null)});done(m,k);return m};
+  /* ---- 11 산호 해안: palms, coral, shells, tide pools ---- */
+  try{
+    const pg=palmGeo(),N=cnt(220),tr=im(pg.T,M(0x9a7a52,{roughness:.95}),N),lf=im(pg.L,M(0xffffff,{roughness:.8,side:THREE.DoubleSide}),N);
+    const pc=[0x4caa52,0x5ab85a,0x3e9a48,0x6ac262];
+    const k=placeIn(11,N,1.2,(i,x,z)=>{const s=.85+R()*.5,ry=R()*6;instSet(tr,i,x,0,z,s,s,s,ry);instSet(lf,i,x,0,z,s,s,s,ry,pc[Math.floor(R()*4)]);regNode('wood',x,z,[[tr,i],[lf,i]],addObst(x,z,.5*s+.2),s)},.0,.95);done(tr,k);done(lf,k);
+    /* a ring of palms around the town too */
+    const NT=cnt(26),t2=im(pg.T,M(0x9a7a52,{roughness:.95}),NT),l2=im(pg.L,M(0xffffff,{roughness:.8,side:THREE.DoubleSide}),NT);let k2=0;
+    for(let i=0;i<NT;i++){const a=i/NT*TAU+R()*.15,r=23+R()*5,x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;if(Math.abs(Math.sin(a))<.12||Math.abs(Math.cos(a))<.12||blocked(x,z,1))continue;const s=.9+R()*.4,ry=R()*6;instSet(t2,k2,x,0,z,s,s,s,ry);instSet(l2,k2,x,0,z,s,s,s,ry,pc[k2%4]);addObst(x,z,.5);k2++}done(t2,k2);done(l2,k2);
+    const cg=[coralGeo(3),coralGeo(9)],cc=[0xff7ab8,0xffb04a,0xb07aff,0xff5a6a,0x5ef0d8];
+    for(const g of cg){const NC=cnt(55),cm=im(g,M(0xffffff,{emissive:0x401830,emissiveIntensity:.35,roughness:.6}),NC);const kc=placeIn(11,NC,1,(i,x,z)=>{const s=1+R()*1.3;instSet(cm,i,x,0,z,s,s,s,R()*6,pick(cc));addObst(x,z,.55*s);if(i%6===0)pulse(x,1.2*s,z,0xff9ad0,2.4*s,.3)},.6,.96);done(cm,kc)}
+    const NS=cnt(160),shl=im(new THREE.ConeGeometry(.22,.35,7),M(0xffffff,{roughness:.5}),NS,false);const ks=placeIn(11,NS,.1,(i,x,z)=>{const s=.7+R()*.8;_dm.position.set(x,.08,z);_dm.rotation.set(Math.PI/2*.9,0,R()*TAU);_dm.scale.set(s,s,s);_dm.updateMatrix();shl.setMatrixAt(i,_dm.matrix);if(shl.setColorAt)shl.setColorAt(i,_cl.set(pick([0xffe8f0,0xffd0a8,0xf4f0ff,0xffb8c8])))},.8,.97);done(shl,ks);
+    const NR=cnt(60),rk=im(new THREE.DodecahedronGeometry(1,0),M(0xffffff,{roughness:1}),NR);const kr=placeIn(11,NR,1.2,(i,x,z)=>{const s=.7+R()*1.4;instSet(rk,i,x,s*.4,z,s*1.3,s*.7,s,R()*6,pick([0xb8ac90,0xa89c84,0xc8bca0]));addObst(x,z,s*.9)},.0,.97);done(rk,kr);
+    for(let i=0;i<cnt(9);i++){const s=spot(11,6,.3,.85);if(!s)continue;const r=3+R()*2.5,w=new THREE.Mesh(new THREE.CircleGeometry(r,22),M(0x4ae0f0,{transparent:true,opacity:.8,emissive:0x1a8ab0,emissiveIntensity:.6,roughness:.1}));w.rotation.x=-Math.PI/2;w.position.set(s.x,.07,s.z);G0.add(w);ISLE.ponds.push(w);
+      const sh=new THREE.Mesh(new THREE.RingGeometry(r,r+.8,22),M(0xd8c89a,{roughness:1}));sh.rotation.x=-Math.PI/2;sh.position.set(s.x,.065,s.z);G0.add(sh);addObst(s.x,s.z,r+.3).water=true}
+    cover(11,2600,tallG,grassMat(),[0x7aa04a,0x86ac52,0x6e9a46],[.7,.7],true);
+    cover(11,2200,grassG,grassMat(),[0x6aa84a,0x7ab452,0x5e9a44],[.6,.8],true);
+  }catch(e){console.error('isle z11',e)}
+  /* ---- 12 반딧불 밀림: giant trees, ferns, glowing mushrooms, fireflies ---- */
+  try{
+    const N=cnt(240),tr=im(treeGeo('trunk'),M(0x5a3e2a,{roughness:.95,flatShading:false}),N),cn=im(treeGeo('round'),M(0xffffff,{roughness:.85,flatShading:false}),N);
+    const k=placeIn(12,N,1.6,(i,x,z)=>{const s=1.4+R()*.8,ry=R()*6;instSet(tr,i,x,0,z,s,s*1.1,s,ry);instSet(cn,i,x,0,z,s,s*(.9+R()*.3),s,ry,pick([0x2e7a36,0x246a2e,0x3a8a3a,0x1e5e2a]));regNode('wood',x,z,[[tr,i],[cn,i]],addObst(x,z,.7*s+.2),s)});done(tr,k);done(cn,k);
+    const NF=cnt(240),fn=im(fernGeo(),M(0xffffff,{roughness:.85,side:THREE.DoubleSide}),NF,false);const kf=placeIn(12,NF,.8,(i,x,z)=>{const s=.8+R()*.9;instSet(fn,i,x,0,z,s,s*.9,s,R()*6,pick([0x3a9a3a,0x4aaa44,0x2e8a36]))});done(fn,kf);
+    const NM=cnt(130),cap=im(new THREE.SphereGeometry(.5,10,6,0,TAU,0,Math.PI/2),M(0xffffff,{emissive:0x3a2a8a,emissiveIntensity:.9,roughness:.5}),NM,false),stm=im(new THREE.CylinderGeometry(.1,.15,.7,6),M(0xe8e0d0),NM,false);
+    const km=placeIn(12,NM,.6,(i,x,z)=>{const s=.7+R()*1.6,c=pick([0x7a8aff,0x5ef0d8,0xb07aff,0x9aff7a]);instSet(stm,i,x,.35*s,z,s,s,s,0);instSet(cap,i,x,.65*s,z,s,s*.8,s,0,c);if(i%4===0)pulse(x,.9*s,z,c,2.8*s,.4);addObst(x,z,.3*s)});done(cap,km);done(stm,km);
+    for(let i=0;i<cnt(60);i++){const s=spot(12,0,0,.9);if(!s)continue;const g=glow(pick([0xd8ff6a,0xfff07a]),1.2,.7);g.position.set(s.x,1.5,s.z);G0.add(g);ISLE.wisps.push({s:g,x:s.x,z:s.z,ph:R()*6})}
+    cover(12,2800,leafG,grassMat(),[0x2e7a2e,0x3a8a36,0x246a28],[.8,.9],true);
+    cover(12,1800,tallG,grassMat(),[0x3a8a3a,0x2e7a30],[.8,.8],true);
+  }catch(e){console.error('isle z12',e)}
+  /* ---- 13 벚꽃 계곡: cherry trees, stone lanterns, red gates, flowers ---- */
+  try{
+    const N=cnt(260),tr=im(treeGeo('trunk'),M(0x4a3028,{roughness:.95,flatShading:false}),N),cn=im(treeGeo('round'),M(0xffffff,{roughness:.8,flatShading:false,emissive:0x3a1020,emissiveIntensity:.25}),N);
+    const k=placeIn(13,N,1.3,(i,x,z)=>{const s=1+R()*.5,ry=R()*6;instSet(tr,i,x,0,z,s,s,s,ry);instSet(cn,i,x,0,z,s*1.1,s*(.85+R()*.25),s*1.1,ry,pick([0xff8ab8,0xf070a8,0xffa0c8,0xe86aa0]));regNode('wood',x,z,[[tr,i],[cn,i]],addObst(x,z,.6*s+.2),s)});done(tr,k);done(cn,k);
+    const lanG=mergeGeos([[new THREE.BoxGeometry(.9,.25,.9),0,.12,0],[new THREE.CylinderGeometry(.16,.2,1,6),0,.75,0],[new THREE.BoxGeometry(.75,.12,.75),0,1.3,0],[new THREE.BoxGeometry(.62,.6,.62),0,1.66,0],[new THREE.ConeGeometry(.72,.55,4),0,2.22,0,0,Math.PI/4,0],[new THREE.SphereGeometry(.1,5,4),0,2.55,0]]);
+    const NL=cnt(40),ln=im(lanG,M(0xb8b0a0,{roughness:.95}),NL),lb=im(new THREE.BoxGeometry(.4,.4,.64),M(0xffffff,{emissive:0xffb050,emissiveIntensity:1.4}),NL,false);
+    const kl=placeIn(13,NL,.8,(i,x,z)=>{const ry=R()*6;instSet(ln,i,x,0,z,1,1,1,ry);instSet(lb,i,x,1.66,z,1,1,1,ry,0xffe0a0);if(i%2===0)pulse(x,1.7,z,0xffb050,3,.45);addObst(x,z,.55)});done(ln,kl);done(lb,kl);
+    const red=M(0xd8352a,{roughness:.7}),blk=M(0x2a2228);
+    for(const lz of[-20,-80,-140]){const g=grp(X,0,Z+lz,G0);for(const s of[-1,1]){CY(.28,.32,5.4,red,s*3.4,2.7,0,g,10);addObst(X+s*3.4,Z+lz,.45).solid=true}BX(9.2,.45,.6,blk,0,5.5,0,g);const t=BX(8.6,.3,.5,red,0,5.15,0,g);BX(7.4,.32,.4,red,0,4.3,0,g);BX(.35,.9,.3,red,0,4.75,0,g);const top=BX(10,.25,.8,blk,0,5.85,0,g);top.rotation.z=0}
+    const NFl=cnt(1100),st=im(new THREE.CylinderGeometry(.025,.025,.42,3),M(0x3f7a38),NFl,false),hd=im(new THREE.IcosahedronGeometry(.17,0),M(0xffffff,{emissive:0x222222}),NFl,false);
+    const kfl=placeIn(13,NFl,.05,(i,x,z)=>{const s=.8+R()*.6;instSet(st,i,x,.21*s,z,s,s,s,0);instSet(hd,i,x,.46*s,z,s,s,s,R()*6,pick([0xff9ac8,0xffffff,0xffd24a,0xffb8e0]))});done(st,kfl);done(hd,kfl);
+    cover(13,3600,grassG,grassMat(),[0x5aa048,0x68ac50,0x4e9440],[.7,.8],true);
+  }catch(e){console.error('isle z13',e)}
+  /* ---- 14 달빛 수정 호수: lakes, moonstones, blue pines, bell flowers ---- */
+  try{
+    for(let i=0;i<cnt(7);i++){const s=spot(14,14,.1,.8);if(!s)continue;const r=9+R()*7;
+      const w=new THREE.Mesh(new THREE.CircleGeometry(r,32),M(0x3a6aff,{transparent:true,opacity:.82,emissive:0x2a4ac0,emissiveIntensity:.7,roughness:.05,metalness:.3}));w.rotation.x=-Math.PI/2;w.position.set(s.x,.07,s.z);G0.add(w);ISLE.ponds.push(w);
+      const sh=new THREE.Mesh(new THREE.RingGeometry(r,r+1.2,32),M(0x8a90b0,{roughness:1}));sh.rotation.x=-Math.PI/2;sh.position.set(s.x,.065,s.z);G0.add(sh);
+      const g=glow(0x8ae0ff,r*2.4,.25);g.position.set(s.x,.6,s.z);G0.add(g);bigObst(s.x,s.z,r+.6,true);
+      const lg=new THREE.CircleGeometry(.9,12),lm=M(0x4aaa6a,{side:THREE.DoubleSide});for(let j=0;j<4;j++){const p=new THREE.Mesh(lg,lm);const a=R()*TAU,rr=R()*r*.7;p.rotation.x=-Math.PI/2;p.position.set(s.x+Math.cos(a)*rr,.1,s.z+Math.sin(a)*rr);G0.add(p)}}
+    const N=cnt(140),tr=im(treeGeo('ptrunk'),M(0x3a3448,{flatShading:false}),N),cn=im(treeGeo('pine'),TQ()?M(0xffffff,{roughness:.8,flatShading:false,vertexColors:true,side:THREE.DoubleSide}):M(0xffffff,{roughness:.85,flatShading:false}),N);
+    const k=placeIn(14,N,1.2,(i,x,z)=>{const s=.9+R()*.7,ry=R()*6;instSet(tr,i,x,0,z,s,s,s,ry);instSet(cn,i,x,0,z,s,s,s,ry,pick(TQ()?[0x6a8adf,0x7a9ae8,0x5a7ad0]:[0x2a3a7a,0x34448a,0x22306a]));regNode('wood',x,z,[[tr,i],[cn,i]],addObst(x,z,.6*s+.2),s)});done(tr,k);done(cn,k);
+    const NC=cnt(120),cr=im(new THREE.OctahedronGeometry(1,0),M(0xffffff,{emissive:0x4a6ad0,emissiveIntensity:.9,roughness:.2}),NC);
+    const kc=placeIn(14,NC,1.1,(i,x,z)=>{const s=.8+R()*1.6,c=pick([0xe8f4ff,0x9ae8ff,0xb8a8ff]);instSet(cr,i,x,s*1.5,z,s*.55,s*1.7,s*.55,R()*6,c);if(i%4===0)pulse(x,s*1.5,z,c,s*4,.4);addObst(x,z,s*.6)});done(cr,kc);
+    const NB=cnt(800),bl=im(new THREE.ConeGeometry(.12,.24,6,1,true),M(0xffffff,{emissive:0x2a4ac0,emissiveIntensity:.6,side:THREE.DoubleSide}),NB,false),bs=im(new THREE.CylinderGeometry(.02,.02,.5,3),M(0x4a7a8a),NB,false);
+    const kb=placeIn(14,NB,.05,(i,x,z)=>{const s=.8+R()*.7;instSet(bs,i,x,.25*s,z,s,s,s,0);_dm.position.set(x,.52*s,z);_dm.rotation.set(Math.PI,0,0);_dm.scale.set(s,s,s);_dm.updateMatrix();bl.setMatrixAt(i,_dm.matrix);if(bl.setColorAt)bl.setColorAt(i,_cl.set(pick([0x5a9aff,0x8a7aff,0x6ad0ff])))});done(bl,kb);done(bs,kb);
+    cover(14,2600,grassG,grassMat({emissive:0x101840,emissiveIntensity:.4}),[0x4a6aa8,0x5a7ab8,0x3a5a98],[.6,.9],true);
+  }catch(e){console.error('isle z14',e)}
+  /* ---- 15 용의 화산봉: the volcano, lava, obsidian, dragon bones ---- */
+  try{
+    const vx=X,vz=Z-405,vg=new THREE.CylinderGeometry(9,58,46,30,6,true),va=vg.attributes.position;
+    if(va&&va.array){const A=va.array;for(let i=0;i<A.length;i+=3){const x=A[i],y=A[i+1],z=A[i+2],a=Math.atan2(z,x),k=1+.08*Math.sin(a*7+y*.2)+.05*Math.sin(a*13);if(y>-22.9){A[i]=x*k;A[i+2]=z*k}}va.needsUpdate=true}
+    if(vg.computeVertexNormals)vg.computeVertexNormals();const vol=new THREE.Mesh(vg,M(0x2a1e1c,{roughness:1,flatShading:true}));vol.position.set(vx,23,vz);vol.castShadow=false;vol.receiveShadow=true;G0.add(vol);
+    const crater=new THREE.Mesh(new THREE.CircleGeometry(9,24),M(0xff5a1a,{emissive:0xff4a0a,emissiveIntensity:1.6}));crater.rotation.x=-Math.PI/2;crater.position.set(vx,45.6,vz);G0.add(crater);
+    const cgl=glow(0xff6a2a,40,.55);cgl.position.set(vx,48,vz);G0.add(cgl);ISLE.crater={g:cgl,x:vx,z:vz};
+    for(let i=0;i<6;i++){const a=i/6*TAU+.3,g=grp(vx,0,vz,G0);g.rotation.y=-a;const st=BX(1.6,.2,36,M(0xff6a1a,{emissive:0xff4a0a,emissiveIntensity:1.3}),0,0,0,g);st.position.set(33.5,23.2,0);st.rotation.order='YXZ';st.rotation.set(Math.atan2(46,49),Math.PI/2,0)}
+    bigObst(vx,vz,58);
+    const NL=cnt(30);for(let i=0;i<NL;i++){const s=spot(15,3,0,.9);if(!s)continue;const r=2+R()*3.5,m=new THREE.Mesh(shared.discG,flatMat(0xff5a1a,.55));m.rotation.x=-Math.PI/2;m.position.set(s.x,.1,s.z);m.scale.set(r*1.6,r,r);m.rotation.z=R()*TAU;G0.add(m);const g=glow(0xff6a2a,r*2.6,.28);g.position.set(s.x,.8,s.z);G0.add(g);ISLE.pulse.push({s:g,b:.28,ph:R()*6})}
+    const NO=cnt(140),sp=im(new THREE.ConeGeometry(1,1,5),M(0xffffff,{roughness:.3,metalness:.4}),NO);
+    const ko=placeIn(15,NO,1.2,(i,x,z)=>{const s=.7+R()*1,h=2.5+R()*6;instSet(sp,i,x,h*.5,z,s,h,s,R()*6,pick([0x1c1418,0x2a1a1e,0x3a1c18]));addObst(x,z,.7*s+.2);if(i%5===0)pulse(x,h*.6,z,0xff5a1a,s*4,.35)});done(sp,ko);
+    const bone=M(0xe8dcc0,{roughness:.8});
+    for(let i=0;i<cnt(7);i++){const s=spot(15,7,0,.85);if(!s)continue;const g=grp(s.x,0,s.z,G0);g.rotation.y=R()*TAU;
+      for(let j=0;j<6;j++){const rb=mesh(new THREE.TorusGeometry(2.4-j*.22,.16,5,10,Math.PI),bone,0,0,-3+j*1.2,g);rb.rotation.y=Math.PI/2;rb.rotation.z=0}
+      CY(.22,.3,8,bone,0,.25,0,g,6).rotation.x=Math.PI/2;const sk=BX(1.2,.9,1.8,bone,0,.6,4.6,g);for(const t of[-1,1]){const h=CN(.18,1.2,bone,t*.45,1.3,4.2,g,5);h.rotation.x=-.6}addObst(s.x,s.z,3.2)}
+    cover(15,1200,new THREE.ConeGeometry(.2,1.1,4),M(0xffffff,{roughness:1,emissive:0x401008,emissiveIntensity:.6}),[0x3a2220,0x4a2a24,0x2e1c1c],[.6,1.1],false);
+  }catch(e){console.error('isle z15',e)}
+  G0.visible=false;
+  isleMiniBuild();
+}
+const _cl=new THREE.Color();
+
+/* minimap picture of the island, drawn once */
+function isleMiniBuild(){
+  try{
+    const N=200,S=1300,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');if(!g||!g.fillRect)return;
+    const zc=ISLE_ZONES.map(z=>z.col);
+    for(let j=0;j<N;j+=2)for(let i=0;i<N;i+=2){const lx=(i/N-.5)*S,lz=(j/N-.5)*S,n=isleN(lx,lz);
+      g.fillStyle=n>1?'#1d5f8e':n>.93?'#e8d49a':zc[isleZoneL(lx,lz).id-11];g.fillRect(i,j,2,2)}
+    const sc=N/S;g.fillStyle='#b8946a';g.beginPath();g.arc(N/2+ISLE.T.x*sc,N/2+ISLE.T.z*sc,ISLE.R*sc,0,TAU);g.fill();
+    g.fillStyle='rgba(140,119,82,.8)';g.fillRect(N/2-1,N/2-300*sc,2,(ISLE.T.z+300)*sc);
+    ISLE.mini={c,S};
+  }catch(e){ISLE.mini=null}
+}
+function isleMini(g,W,ox,oz,sc){
+  g.fillStyle='#1d5f8e';g.fillRect(0,0,W,W);
+  if(ISLE.mini)try{const S=ISLE.mini.S;g.imageSmoothingEnabled=false;g.drawImage(ISLE.mini.c,ox+(ISLE.x-S/2)*sc,oz+(ISLE.z-S/2)*sc,S*sc,S*sc)}catch(e){}
+  const x=ox+isleTX()*sc,y=oz+(isleTZ()-15)*sc;g.fillStyle='#000';g.beginPath();g.arc(x,y,8,0,TAU);g.fill();g.fillStyle='#5ef0d8';g.beginPath();g.arc(x,y,5.5,0,TAU);g.fill();
+}
+
+/* ---------- per frame: show the right world, animate, lazy build ---------- */
+function isleTick(dt){
+  const on=!!P&&onIsle(P.x)&&!DG.on&&!DU.on&&!TW.on&&!TEST.on;
+  if(on&&!ISLE.g)isleBuild();
+  if(on!==ISLE.on){ISLE.on=on;if(ISLE.g)ISLE.g.visible=on;
+    if(on)worldG.visible=false;else if(!DG.on&&!DU.on&&!TW.on&&!TEST.on)worldG.visible=true;
+    for(const n of ISLE.npcs)if(!on)n.label.el.style.display='none'}
+  if(!on||!ISLE.g)return;
+  const t=G.t;
+  if(ISLE.beam){ISLE.beam.piv.rotation.y+=dt*.55;ISLE.beam.lamp.material.opacity=.6+Math.sin(t*2)*.12}
+  if(ISLE.sea)ISLE.sea.material.emissiveIntensity=.52+Math.sin(t*.7)*.06;
+  if(ISLE.foam)ISLE.foam.material.opacity=.3+Math.sin(t*1.3)*.12;
+  if(ISLE.portal){ISLE.portal.swirl.rotation.z+=dt*1.8;ISLE.portal.halo.material.opacity=.4+Math.sin(t*3)*.12}
+  if(ISLE.anim)for(const a of ISLE.anim){a.g.position.y=a.y+Math.sin(t*1.2+a.ph)*.12;a.g.rotation.z=Math.sin(t*.9+a.ph)*.05}
+  for(const p of ISLE.pulse)p.s.material.opacity=p.b*(.75+.25*Math.sin(t*2+p.ph));
+  for(const w of ISLE.ponds)w.material.emissiveIntensity=.55+Math.sin(t*1.5+w.position.x)*.12;
+  for(const w of ISLE.wisps){if(d2(w.x,w.z,P.x,P.z)>60*60)continue;w.s.position.set(w.x+Math.sin(t*.7+w.ph)*1.6,1.3+Math.sin(t*1.3+w.ph)*.6,w.z+Math.cos(t*.6+w.ph)*1.6);w.s.material.opacity=.45+.35*Math.sin(t*3+w.ph)}
+  if(ISLE.crater){const c=ISLE.crater;c.g.material.opacity=.45+Math.sin(t*1.7)*.12;
+    if(d2(c.x,c.z,P.x,P.z)<260*260){ISLE.smokeT-=dt;if(ISLE.smokeT<=0){ISLE.smokeT=balOn()?.35:.12;emit(c.x+rnd(-5,5),46,c.z+rnd(-5,5),rnd(-1,1),rnd(3,6),rnd(-1,1),rnd(3,5),pick([0x5a4a46,0x7a6a66,0xff7a3a]),0)}}}
+}
+
+/* ---------- travel ---------- */
+let isleBusy=false;
+function isleTravel(go){
+  if(isleBusy)return;
+  if(!P||P.dead||DG.on||DU.on||TW.on||TEST.on){UI.toast('지금은 이동할 수 없습니다');return}
+  if(go&&!towerDone()){UI.toast('리프트 탑 '+TOWER_MAX+'층을 깨야 건널 수 있습니다');return}
+  isleBusy=true;flushKills();
+  ringBurst(P.x,.2,P.z,18,0x5ef0d8,9,.5);pillar(P.x,P.z,0x5ef0d8,14,.6);sfx('tele');
+  if(go&&!ISLE.g){UI.toast('두 번째 섬을 불러오는 중…',1500)}
+  setTimeout(()=>{
+    try{
+      if(go&&!ISLE.g)isleBuild();
+      const to=go?{x:isleTX()+rnd(-1.5,1.5),z:isleTZ()-10}:{x:TPORT.x+rnd(-1,1),z:TPORT.z+4};
+      if(isAuth())resetMobs();
+      P.x=to.x;P.z=to.z;P.vx=P.vz=P.ix=P.iz=0;P.iframes=Math.max(P.iframes||0,1.5);cam.x=P.x;cam.z=P.z;if(PM)PM.g.position.set(P.x,0,P.z);
+      TPORT.near=true;UI.zone=-1;isleTick(0);
+      ringBurst(P.x,.2,P.z,18,0x5ef0d8,9,.5);pillar(P.x,P.z,0x5ef0d8,14,.6);sfx('level');
+      UI.feedText(go?'두 번째 섬 · 등대 마을에 도착했습니다':'리프트 마을로 돌아왔습니다',go?'#5ef0d8':'#8fe8ff');
+      netPresence&&netPresence();
+    }catch(e){console.error('isle travel',e)}
+    isleBusy=false;
+  },go&&!ISLE.g?80:30);
+}
+const ISLE_ART='<svg viewBox="0 0 120 64" width="150" height="80"><rect width="120" height="64" rx="8" fill="#1d5f8e"/><path d="M14 44c10-14 26-26 46-28s38 6 48 20c-8 10-24 16-46 16S22 54 14 44z" fill="#e8d49a"/><path d="M24 42c10-10 22-18 38-19s30 5 38 15c-8 7-20 11-37 11S30 49 24 42z" fill="#5aa84a"/><path d="M56 22l8-12 8 12z" fill="#6a2a1a"/><circle cx="64" cy="11" r="3" fill="#ff7a3a"/><path d="M40 36c4-3 8-3 12 0M70 36c4-3 8-3 12 0" stroke="#ff9ac8" stroke-width="3" fill="none"/><rect x="58" y="42" width="4" height="10" fill="#f4f0e8"/><rect x="58" y="44" width="4" height="2" fill="#d8453a"/><circle cx="60" cy="41" r="2" fill="#fff0b0"/></svg>';
+function isleZonesHtml(){return '<div style="font-size:12px;margin-top:6px">'+ISLE_ZONES.map(z=>'<div class="row sp" style="padding:3px 0;border-bottom:1px solid #2a3046"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+z.col+';margin-right:6px"></i>'+z.name+'</span><span class="dim">Lv.'+z.lo+'~'+z.hi+' · 보상 x'+z.xm+'</span></div>').join('')+'</div>'}
+/* the tower's portal in the village, once the tower is cleared */
+function openIsleGate(){
+  UI.page('두 번째 섬',()=>'<div style="text-align:center">'+ISLE_ART+'</div><div style="margin:6px 0">리프트 탑 꼭대기에서 바다 너머의 섬으로 가는 길이 열렸습니다. 섬은 같은 채널이라 다른 모험가와 그대로 만납니다.</div>'
+    +'<div class="red" style="font-size:12px">섬의 몬스터는 던전만큼 강합니다. 히든 클래스라도 방심하지 마세요.</div>'+isleZonesHtml()
+    +'<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="isgo">두 번째 섬으로 건너가기</button><button class="btn sec" data-a="istower">리프트 탑 (일일 보상)</button></div>');
+  UI.handlers.isgo=()=>{UI.close();isleTravel(true)};
+  UI.handlers.istower=()=>{UI.close();openChallenge('tower')};
+}
+/* the coral arch on the island */
+function isleMenu(){
+  UI.page('리프트 귀환문',()=>'<div style="text-align:center">'+ISLE_ART+'</div><div style="margin:6px 0">산호와 조개로 만든 귀환문입니다. 첫 번째 섬의 리프트 마을로 돌아갈 수 있습니다. (마을 귀환 C는 등대 마을로 돌아옵니다)</div>'+isleZonesHtml()
+    +'<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="isback">리프트 마을로 돌아가기</button></div>');
+  UI.handlers.isback=()=>{UI.close();isleTravel(false)};
+}
+/* the tower portal turns sea-green once the tower is cleared */
+function isleGateLook(o){
+  const d=towerDone();if(!!o._isle===d)return;o._isle=d;
+  o.glowM.color.set(d?0x5ef0d8:0xb88aff);o.veil.color.set(d?0x2ad8c8:0x8a4aff);o.halo.material.color.set(d?0x5ef0d8:0x9a6aff);
+  o.label.el.textContent=d?'두 번째 섬 · 리프트 탑':'리프트 탑';
+}
+/* floor 75 cleared: leave the tower, the portal changes */
+function towerConquered(){
+  towerExit('리프트 탑 '+TOWER_MAX+'층 정복!');
+  UI.feedText('리프트 탑 정복! 탑의 입구가 두 번째 섬으로 가는 포탈이 되었습니다','#5ef0d8');
+  UI.toast('리프트 탑 '+TOWER_MAX+'층 정복! 마을 북쪽 포탈에서 두 번째 섬으로 건너갈 수 있습니다',5000);
+  sfx('level');setTimeout(()=>{if(TPORT.obj){pillar(TPORT.x,TPORT.z,0x5ef0d8,18,1.2);shockRing(TPORT.x,TPORT.z,8,0x5ef0d8,.8)}},400);
+}
+
 /* ---------------- main ---------------- */
 let loopOn=false;
 window.onKeyPress=(k,e)=>{
@@ -9985,12 +10502,12 @@ function frame(dt){
     if(!modal&&!watch&&!(DU.on&&DU.ph!=='fight'))tryAttackInput();
     updatePB(dt);updateEB(dt);updateMobs(dt);updatePlayerModel(dt);
     netUpdate(dt);if(TEST.on){TS.tick+=dt;if(TS.tick>.3){TS.tick=0;testHud()}}else if(TW.on)towerUpdate(dt);else{dgUpdate(dt);wbUpdate(dt);duelUpdate(dt)}if(DU.on&&DU.role==='spec'&&PM&&PM.g)PM.g.visible=false;
-    const z=zoneAt(P.x,P.z);updateAtmo(dt,z.id);
+    const z=zoneAt(P.x,P.z);updateAtmo(dt,z.atmo!=null?z.atmo:z.id);
     if(z.id!==lastZoneAudio){lastZoneAudio=z.id;musicMode(z.id?'field':'town');AU.mode=z.id?'field':'town';ambZone(z.id)}
     KBt+=dt;if(KBn&&KBt>4)flushKills();
     const bo=balOn();
     for(const n of TEST.on||TW.on?[]:WORLD.npcs){const p=n.model.g.position;if(bo&&(p.x-P.x)*(p.x-P.x)+(p.z-P.z)*(p.z-P.z)>3600){n.label.el.style.display='none';continue}n.label.pos(p.x,4.1,p.z);n.model.g.rotation.y=lerpAng(n.model.g.rotation.y,Math.atan2(P.x-p.x,P.z-p.z),dt*2);animHero(n.model,G.t,0,-1,false,1)}
-    towerPortal(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
+    towerPortal(dt);isleTick(dt);if(!TEST.on&&!TW.on)ambientFx(dt,z.id,cam.x,cam.z);
     for(const L of WORLD.lava){L.m.material.opacity=.45+Math.sin(G.t*2+L.x)*.12}
     UI.hudTick(dt);
     {const f=duelFocus(),fl=!!(P.glide&&P.glide.fly&&!DU.on);   // flying fast: the camera sticks to the hero (no look-ahead) and rises a little with the height
@@ -10031,7 +10548,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={cam,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

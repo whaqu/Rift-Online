@@ -191,9 +191,13 @@ function armorBonus(pieces){
 /* level-up perks: every level (from 2) grants 1 point to spend on atk / hp / cooldown */
 const PERK={a:{n:'공격력',per:.025,col:'#ff9a7a',d:'공격력 +2.5%'},h:{n:'체력',per:.03,col:'#6bd98a',d:'최대 체력 +3%'},c:{n:'쿨타임 감소',per:.01,col:'#7ac8ff',d:'스킬·대시 쿨타임 -1% (최대 40%)'}};
 const perkOf=pf=>Object.assign({a:0,h:0,c:0,pts:0},pf&&pf.perks||{});
-/* hidden level: every XP gained while the hidden class is in use also fills a separate bar (77,777 per level, up to +10) */
-const HLV_MAX=10,HLV_XP=77777,HLV_HP=1500,HLV_ATK=.05,HLV_APS=.02,HLV_CRIT=.01;
-const hlvOf=pf=>pf&&pf.hidden?Math.min(HLV_MAX,pf.hlv||0):0;
+/* hidden level: XP fills a separate bar while the hidden class is in use, or for anyone at Lv.100 (50,000 per level up to +50, then 100,000; up to +100) */
+const LV_CAP=100,HLV_MAX=100,HLV_HP=1500,HLV_ATK=.05,HLV_APS=.02,HLV_CRIT=.01;
+const hlvNeed=l=>l<50?50000:100000,HLV_XP=50000;
+const hlvOf=pf=>pf?Math.min(HLV_MAX,pf.hlv||0):0;
+const hlvGains=pf=>!!pf&&((pf.hidden&&pf.hiddenOn)||pf.level>=LV_CAP);
+/* the first 10 hidden levels keep their old full value; later levels give smaller steps */
+const hlvFx=hl=>{const a=Math.min(10,hl),b=Math.max(0,hl-10);return{atk:HLV_ATK*a+.02*b,aps:HLV_APS*a+.005*b,crit:HLV_CRIT*a+.002*b,hp:HLV_HP*a+500*b,hpPct:.01*hl}};
 /* constellations (Lv.30+): 1 point per level from 30 (+2 per hidden level) → ranks; reaching 5 / 12 / 20 ranks of one constellation unlocks its special abilities */
 const STAR_LV=30,STAR_MAX=20,STAR_RESET=50000;
 const STARS=[
@@ -241,12 +245,12 @@ const POTIONS={
   rr:{name:'룬의 복원서',kind:'restore',price:100000,col:'#7dffd0',desc:'사용해 무기를 고르면 그 무기의 룬이 사라지지 않고 가방으로 돌아옵니다'},
   er:{name:'인첸트의 숨결 복원서',kind:'erestore',price:100000,col:'#9ad0ff',desc:'사용해 무기를 고르면 그 무기의 인첸트가 모두 사라집니다 (강화·룬은 유지)'},
   wr:{name:'무기의 복원서',kind:'wrestore',price:150000,col:'#ffb86a',desc:'사용해 제작한 무기를 고르면 무기가 분해되고 제작 재료가 가방으로 돌아옵니다'},
-  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
-  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
-  xq1:{name:'보상 경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#b8ffd0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
-  xq2:{name:'보상 경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#8affd8',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
-  xq3:{name:'보상 경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#6afff0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.99 불가)'},
-  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.99 불가)'},
+  xp1:{name:'경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#7dffa8',desc:'다음 레벨까지 필요한 경험치의 4%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xp2:{name:'경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#4dffb8',desc:'다음 레벨까지 필요한 경험치의 12%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xq1:{name:'보상 경험치 물약 (소)',kind:'xp',pct:.04,price:30000,col:'#b8ffd0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xq2:{name:'보상 경험치 물약 (중)',kind:'xp',pct:.12,price:100000,col:'#8affd8',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xq3:{name:'보상 경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#6afff0',desc:'던전·보스·리프트 탑 보상으로 얻었습니다. 하루 제한이 없습니다 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
+  xp3:{name:'경험치 물약 (대)',kind:'xp',pct:.30,price:250000,col:'#2dffd0',desc:'다음 레벨까지 필요한 경험치의 30%를 얻습니다. 상점 구매분은 하루 10개까지 (Lv.100이면 히든 레벨 경험치로 들어갑니다)'},
   ward:{name:'강화 실패 방어권',kind:'ward',price:10000,col:'#ffd76a',desc:'+7 이상 강화에 실패해도 강화 단계가 떨어지지 않게 합니다. 강화 창에서 체크하면 실패 시 1개 소모됩니다. 5개 묶음 50,000G (수량은 묶음 수)'}
 };
 /* crafting table: 5x5 shaped recipes (Minecraft style, the shape may sit anywhere it fits).
@@ -285,9 +289,9 @@ const RECIPES=[
 /* the recipe a crafted weapon came from (undefined for every other item) */
 const recipeOf=b=>RECIPES.find(r=>r.base===b);
 /* crafted weapons cannot be sold to the shop (trade and auction are fine). Must match rw_sell */
-/* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 3000 (천사) / 5000 (대천사) */
+/* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 4500 (천사) / 8000 (대천사) */
 const isWing=b=>wCls(b)==='wing'||wCls(b)==='fwing',wingOk=(h,b)=>b&&wCls(b)==='fwing'?h==='fallen':h==='angel'||h==='arch';
-const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?5000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?5000:3000)/1500:1;
+const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?8000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?8000:4500)/1500:1;
 const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base));
 const recipeCells=r=>{const o=[];for(const row of r.pattern)for(const ch of row)o.push(r.key[ch]||null);return o};
 const recipeNeed=r=>{const o={};for(const k of recipeCells(r))if(k)o[k]=(o[k]||0)+1;return o};
@@ -374,16 +378,17 @@ function runeBase(k,g){
 function runeFx(s){
   if(!s)return null;const p=String(s).split(':'),k=p[0],g=Math.max(1,Math.min(3,+p[1]||1));
   if(k==='all'){const o={en:{},hp:0,rg:0,aura:true};for(const r of RUNE_KEYS){const q=runeBase(r,2);for(const e in q.en)o.en[e]=(o.en[e]||0)+q.en[e]*2;o.hp+=q.hp*2;o.rg+=q.rg*2}return o}
-  if(k==='angel')return{en:{vamp:3,armor:3},hp:.30,rg:.02,aura:true};
-  if(k==='fall')return{en:{vamp:3,armor:3},hp:.30,rg:0,aura:true};   // like the 대천사 rune, without the regeneration (가호)
+  /* b69: both crafted angel runes were buffed a lot (atk = attack power multiplier) */
+  if(k==='angel')return{en:{vamp:6,armor:6,crit:6,aspd:4},hp:.80,rg:.05,atk:.60,aura:true};
+  if(k==='fall')return{en:{vamp:8,armor:5,crit:8,aspd:4},hp:.60,rg:0,atk:.75,aura:true};   // no regeneration (가호), more attack and drain
   if(!RUNES[k])return null;const o=runeBase(k,g);o.aura=false;return o;
 }
-const scaleFx=(o,k)=>{for(const e in o.en)o.en[e]*=k;o.hp*=k;o.rg*=k;return o};
+const scaleFx=(o,k)=>{for(const e in o.en)o.en[e]*=k;o.hp*=k;o.rg*=k;if(o.atk)o.atk*=k;return o};
 /* rune effect of an equipped weapon, including the same-region bonus */
 /* 대천사 synergy: a crafted weapon with 대천사 in its name (not just 천사 / 타락천사) holding the 대천사 rune */
-const ANGEL_SYN=1.3;
+const ANGEL_SYN=1.5;
 const angelSyn=(base,rune)=>String(rune||'').split(':')[0]==='angel'&&!!recipeOf(base)&&String(wName(base)).includes('대천사');
-/* 타락천사 암흑의 룬: x1.3 on an 심연 (10th grade) weapon, and x1.3 again for a 타락천사 */
+/* 타락천사 암흑의 룬: x1.5 on an 심연 (10th grade) weapon, and x1.5 again for a 타락천사 */
 const fallSyn=(base,rune)=>{if(String(rune||'').split(':')[0]!=='fall')return 1;let k=1;if(wTier(base)===10)k*=ANGEL_SYN;if(typeof SES!=='undefined'&&SES.pf&&SES.pf.hiddenOn&&SES.pf.hidden==='fallen')k*=ANGEL_SYN;return k};
 const runeBonus=(base,rune)=>angelSyn(base,rune)?ANGEL_SYN:fallSyn(base,rune)>1?fallSyn(base,rune):runeMatch(base,rune)?RUNE_MATCH:0;
 function weaponRuneFx(w){const o=w&&w.rune?runeFx(w.rune):null,k=o?runeBonus(w.base,w.rune):0;return k?scaleFx(o,k):o}
@@ -427,7 +432,7 @@ function runeFrom(k){
 function runeDesc(k,g,mult){
   const o=runeFx(k+':'+g);if(!o)return '';const t=[];if(mult)scaleFx(o,mult);
   for(const e in o.en){const d=ENCH[e];if(d)t.push(d.name+' +'+(+(o.en[e]*d.per).toFixed(1))+(e==='pierce'?'':'%'))}
-  if(o.hp)t.push('체력 +'+(+(o.hp*100).toFixed(1))+'%');if(o.rg)t.push('재생 +'+(o.rg*100).toFixed(1)+'%/s');
+  if(o.atk)t.push('공격력 +'+Math.round(o.atk*100)+'%');if(o.hp)t.push('체력 +'+(+(o.hp*100).toFixed(1))+'%');if(o.rg)t.push('재생 +'+(o.rg*100).toFixed(1)+'%/s');
   return t.join(' · ');
 }
 const ZONES=[
@@ -444,6 +449,34 @@ const ZONES=[
   {id:10,name:'태초의 심연',r0:576,r1:648,lo:99,hi:110,types:['abyssknight','abyssknight','abyssmage','phantom'],ground:0x2a1424,alt:0x20101e}
 ];
 const WORLD_R=648;
+/* ---- 두 번째 섬 (b69): a separate island far to the west of the main world, in the same channel. Opens after clearing the rift tower (75 floors) ---- */
+const ISLE={x:-3200,z:0,a:300,b:480,T:{x:0,z:345},R:22,LIM:.965};
+const onIsle=x=>x<-1600;
+/* coastline: an ellipse with a wavy edge (bays and capes). isleN < 1 is land */
+const isleEdge=th=>1+.09*Math.sin(3*th+1.3)+.06*Math.sin(5*th+.4)+.035*Math.sin(9*th+2.1)+.02*Math.sin(14*th);
+const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/ISLE.b)/isleEdge(Math.atan2(lz,lx));
+/* bands run north (negative z) from the southern harbour town; the wobble keeps the borders natural */
+const isleS=(lx,lz)=>lz+25*Math.sin(lx*.02)+15*Math.sin(lx*.05+1);
+const ISLE_TOWN={id:0,name:'등대 마을',lo:0,hi:0,isle:true,atmo:11};
+const ISLE_ZONES=[
+  {id:11,name:'산호 해안',lo:100,hi:108,s0:460,s1:170,isle:true,hpX:2.5,dmX:2.5,xm:2.5,types:['reefcrab','reefcrab','tidesprite'],col:'#e8d49a'},
+  {id:12,name:'반딧불 밀림',lo:106,hi:114,s0:170,s1:0,isle:true,hpX:3.2,dmX:3.2,xm:3.5,types:['mantis','mantis','sporecap'],col:'#2f6a3a'},
+  {id:13,name:'벚꽃 계곡',lo:112,hi:120,s0:0,s1:-165,isle:true,hpX:4,dmX:4,xm:5,types:['kitsune','kitsune','blossomgolem'],col:'#e8a8c8'},
+  {id:14,name:'달빛 수정 호수',lo:118,hi:126,s0:-165,s1:-320,isle:true,hpX:5,dmX:5,xm:6.5,types:['moonstag','moonstag','lakewitch'],col:'#3a4a8a'},
+  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'}
+];
+const isleTownD=(x,z)=>Math.hypot(x-ISLE.x-ISLE.T.x,z-ISLE.z-ISLE.T.z);
+function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:ISLE_ZONES[4]}
+function isleZoneAt(x,z){if(isleTownD(x,z)<ISLE.R)return ISLE_TOWN;return isleZoneL(x-ISLE.x,z-ISLE.z)}
+/* distance to the nearest town square (main world: origin, island: the harbour) */
+const townD=(x,z)=>onIsle(x)?isleTownD(x,z):Math.hypot(x,z);
+/* may a monster stand here? (field only, away from towns and the shore) */
+function fieldOk(x,z){
+  if(onIsle(x)){const lx=x-ISLE.x,lz=z-ISLE.z;return isleN(lx,lz)<.93&&isleTownD(x,z)>=27}
+  const d=Math.hypot(x,z);return d>=24&&d<=WORLD_R-4;
+}
+/* keep an entity on the island (players, monsters) */
+function isleClamp(e,lim){const lx=e.x-ISLE.x,lz=e.z-ISLE.z,n=isleN(lx,lz),L=lim||ISLE.LIM;if(n>L){const k=L/n;e.x=ISLE.x+lx*k;e.z=ISLE.z+lz*k}}
 const DG_X=800;   // x beyond this is an instanced arena (dungeon at 1000, duel at 1300), not the field
 /* day / night: one cycle = 16 min on the shared wall clock, night is phase [.55,.95) (same rule as the server) */
 const DAYLEN=960;
@@ -479,9 +512,9 @@ const DGDEF={
 const DGK=Object.keys(DGDEF).sort((a,b)=>DGDEF[a].need-DGDEF[b].need);
 const DG={on:false,id:null,cx:1000,cz:0,R:34,atmo:null,shapes:null,lamp:null,zone:null,ph:'idle',t:0,wave:0,wn:0,pt:0,dmg:{},deaths:0,maxDeaths:3,leader:null,boss:null,res:null,st:null,lastSt:0,arena:null,mkBk:'meadow'};
 /* recommended level shown to players: never above the level cap (monster levels may go higher) */
-const zoneRec=z=>{const lo=Math.min(99,z.lo),hi=Math.min(99,z.hi);return lo<hi&&z.hi<=99?lo+'~'+hi:String(hi)};
-function zoneAt(x,z){if(DG.on&&x>DG_X)return DG.zone;const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
-function mobLevel(x,z){const zn=zoneAt(x,z);if(!zn.id)return 0;const k=clamp((Math.hypot(x,z)-zn.r0)/(zn.r1-zn.r0),0,1);return Math.max(zn.lo,Math.min(zn.hi,Math.round(zn.lo+k*(zn.hi-zn.lo)+rnd(-1,1))))}
+const zoneRec=z=>{if(z.isle)return z.lo+'~'+z.hi;const lo=Math.min(99,z.lo),hi=Math.min(99,z.hi);return lo<hi&&z.hi<=99?lo+'~'+hi:String(hi)};
+function zoneAt(x,z){if(DG.on&&x>DG_X)return DG.zone;if(onIsle(x))return isleZoneAt(x,z);const d=Math.hypot(x,z);for(let i=ZONES.length-1;i>=0;i--)if(d>=ZONES[i].r0)return ZONES[i];return ZONES[0]}
+function mobLevel(x,z){const zn=zoneAt(x,z);if(!zn.id)return 0;const k=zn.isle?clamp((zn.s0-isleS(x-ISLE.x,z-ISLE.z))/(zn.s0-zn.s1),0,1):clamp((Math.hypot(x,z)-zn.r0)/(zn.r1-zn.r0),0,1);return Math.max(zn.lo,Math.min(zn.hi,Math.round(zn.lo+k*(zn.hi-zn.lo)+rnd(-1,1))))}
 const mobHp=ml=>Math.round(30+ml*ml*1.6);
 const mobDmg=ml=>6+ml*2.2;
 

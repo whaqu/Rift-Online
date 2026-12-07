@@ -252,7 +252,7 @@ function shove(m,dx,dz,dist){
   if(m.ghost)netSendHit(m,1,kk);else{const res=m.elite?.3:1;m.kx=kk.kx*kk.kb*res*1.6;m.kz=kk.kz*kk.kb*res*1.6}
 }
 function boom(x,z,r,col,shake){shockRing(x,z,r+.8,col,.45);flashDisc(x,z,r,col,.35);burst(x,1,z,24,col,10,.55,8);sfx('boom');cam.shake=Math.max(cam.shake,shake||.4)}
-function blinkTo(x,z,air){const d=Math.hypot(x,z);if(!DG.on&&!DU.on&&d>WORLD_R-2){x*=(WORLD_R-2)/d;z*=(WORLD_R-2)/d}P.x=x;P.z=z;P.vx=P.vz=0;pushOut(P,P.r,air)}
+function blinkTo(x,z,air){const d=Math.hypot(x,z);if(!DG.on&&!DU.on&&!onIsle(x)&&d>WORLD_R-2){x*=(WORLD_R-2)/d;z*=(WORLD_R-2)/d}P.x=x;P.z=z;P.vx=P.vz=0;pushOut(P,P.r,air)}
 function leapTo(x,z,dur,h,done){P.leap={t:0,dur,x0:P.x,z0:P.z,x1:x,z1:z,h,done};P.iframes=Math.max(P.iframes,dur+.2);sfx('dash')}
 const clearShots=(x,z,r)=>{for(const b of EB)if(d2(b.x,b.z,x,z)<r*r)b.life=0};
 function dropStar(x,z,col,size,dur,done){const g=glow(col,size,.9);g.position.set(x,22,z);entG.add(g);act(dur,t=>{const k=t/dur;g.position.y=22*(1-k*k)+1},done,g)}
@@ -377,7 +377,7 @@ const SK={
     let d=null,len=Q_FREE;
     if(m){const dx=m.x-x0,dz=m.z-z0,l=Math.hypot(dx,dz)||1;d={x:dx/l,z:dz/l};len=Math.min(15,l+(m.r||.6)+3.4)}
     else d=il>.2?{x:P.ix/il,z:P.iz/il}:qDir()||{x:Math.sin(P.face),z:Math.cos(P.face)};
-    let x1=x0+d.x*len,z1=z0+d.z*len;const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
+    let x1=x0+d.x*len,z1=z0+d.z*len;const R=Math.hypot(x1,z1);if(!DG.on&&!DU.on&&!onIsle(x1)&&R>WORLD_R-2){x1*=(WORLD_R-2)/R;z1*=(WORLD_R-2)/R}
     const amb=P.stealth>0;P.stealth=0;P.iframes=Math.max(P.iframes,.3);P.qGuard=.8;P.face=Math.atan2(d.x,d.z);P.atkAnim=0;P.atkDur=.2;
     let st=P.qIai;
     if(!st||st.done){st=P.qIai={lines:[],killed:new Set(),seq:0,done:false,col:c.col,c};

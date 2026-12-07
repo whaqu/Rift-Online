@@ -652,7 +652,7 @@ function openBoard(){
     const can=pf.level>=def.need||pf.level>=50,ok=pf.level>=XP_BOOST.minLv;
     h+='<div class="card" style="border-color:#7dffa8"><div class="row sp"><b style="font-size:17px;color:#7dffa8">오늘의 경험치 부스트 던전</b><span class="gold">경험치 x'+XP_BOOST.mult+'</span></div>'
       +'<div style="font-size:20px;font-weight:800;margin:8px 0;color:#'+def.ring.toString(16).padStart(6,'0')+'">'+def.name+'</div>'
-      +'<div class="dim" style="font-size:12px">Lv.'+XP_BOOST.minLv+' 이상만 적용 · 던전 안에서 몬스터를 처치하면 경험치 x'+XP_BOOST.mult+'<br>클리어하면 경험치 물약(소) 2개를 반드시 받습니다 (Lv.99 제외)</div>'
+      +'<div class="dim" style="font-size:12px">Lv.'+XP_BOOST.minLv+' 이상만 적용 · 던전 안에서 몬스터를 처치하면 경험치 x'+XP_BOOST.mult+'<br>클리어하면 경험치 물약(소) 2개를 반드시 받습니다 (Lv.100 제외)</div>'
       +'<div style="margin-top:8px" class="'+(ok?'grn':'red')+'">'+(ok?(can?'지금 입장할 수 있습니다':'입장 레벨 Lv.'+def.need+' (Lv.50부터는 모든 던전에 들어갈 수 있습니다)'):'Lv.'+XP_BOOST.minLv+'부터 적용됩니다')+'</div>'
       +'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="bdguide">길 안내</button></div></div>';
     h+='<div class="card"><b>경험치 물약</b><div class="dim" style="font-size:12px;margin-top:4px">상점에서 구입하거나 던전 클리어로 얻습니다. 오늘 사용 '+(pf.xpd||0)+' / '+XP_BOOST.xpPotionDay+'개</div></div>';
