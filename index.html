@@ -2032,7 +2032,7 @@ function itemName(it){
 }
 function enchText(e){const d=ENCH[e.k];if(!d)return e.k;return d.name+' '+'I'.repeat(e.l)}
 function enchDesc(k,l){const d=ENCH[k];return d.d.replace('{v}',d.per*l).replace('{v2}',10*l)}
-const ERR_KO={LEVEL_LOW:'레벨이 부족합니다.',STAR_MAX:'이 별자리는 이미 완성되었습니다.',MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'상점에서 산 경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'강화 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
+const ERR_KO={QUOTA:'서버가 터졌어요! 서버 사용량 한도를 넘어 접속할 수 없습니다.',LEVEL_LOW:'레벨이 부족합니다.',STAR_MAX:'이 별자리는 이미 완성되었습니다.',MAX_LEVEL:'이미 만렙입니다.',XP_LIMIT:'상점에서 산 경험치 물약은 하루 10개까지 쓸 수 있습니다.',NO_WARD:'강화 실패 방어권이 없습니다.',LOW_LEVEL:'레벨이 부족합니다.',NOT_READY:'아직 받을 수 없습니다.',TOO_FAST:'너무 빠릅니다. 잠시 후 다시 시도하세요.',TEST_MODE:'테스트 서버에서는 사용할 수 없습니다.',REG_CLOSED:'지금은 신규 계정을 만들 수 없습니다. 월요일(11/30) 새벽 5시부터 가능합니다.',CRAFT_NOSELL:'제작 무기는 상점에 팔 수 없습니다.',HAS_HIDDEN:'히든 클래스는 하나만 가질 수 있습니다.',HIDDEN_WAIT:'잠시 후 다시 바꿀 수 있습니다.',BOUND_ITEM:'거래·판매할 수 없는 아이템입니다.',NO_MAT:'재료가 부족합니다.',QUEST_ACTIVE:'이미 진행 중인 퀘스트입니다.',QUEST_LIMIT:'오늘 받을 수 있는 의뢰를 모두 마쳤습니다.',QUEST_DONE:'모든 이야기를 끝냈습니다.',SEMI_NO_ASSASSIN:'이 계정은 암살자를 선택할 수 없습니다.',SEMI_LOCKED:'세미 개발자 계정은 아이템을 얻거나 거래·변경할 수 없습니다.',NO_RUNE:'룬이 부족합니다.',LOW_LEVEL:'레벨이 부족해 입장할 수 없습니다.',TOO_FAST:'너무 빨리 끝났습니다. 보상이 지급되지 않았습니다.',NO_RUN:'진행 중인 던전 기록이 없습니다.',LIMIT:'오늘 던전 보상 한도에 도달했습니다.',NO_POINTS:'사용할 수 있는 포인트가 없습니다.',ALREADY:'이미 받았습니다.',NOT_READY:'아직 받을 수 없습니다.',BAD_AUTH:'로그인이 만료되었습니다. 다시 로그인해주세요.',BAD_LOGIN:'이름 또는 비밀번호가 틀렸습니다.',LOCKED:'로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',BAD_NAME:'이름은 한글·영문·숫자 2~10자만 가능합니다.',BAD_PASS:'비밀번호는 4자 이상이어야 합니다.',NAME_TAKEN:'이미 사용 중인 이름입니다.',BAD_CLASS:'직업을 선택해주세요.',NO_GOLD:'골드가 부족합니다.',NOT_SOLD:'판매하지 않는 물품입니다.',BAD_ITEM:'사용할 수 없는 아이템입니다.',WRONG_CLASS:'다른 직업의 무기입니다.',LOW_LEVEL:'레벨이 부족합니다.',NO_POTION:'물약이 없습니다.',MAX_ENH:'더 이상 강화할 수 없습니다.',SLOTS_FULL:'인첸트 슬롯이 가득 찼습니다.',MAX_ENCH:'최대 단계입니다.',BAD_SLOT:'잘못된 슬롯입니다.',BAD_JOB:'전직할 수 없는 직업입니다.',BAD_PRICE:'가격이 올바르지 않습니다.',TOO_MANY:'더 이상 등록할 수 없습니다.',SOLD_OUT:'이미 판매되었거나 취소된 물품입니다.',OWN_LISTING:'내 물품은 구매할 수 없습니다.',BAD_LISTING:'등록 정보를 찾을 수 없습니다.',BAD_TARGET:'거래 상대를 찾을 수 없습니다.',ALREADY_TRADING:'이미 거래 중입니다.',BAD_TRADE:'거래가 종료되었습니다.',TRADE_INVALID:'거래 조건이 변경되어 취소되었습니다.',BAD_ARGS:'잘못된 요청입니다.',NET:'서버에 연결할 수 없습니다.',DELETED:'삭제된 계정입니다.',NOT_ADMIN:'권한이 없습니다.',BAD_OLD_PASS:'현재 비밀번호가 틀렸습니다.',BAD_NEW_PASS:'새 비밀번호는 8~40자이고 현재 비밀번호와 달라야 합니다.'};
 const errKo=m=>{m=String(m||'');for(const k in ERR_KO)if(m.indexOf(k)>=0)return ERR_KO[k];return '요청에 실패했습니다.'};
 
 /* ---------------- server API ----------------
@@ -2048,7 +2048,19 @@ const TEST={on:false,hp:0},TEST_R=110;
 /* rift tower arena (57_content.js): replaces the field around the origin while on */
 const TW={on:false,floor:0,ph:'',t:0,wait:0,arena:null,box:null,txt:null},TW_R=22;
 
+/* Supabase quota exceeded: the project answers HTTP 402 ("Services restricted"). Lock the game and show a notice. */
+function serverDown(){
+  SES.mode='down';SES.online=false;
+  try{if(typeof NET!=='undefined'&&NET.sb&&NET.sb.removeAllChannels)NET.sb.removeAllChannels();if(typeof NET!=='undefined'){NET.on=false;clearTimeout(NET.retryT)}}catch(e){}
+  if(typeof document==='undefined'||document.getElementById('srvdown'))return;
+  const d=document.createElement('div');d.id='srvdown';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,16,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-family:sans-serif;padding:24px';
+  d.innerHTML='<div style="font-size:26px;font-weight:bold;color:#ff9a8a">서버가 터졌어요</div><div style="font-size:16px;line-height:1.6;color:#d8dbe6">서버 사용량 한도를 넘어 접속할 수 없습니다.<br>복구되면 다시 접속해주세요.</div><button id="srvdownbtn" style="margin-top:8px;padding:10px 22px;font-size:16px;border:0;border-radius:8px;background:#d2a84a;color:#1a1a1a;font-weight:bold">다시 시도</button>';
+  document.body.appendChild(d);
+  document.getElementById('srvdownbtn').onclick=()=>location.reload();
+}
 async function rpc(fn,args){
+  if(SES.mode==='down')throw new Error('QUOTA');
   if(GUARD.tripped)throw new Error('DEVTOOLS');
   if(TEST.on)throw new Error('TEST_MODE');
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
@@ -2058,6 +2070,7 @@ async function rpc(fn,args){
     r=await fetch(RW_CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',signal:ctl?ctl.signal:undefined,
       headers:{apikey:RW_CFG.key,Authorization:'Bearer '+RW_CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   }catch(e){throw new Error('NET')}finally{clearTimeout(to)}
+  if(r.status===402){serverDown();throw new Error('QUOTA')}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error((j&&(j.message||j.hint))||'NET');
   return j;
@@ -2512,14 +2525,16 @@ const ARGS={
 const API={
   async probe(){
     if(SES.mode!=='?')return SES.mode;
-    try{await rpc('rw_auction_list',{p_limit:1});SES.mode='online'}catch(e){SES.mode='local'}
+    try{await rpc('rw_auction_list',{p_limit:1});SES.mode='online'}catch(e){SES.mode=e.message==='QUOTA'?'down':'local'}
     SES.online=SES.mode==='online';return SES.mode;
   },
   async register(name,pass,cls){
+    if(SES.mode==='down')throw new Error('QUOTA');
     const r=SES.mode==='online'?await rpc('rw_register',{p_name:name,p_pass:pass,p_cls:cls}):LocalAPI.register(name,pass,cls);
     SES.name=name;SES.token=r.token;SES.pf=r.profile;return r.profile;
   },
   async login(name,pass){
+    if(SES.mode==='down')throw new Error('QUOTA');
     const r=SES.mode==='online'?await rpc('rw_login',{p_name:name,p_pass:pass}):LocalAPI.login(name,pass);
     SES.name=name;SES.token=r.token;SES.pf=r.profile;return r.profile;
   },
@@ -2532,12 +2547,14 @@ const API={
     }finally{SES.changing=false}
   },
   /* is my login still the newest one? */
-  async ping(){return SES.mode==='online'?rpc('rw_ping',{p_name:SES.name,p_token:SES.token}):LocalAPI.ping(SES.name,SES.token)},
+  async ping(){if(SES.mode==='down')throw new Error('QUOTA');return SES.mode==='online'?rpc('rw_ping',{p_name:SES.name,p_token:SES.token}):LocalAPI.ping(SES.name,SES.token)},
   async resume(name,token){
+    if(SES.mode==='down')throw new Error('QUOTA');
     const r=SES.mode==='online'?await rpc('rw_load',{p_name:name,p_token:token}):LocalAPI.load(name,token);
     SES.name=name;SES.token=token;SES.pf=r;return r;
   },
   async call(fn,...a){
+    if(SES.mode==='down')throw new Error('QUOTA');
     if(GUARD.tripped)throw new Error('DEVTOOLS');
     if(TEST.on)throw new Error('TEST_MODE');
     let r;
@@ -2547,6 +2564,7 @@ const API={
     return r;
   },
   async aucList(kind,cls){
+    if(SES.mode==='down')throw new Error('QUOTA');
     if(SES.mode==='online')return rpc('rw_auction_list',{p_kind:kind||null,p_cls:cls||null,p_limit:60});
     return LocalAPI.aucList(kind,cls);
   }
@@ -10906,9 +10924,9 @@ async function boot(){
   showLoading('미리 준비하는 중… (처음 한 번)');await wait(30);await warmUp();
   showLoading('서버에 연결하는 중…');
   const mode=await API.probe();
-  $('lstat').textContent=mode==='online'?'서버 연결됨':'서버에 연결할 수 없어 오프라인 모드로 실행됩니다 (이 기기에만 저장)';
+  $('lstat').textContent=mode==='online'?'서버 연결됨':mode==='down'?'서버가 터졌어요':'서버에 연결할 수 없어 오프라인 모드로 실행됩니다 (이 기기에만 저장)';
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
-  hideLoading();showTitle(mode);
+  hideLoading();if(mode==='down')return;showTitle(mode);
 }
 if(window.__RW_TEST)window.__RW={cam,isleReset,balCull,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();

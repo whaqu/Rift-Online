@@ -11,7 +11,19 @@ const TEST={on:false,hp:0},TEST_R=110;
 /* rift tower arena (57_content.js): replaces the field around the origin while on */
 const TW={on:false,floor:0,ph:'',t:0,wait:0,arena:null,box:null,txt:null},TW_R=22;
 
+/* Supabase quota exceeded: the project answers HTTP 402 ("Services restricted"). Lock the game and show a notice. */
+function serverDown(){
+  SES.mode='down';SES.online=false;
+  try{if(typeof NET!=='undefined'&&NET.sb&&NET.sb.removeAllChannels)NET.sb.removeAllChannels();if(typeof NET!=='undefined'){NET.on=false;clearTimeout(NET.retryT)}}catch(e){}
+  if(typeof document==='undefined'||document.getElementById('srvdown'))return;
+  const d=document.createElement('div');d.id='srvdown';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,16,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-family:sans-serif;padding:24px';
+  d.innerHTML='<div style="font-size:26px;font-weight:bold;color:#ff9a8a">서버가 터졌어요</div><div style="font-size:16px;line-height:1.6;color:#d8dbe6">서버 사용량 한도를 넘어 접속할 수 없습니다.<br>복구되면 다시 접속해주세요.</div><button id="srvdownbtn" style="margin-top:8px;padding:10px 22px;font-size:16px;border:0;border-radius:8px;background:#d2a84a;color:#1a1a1a;font-weight:bold">다시 시도</button>';
+  document.body.appendChild(d);
+  document.getElementById('srvdownbtn').onclick=()=>location.reload();
+}
 async function rpc(fn,args){
+  if(SES.mode==='down')throw new Error('QUOTA');
   if(GUARD.tripped)throw new Error('DEVTOOLS');
   if(TEST.on)throw new Error('TEST_MODE');
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
@@ -21,6 +33,7 @@ async function rpc(fn,args){
     r=await fetch(RW_CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',signal:ctl?ctl.signal:undefined,
       headers:{apikey:RW_CFG.key,Authorization:'Bearer '+RW_CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   }catch(e){throw new Error('NET')}finally{clearTimeout(to)}
+  if(r.status===402){serverDown();throw new Error('QUOTA')}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error((j&&(j.message||j.hint))||'NET');
   return j;
@@ -475,14 +488,16 @@ const ARGS={
 const API={
   async probe(){
     if(SES.mode!=='?')return SES.mode;
-    try{await rpc('rw_auction_list',{p_limit:1});SES.mode='online'}catch(e){SES.mode='local'}
+    try{await rpc('rw_auction_list',{p_limit:1});SES.mode='online'}catch(e){SES.mode=e.message==='QUOTA'?'down':'local'}
     SES.online=SES.mode==='online';return SES.mode;
   },
   async register(name,pass,cls){
+    if(SES.mode==='down')throw new Error('QUOTA');
     const r=SES.mode==='online'?await rpc('rw_register',{p_name:name,p_pass:pass,p_cls:cls}):LocalAPI.register(name,pass,cls);
     SES.name=name;SES.token=r.token;SES.pf=r.profile;return r.profile;
   },
   async login(name,pass){
+    if(SES.mode==='down')throw new Error('QUOTA');
     const r=SES.mode==='online'?await rpc('rw_login',{p_name:name,p_pass:pass}):LocalAPI.login(name,pass);
     SES.name=name;SES.token=r.token;SES.pf=r.profile;return r.profile;
   },
@@ -495,12 +510,14 @@ const API={
     }finally{SES.changing=false}
   },
   /* is my login still the newest one? */
-  async ping(){return SES.mode==='online'?rpc('rw_ping',{p_name:SES.name,p_token:SES.token}):LocalAPI.ping(SES.name,SES.token)},
+  async ping(){if(SES.mode==='down')throw new Error('QUOTA');return SES.mode==='online'?rpc('rw_ping',{p_name:SES.name,p_token:SES.token}):LocalAPI.ping(SES.name,SES.token)},
   async resume(name,token){
+    if(SES.mode==='down')throw new Error('QUOTA');
     const r=SES.mode==='online'?await rpc('rw_load',{p_name:name,p_token:token}):LocalAPI.load(name,token);
     SES.name=name;SES.token=token;SES.pf=r;return r;
   },
   async call(fn,...a){
+    if(SES.mode==='down')throw new Error('QUOTA');
     if(GUARD.tripped)throw new Error('DEVTOOLS');
     if(TEST.on)throw new Error('TEST_MODE');
     let r;
@@ -510,6 +527,7 @@ const API={
     return r;
   },
   async aucList(kind,cls){
+    if(SES.mode==='down')throw new Error('QUOTA');
     if(SES.mode==='online')return rpc('rw_auction_list',{p_kind:kind||null,p_cls:cls||null,p_limit:60});
     return LocalAPI.aucList(kind,cls);
   }
