@@ -4,7 +4,7 @@ const js=fs.readFileSync('/tmp/_all2.js','utf8');
 let errs=0;const ce=console.error;console.error=(...a)=>{errs++;ce(...a)};
 process.on('unhandledRejection',e=>{errs++;ce('UNHANDLED',e&&e.stack||e)});
 vm.runInThisContext(js,{filename:'game.js'});
-const g=window.__RW;
+const g=window.__RW;vm.runInThisContext('NETQ.free=true');
 let ok=0,bad=0;const T=(c,m)=>{if(c){ok++}else{bad++;console.log('FAIL:',m)}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
@@ -524,6 +524,10 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     await g.API.resume(g.SES.name,g.SES.token);g.derive();g.P.cd={q:0,e:0,r:0,f:0};
   }
   // ---- party / ghost mobs ----
+  {const netS=(e,p)=>{vm.runInThisContext('netSend')(e,p)};const N=g.NET,o=[],on0=N.on,ch0=N.ch;N.on=true;N.ch={send:m=>o.push(m)};vm.runInThisContext('NETQ.free=false;NETQ.tok=3;NETQ.at=0');
+    for(let i=0;i<30;i++)netS('c',{i});for(let i=0;i<30;i++)netS('p',{i});
+    T(o.length<=3,'send cap: at most 3 realtime messages in the first second (got '+o.length+')');
+    vm.runInThisContext('NETQ.q.length=0;NETQ.lossy={};if(NETQ.t){clearInterval(NETQ.t);NETQ.t=null}NETQ.free=true');N.on=on0;N.ch=ch0}
   g.NET.on=true;g.NET.ch={send(){}};
   g.NET.peers['동료']={name:'동료',x:5,z:5,tx:5,tz:5,got:true,hp:100,lv:5,cls:'mage',job:'mage',anim:0};
   g.NET.party={id:'p1',leader:'동료',members:['동료',g.SES.name]};

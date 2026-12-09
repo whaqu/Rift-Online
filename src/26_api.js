@@ -2,8 +2,8 @@
    온라인: Supabase RPC (서버가 경험치·골드·드랍·강화 확률을 모두 판정)
    오프라인(연결 실패 / 미리보기): 같은 규칙의 LocalAPI (이 기기 localStorage)        */
 const RW_CFG={
-  url:'https://vrdegvpgbmfdkkylkyic.supabase.co',
-  key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyZGVndnBnYm1mZGtreWxreWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc2NjEsImV4cCI6MjExMTE3MzY2MX0.hAkPkneofLolnsampMNNX_S1iEyWTZPT5aLOV6PMYnQ'
+  url:'https://orceemchhgrhwwfeglbt.supabase.co',
+  key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9yY2VlbWNoaGdyaHd3ZmVnbGJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTk5MDksImV4cCI6MjExMjMzNTkwOX0.3ncXviH9z40D6xdudMMaSWSpYywwSHCejR-bP0dkzsU'
 };
 const SES={name:'',token:'',pf:null,online:false,mode:'?'};
 /* test server (62_testsrv.js): while on, nothing at all is sent to the account */

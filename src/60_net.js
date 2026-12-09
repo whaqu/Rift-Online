@@ -4,7 +4,29 @@
 const NET={on:false,sb:null,ch:null,shard:0,peers:{},party:null,invite:null,lastPos:0,lastSnap:0,lastSnapMob:0,lastX:1e9,lastZ:1e9,lastF:0,lastFx:0,lastAuth:true,tried:false,retry:0,retryT:null,joining:false,pref:0,total:0,chans:{1:0,2:0},chanT:0,offAt:0,rejoin:null,resync:null,hb:{},hbT:0,partyGone:{}};
 const SHARD_MAX=12,SHARD_N=2;   // two field channels; pick one by tapping the online chip
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
-function netSend(event,payload){if(!NET.on||!NET.ch)return;try{NET.ch.send({type:'broadcast',event,payload})}catch(e){}}
+/* Realtime 사용량 보호: 접속 인원과 상관없이 한 클라이언트가 초당 NET_MAXPS(3)개까지만 전송.
+   위치/효과(p, fx)는 최신 값만 남기고, 나머지(채팅·전투·파티)는 순서대로 대기열에 쌓아 보낸다. */
+const NET_MAXPS=3,NET_LOSSY={p:1,fx:1};
+const NETQ={q:[],lossy:{},t:null,tok:NET_MAXPS,at:0,free:false};   // free: 스모크 테스트 전용
+function netRaw(event,payload){if(!NET.on||!NET.ch)return;try{NET.ch.send({type:'broadcast',event,payload})}catch(e){}}
+function netTok(){const n=Date.now();if(!NETQ.at)NETQ.at=n;NETQ.tok=Math.min(NET_MAXPS,NETQ.tok+(n-NETQ.at)*NET_MAXPS/1000);NETQ.at=n;return NETQ.tok>=1}
+function netPump(){
+  if(!NET.on||!NET.ch){NETQ.q.length=0;NETQ.lossy={};return}
+  while(netTok()){
+    let it=NETQ.q.shift();
+    if(!it){for(const k in NETQ.lossy){it=NETQ.lossy[k];delete NETQ.lossy[k];break}}
+    if(!it)break;NETQ.tok-=1;netRaw(it.e,it.p);
+  }
+  if(!NETQ.q.length&&!Object.keys(NETQ.lossy).length&&NETQ.t){clearInterval(NETQ.t);NETQ.t=null}
+}
+function netSend(event,payload){
+  if(!NET.on||!NET.ch)return;
+  if(NETQ.free){netRaw(event,payload);return}
+  if(NET_LOSSY[event])NETQ.lossy[event]={e:event,p:payload};
+  else{NETQ.q.push({e:event,p:payload});if(NETQ.q.length>80)NETQ.q.shift()}
+  netPump();
+  if(!NETQ.t&&(NETQ.q.length||Object.keys(NETQ.lossy).length))NETQ.t=setInterval(netPump,100);
+}
 const myInfo=()=>({name:SES.name,cls:SES.pf.cls,job:curJob(),lv:SES.pf.level,w:myWeaponBase()});
 function netSys(kind,val){if(kind==='lv')netChatSend('sys',SES.name+'님이 레벨 '+val+'에 도달했습니다.')}
 function netFx(k,d){
@@ -65,7 +87,7 @@ async function netConnect(){
   try{
     if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
     if(GUARD.tripped)return;
-    if(!NET.sb)NET.sb=window.supabase.createClient(RW_CFG.url,RW_CFG.key,{realtime:{params:{eventsPerSecond:30}}});
+    if(!NET.sb)NET.sb=window.supabase.createClient(RW_CFG.url,RW_CFG.key,{realtime:{params:{eventsPerSecond:5}}});
     // try the previous channel first so a party finds each other again
     let first=NET.shard||NET.pref;   // back to the channel I was in, or the one I picked
     if(!first){await Promise.race([netChanBeat(true),new Promise(r=>setTimeout(r,2500))]);first=(NET.chans[1]>=5&&NET.chans[2]<NET.chans[1])?2:1}   // channel 1 until it gets busy
