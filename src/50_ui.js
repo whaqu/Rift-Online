@@ -58,10 +58,11 @@ function wStat(it){return it.kind==='weapon'?'공격력 '+fmtN(weaponAtk(it.base
 function enchTags(it){return(it.ench||[]).map(e=>'<span class="ench" style="color:'+ENCH[e.k].col+'">'+enchText(e)+'</span>').join('')}
 function runeTag(it){if(!it.rune)return '';const p=it.rune.split(':'),r=RUNES[p[0]];return r?'<span class="ench" style="color:'+r.col+'">◆'+r.name.replace('의 룬','')+(p[0]==='all'?'':' '+(RUNE_G[+p[1]]||''))+(runeMatch(it.base,it.rune)?' ★짝 +'+Math.round((RUNE_MATCH-1)*100)+'%':'')+'</span>':''}
 function itemRow(it,o){
-  o=o||{};const col=isGear(it)?gcol(it.base):it.kind==='mat'&&MATS[it.base]?MATS[it.base].col:it.kind==='rune'&&RUNES[it.base]?RUNES[it.base].col:'#e4e6ec';let sub;
+  o=o||{};const col=it.kind==='cos'&&COSMETICS[it.base]?COSMETICS[it.base].col:isGear(it)?gcol(it.base):it.kind==='mat'&&MATS[it.base]?MATS[it.base].col:it.kind==='rune'&&RUNES[it.base]?RUNES[it.base].col:'#e4e6ec';let sub;
   if(it.kind==='weapon'){const ok=canUse(it.base),ty=wType(it.base);sub='<span class="'+(ok?'':'red')+'">'+KCLS[wCls(it.base)]+'</span> · '+wGrade(it.base)+' · '+(ty?WTMOD[ty].n+' · ':'')+wStat(it)+' '+enchTags(it)+runeTag(it)}
   else if(it.kind==='armor'){sub=(UARMOR[it.base]?'전설 ':'')+aMatName(it.base)+' '+ASLOT_N[aSlot(it.base)]+' · '+wStat(it)}
   else if(it.kind==='mat'){const m=MATS[it.base];sub=m?m.desc:''}
+  else if(it.kind==='cos'){sub=(COSMETICS[it.base]||{}).d||''}
   else if(it.kind==='rune'){sub=(runeDesc(it.base==='all'?'all':it.base,it.enh)||(RUNES[it.base]||{}).d)+(RUNES[it.base]?'<br>지역: '+runeFrom(it.base):'')}
   else{const p=POTIONS[it.base];sub=p.kind==='hp'?'체력 '+Math.round(p.pct*100)+'% 회복':p.desc}
   return '<div class="item'+(o.sel?' sel':'')+(it.eq?' eq':'')+'" style="--tc:'+col+'" data-a="'+(o.a||'sel')+'" data-v="'+it.id+'">'+itemIcon(it)+'<div><div class="nm" style="color:'+col+'">'+esc(itemName(it))+(it.kind==='potion'||it.kind==='mat'||it.kind==='rune'?' x'+it.qty:'')+(it.eq?' <span class="dim">[장착중]</span>':'')+'</div><div class="sub">'+sub+'</div></div><div class="rt">'+(o.rt||'')+'</div></div>';
@@ -76,7 +77,7 @@ async function guarded(fn,okMsg){
 }
 
 /* ---------- inventory ---------- */
-const INV_TABS=[['all','전체',()=>true],['armor','방어구',i=>i.kind==='armor'],['weapon','무기',i=>i.kind==='weapon'],['rune','룬',i=>i.kind==='rune'],['item','아이템',i=>i.kind==='potion'||i.kind==='mat']];
+const INV_TABS=[['all','전체',()=>true],['armor','방어구',i=>i.kind==='armor'],['weapon','무기',i=>i.kind==='weapon'],['rune','룬',i=>i.kind==='rune'],['item','아이템',i=>i.kind==='potion'||i.kind==='mat'],['cos','치장',i=>i.kind==='cos']];
 function statsHtml(){
   derive();const pen=Math.round(S.armor*100);
   const gx=(SES.pf.gather&&SES.pf.gather.xp)||0,gl=gatLvOf(gx),gp=gl>=GAT_MAX?100:Math.floor((gx-(gl>1?gatNeed(gl-1):0))/(gatNeed(gl)-(gl>1?gatNeed(gl-1):0))*100);
@@ -131,11 +132,14 @@ function openInventory(){
       det=itemRow(sel,{a:'none'});
       if(isGear(sel)){
         det+='<div class="row wrap" style="margin-top:8px">'+(sel.eq?(sel.kind==='armor'?'<button class="btn sm sec" data-a="equip" data-v="'+sel.id+'">해제</button>':''):'<button class="btn sm" data-a="equip" data-v="'+sel.id+'">장착</button>')+(sel.eq||noShop(sel)?'':'<button class="btn sm sec" data-a="sell" data-v="'+sel.id+'">상점 판매 ('+fmtG(sellValue(sel))+')</button>')+(sel.eq?'':'<button class="btn sm sec" data-a="toauc" data-v="'+sel.id+'">경매 등록</button>')+'</div>';
+        det+='<div class="row wrap" style="margin-top:6px"><button class="btn sm" data-a="grow" data-v="'+sel.id+'">★ 별자리 성장'+(growTotal(sel)?' ('+growTotal(sel)+')':'')+'</button>'+(sel.eq?'':'<button class="btn sm sec" data-a="salv" data-v="'+sel.id+'">분해 (별의 가루 '+salvageDust(sel)+')</button>')+'</div>';
         if(sel.eq)det+='<div class="dim" style="margin-top:6px">장착 중인 장비는 판매할 수 없습니다.</div>';
         if(sel.kind==='weapon'&&wType(sel.base))det+='<div class="dim" style="margin-top:6px">'+WTMOD[wType(sel.base)].d+'</div>';
         if(sel.kind==='weapon'&&sel.rune){const p=sel.rune.split(':'),m=runeBonus(sel.base,sel.rune);det+='<div class="dim" style="margin-top:4px">룬 효과: '+esc(runeDesc(p[0],+p[1],m))+(angelSyn(sel.base,sel.rune)?' (대천사 시너지 +'+Math.round((ANGEL_SYN-1)*100)+'%)':m?' (짝 보너스 적용)':'')+'</div>'}
         if(UARMOR[sel.base])det+='<div class="dim" style="margin-top:6px">'+UARMOR[sel.base].d+'</div>';
         if(sel.kind==='armor')det+='<div class="dim" style="margin-top:6px">'+(UARMOR[sel.base]&&UARMOR[sel.base].mat?aMatName(sel.base)+' 재질 · ':'')+ASETS[aSet(sel.base)].n+' 세트 ('+ASETS[aSet(sel.base)].d+') — 같은 세트를 2·4개 장착하면 세트 효과</div>';
+      }else if(sel.kind==='cos'){
+        det=itemRow(sel,{a:'none'})+'<div class="row wrap" style="margin-top:8px"><button class="btn sm'+(sel.eq?' sec':'')+'" data-a="coseq" data-v="'+sel.id+'">'+(sel.eq?'해제':'장착')+'</button><button class="btn sm sec" data-a="duelshop">결투 상점</button></div>';
       }else if(sel.kind==='rune'){
         const rr=RUNES[sel.base]||{},ww=myItems().filter(i=>i.kind==='weapon'&&i.eq)[0],canUp=!SPECIAL_RUNE[sel.base]&&sel.enh<3&&sel.qty>=3,pot=RUNE_POTION[sel.base];
         det+='<div class="dim" style="margin:6px 0">'+esc(rr.d||'')+(sel.base==='all'?'':' · '+runeDesc(sel.base,sel.enh))+'<br>지역: '+runeFrom(sel.base)+(DGSRV[sel.base]&&!(DGDEF[sel.base]&&DGDEF[sel.base].isle)?'<br>★ '+DGSRV[sel.base][2]+'등급('+ZONES[DGSRV[sel.base][2]].name+') 무기에 넣으면 효과 +'+Math.round((RUNE_MATCH-1)*100)+'%':'')+'</div><div class="row wrap">'
@@ -438,7 +442,7 @@ function openParty(){
   UI.page('파티 · 플레이어',()=>{
     let h='';
     if(!NET.on)return '<div class="card">오프라인 모드에서는 파티와 거래를 사용할 수 없습니다.<br><span class="dim">온라인 서버에 접속하면 다른 플레이어와 함께 사냥할 수 있습니다.</span></div>';
-    {const r=SES.pf.duel||{w:0,l:0,pt:0};h+='<div class="card" style="margin-bottom:10px"><b>결투 전적</b> '+r.w+'승 '+r.l+'패 · <span class="gold">결투 포인트 '+fmtG(r.pt)+'</span></div>'}
+    {const r=SES.pf.duel||{w:0,l:0,pt:0};h+='<div class="card" style="margin-bottom:10px"><b>결투 전적</b> '+r.w+'승 '+r.l+'패 · <span class="gold">결투 포인트 '+fmtG(r.pt)+'</span> <button class="btn sm sec" data-a="duelshop">결투 상점</button></div>'}
     h+='<div class="card" style="margin-bottom:10px"><div class="row sp"><b>내 파티</b>'+(NET.party?'<button class="btn sm red" data-a="pleave">탈퇴</button>':'')+'</div>';
     if(NET.party){h+='<div class="list" style="margin-top:6px;max-height:20vh">'+NET.party.members.map(n=>{const p=n===SES.name?{lv:SES.pf.level,job:SES.pf.job}:NET.peers[n];return '<div class="item" style="cursor:default"><div><div class="nm">'+(n===NET.party.leader?'<span class="gold">[파티장]</span> ':'')+esc(n)+'</div><div class="sub">'+(p?'Lv.'+(p.lv||'?')+' '+(jobDef(p.job)?jobDef(p.job).name:''):'연결 끊김')+'</div></div></div>'}).join('')+'</div><div class="dim" style="margin-top:6px">파티원은 같은 몬스터를 함께 사냥하며 각자 경험치와 드랍을 받습니다.</div>'}
     else h+='<div class="dim" style="margin-top:4px">파티가 없습니다. 아래 플레이어를 초대하세요.</div>';
@@ -682,6 +686,7 @@ const domW=(el,v)=>{if(el._w!==v){el._w=v;el.style.width=v}},domT=(el,v)=>{if(el
 const domQ=(el,sel)=>el['_q'+sel]||(el['_q'+sel]=el.querySelector(sel));
 UI.hudTick=function(dt){
   if(!P||!SES.pf)return;
+  selfTitleTick();
   const hp=Math.max(0,P.hp);domW($('hpfill'),(hp/S.maxHp*100).toFixed(1)+'%');const hk=DU.on&&DU.role==='fight'?DUEL_HP:1;domT($('hptxt'),Math.ceil(hp*hk)+' / '+S.maxHp*hk);
   if(uiSkin()===1){domX($('orbhpf'),'translateY('+(100-clamp(hp/S.maxHp*100,0,100)).toFixed(1)+'%)');domT($('orbhpt'),String(Math.ceil(hp*hk)));const xp=Math.min(100,SES.pf.xp/SES.pf.need*100);domX($('orbxpf'),'translateY('+(100-xp).toFixed(1)+'%)');domT($('orbxpt'),'EXP '+Math.floor(xp)+'%')}
   domW($('shfill'),Math.min(100,P.shield/S.maxHp*100).toFixed(1)+'%');

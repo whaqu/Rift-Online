@@ -216,6 +216,12 @@ function dgSpawnAdd(type,x,z,elite){
 }
 /* endgame hit floor: a hit takes at least this share of max hp (scaled by the attack's strength, boss base = def.hit),
    so high armor / hp cannot ignore it; holy buffs, potions and guard skills still reduce it as usual */
+/* 2섬 필드: 체력이 수억인 몬스터에 맞춰, 한 방이 최대 체력의 일정 비율 이상 들어간다(공격 세기에 비례, 약 2%~7%) */
+const ISLE_HIT=.008;
+function isleHitFloor(raw){
+  if(!P||DG.on||!onIsle(P.x)||S.hidden)return 0;
+  return S.maxHp*Math.min(.5,ISLE_HIT*raw/300);
+}
 function dgHitFloor(raw){
   const def=DG.on&&P&&P.x>DG_X&&DGDEF[DG.id];if(!def||!def.hit)return 0;
   return S.maxHp*Math.min(.85,def.hit*raw/(mobDmg(def.ml)*def.dmgM));

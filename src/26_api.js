@@ -86,9 +86,9 @@ const LocalAPI=(()=>{
   function pf(a){
     const d=today(),es=(a.last_daily===d||a.last_daily===yday())?(a.streak||0):0,dd=a.last_daily===d?(((a.streak||1)-1)%7)+1:(es%7)+1;
     return{name:a.name,cls:a.cls,job:a.job,hidden:a.hidden||null,hiddenOn:!!a.hiddenOn,hq:a.hq?{hid:a.hq.hid,s:a.hq.s,p:a.hq.p}:null,xpd:(a.xpp&&a.xpp.d===today())?a.xpp.n:0,level:a.level,xp:a.xp,need:xpNeed(a.level),gold:a.gold,kills:a.kills,
-      duel:{w:0,l:0,pt:0},
+      duel:{w:0,l:0,pt:a.dpt||0},
       quest:JSON.parse(JSON.stringify(qsEnsure(a))),semi:a.name===LOCAL_SEMI,admin:a.name===LOCAL_GM,daily:{ready:a.last_daily!==d,streak:es,day:dd},gather:{xp:a.gat_xp||0,lv:gatLvOf(a.gat_xp||0)},perks:(()=>{const k=Object.assign({a:0,h:0,c:0},a.perks||{});k.pts=Math.max(0,a.level-1-k.a-k.h-k.c);return k})(),hlv:a.hlv||0,hxp:a.hxp||0,twb:Math.min(TOWER_MAX,(a.tower&&a.tower.best)||0),stars:Object.assign({},a.stars||{}),spts:starFree({level:a.level,hlv:a.hlv||0,stars:a.stars}),dq:JSON.parse(JSON.stringify(dqEnsure(a))),
-      items:db.items.filter(i=>i.owner===a.name&&!i.gone).map(i=>({id:i.id,kind:i.kind,base:i.base,enh:i.enh,ench:i.ench,qty:i.qty,eq:i.eq,listed:i.listed,rune:i.rune||null}))};
+      items:db.items.filter(i=>i.owner===a.name&&!i.gone).map(i=>({id:i.id,kind:i.kind,base:i.base,enh:i.enh,ench:i.ench,qty:i.qty,eq:i.eq,listed:i.listed,rune:i.rune||null,sg:i.sg||{}}))};
   }
   const dropScrolls=n=>{for(const i of db.items)if(i.owner===n&&!i.gone&&isBound(i)){i.qty=0;i.gone=true}};
   function fixWeapon(a){
@@ -239,6 +239,7 @@ const LocalAPI=(()=>{
       rd();const a=auth(n,t);const r=a.dgRun;if(!r||r.dg!==dg)E('NO_RUN');if(Date.now()-r.ts<10000)E('TOO_FAST');a.dgRun=null;
       const rk=clamp(rank|0||5,1,5),[,base,zid,els,pot,zr0]=DGSRV[dg],zr=zr0||dg;
       const gd=Math.floor(base*[1,.6,.5,.4,.35][rk-1]);a.gold+=gd;const rw=[{t:'gold',n:gd}];
+      {const sd=Math.max(1,Math.floor((dg==='coral'?30:dg==='drake'?40:zid*3)*[1,.6,.5,.4,.35][rk-1]));give(n,'mat','sdust',sd);rw.push({t:'mat',base:'sdust',n:sd})}
       if(rk===1){
         if(rnd01()<(dg==='coral'||dg==='drake'?.02:zid===10?.01:zid===7||zid===8?.07:.2)){const wt=rnd01()<.5?0:rnd01()<.5?1:2,pb=a.cls+'_'+zid+(wt?'_'+wt:'');give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
         else{const g=rnd01()<.85?2:3,er=els[Math.floor(rnd01()*2)];give(n,'rune',zr,1,g);give(n,'rune',er,2,1);rw.push({t:'rune',base:zr,g,n:1},{t:'rune',base:er,g:1,n:2})}
@@ -295,6 +296,27 @@ const LocalAPI=(()=>{
       if(n===LOCAL_SEMI)gw=gd=0;
       if(gw>0)give(n,'mat','weed',gw);if(gd>0)give(n,'mat','wood',gd);
       wr();return{weed:gw,wood:gd,up:gatLvOf(a.gat_xp)>lv0,profile:pf(a)};
+    },
+    itemGrow(n,t,id,node){
+      rd();const a=auth(n,t);semiLock(n);const it=db.items.find(i=>i.id===id&&i.owner===n&&(i.kind==='weapon'||i.kind==='armor')&&!i.gone&&!i.listed);if(!it)E('BAD_ITEM');
+      if(!(it.kind==='weapon'?['a','c','s']:['h','d','r']).includes(node))E('BAD_ARGS');
+      const lv=(it.sg&&it.sg[node])||0;if(lv>=GROW_MAX)E('MAX_ENH');const need=growNeed(lv),gc=growGold(lv);if(a.gold<gc)E('NO_GOLD');
+      const dr=db.items.find(i=>i.owner===n&&i.kind==='mat'&&i.base==='sdust'&&!i.gone&&!i.listed&&i.qty>=need);if(!dr)E('NO_MAT');
+      dr.qty-=need;if(dr.qty<=0)dr.gone=true;a.gold-=gc;it.sg=Object.assign({},it.sg||{},{[node]:lv+1});wr();return pf(a);
+    },
+    salvage(n,t,id){
+      rd();const a=auth(n,t);semiLock(n);const it=db.items.find(i=>i.id===id&&i.owner===n&&(i.kind==='weapon'||i.kind==='armor')&&!i.gone&&!i.listed&&!i.eq);if(!it)E('BAD_ITEM');
+      const d=Math.max(1,salvageDust(it));it.gone=true;give(n,'mat','sdust',d);wr();return{dust:d,profile:pf(a)};
+    },
+    duelBuy(n,t,base){
+      rd();const a=auth(n,t);semiLock(n);const c=COSMETICS[base];if(!c)E('BAD_ARGS');
+      if(db.items.some(i=>i.owner===n&&i.kind==='cos'&&i.base===base&&!i.gone))E('OWNED');if((a.dpt||0)<c.price)E('NO_POINTS');
+      a.dpt-=c.price;db.items.push({id:db.nid++,owner:n,kind:'cos',base,enh:0,ench:[],qty:1,eq:false,listed:false,gone:false});wr();return pf(a);
+    },
+    cosEquip(n,t,id){
+      rd();auth(n,t);const it=db.items.find(i=>i.id===id&&i.owner===n&&i.kind==='cos'&&!i.gone&&!i.listed);if(!it)E('BAD_ITEM');
+      const g=it.base.slice(0,3);if(it.eq)it.eq=false;else{db.items.forEach(i=>{if(i.owner===n&&i.kind==='cos'&&i.eq&&i.base.slice(0,3)===g)i.eq=false});it.eq=true}
+      wr();return pf(auth(n,t));
     },
     star(n,t,id,cnt){
       rd();const a=auth(n,t);if(!STARS.some(s=>s.id===id)||!(cnt>=1&&cnt<=STAR_MAX))E('BAD_ARGS');if(a.level<STAR_LV)E('LEVEL_LOW');
@@ -479,12 +501,12 @@ const LocalAPI=(()=>{
 })();
 
 /* ---------- unified client wrapper ---------- */
-const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',board:'rw_board',hiddenFinish:'rw_hidden_finish',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance_v2',enchant:'rw_enchant_v2',perk:'rw_perk',chan:'rw_chan',star:'rw_star',starReset:'rw_star_reset',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
+const NAMES={quest:'rw_quest',duelLose:'rw_duel_lose',claim:'rw_claim',board:'rw_board',hiddenFinish:'rw_hidden_finish',buy:'rw_buy',sell:'rw_sell',equip:'rw_equip',usePotion:'rw_use_potion',gather:'rw_gather',enhance:'rw_enhance_v2',enchant:'rw_enchant_v2',perk:'rw_perk',chan:'rw_chan',star:'rw_star',itemGrow:'rw_item_grow',salvage:'rw_salvage',duelBuy:'rw_duel_buy',cosEquip:'rw_cos_equip',starReset:'rw_star_reset',advance:'rw_advance',daily:'rw_daily',dqClaim:'rw_dq_claim',
   aucMine:'rw_auction_mine',aucPost:'rw_auction_post',aucCancel:'rw_auction_cancel',aucBuy:'rw_auction_buy',tradeOpen:'rw_trade_open',tradeGet:'rw_trade_get',tradeSet:'rw_trade_set_qty',tradeOk:'rw_trade_ok',tradeCancel:'rw_trade_cancel',gmJob:'rw_gm_job',hiddenLearn:'rw_hidden_learn',hiddenSwap:'rw_hidden_swap',hiddenDrop:'rw_hidden_drop',gmHidden:'rw_gm_hidden',gmWeapon:'rw_gm_weapon',gmItem:'rw_gm_item',gmCutscene:'rw_gm_cutscene',gmPendingSet:'rw_gm_pending_set',gmPendingClear:'rw_gm_pending_clear',cutTake:'rw_cut_take',box:'rw_box',towerAct:'rw_tower_act',bountyAct:'rw_bounty_act',chatSend:'rw_chat_send',chatSince:'rw_chat_since',gmGrowth:'rw_gm_growth',gmResetInv:'rw_gm_reset_inventory',runeAttach:'rw_rune_attach',runeFuse:'rw_rune_fuse',craft:'rw_craft',enchRestore:'rw_ench_restore',weaponRestore:'rw_weapon_restore',runeRestore:'rw_rune_restore',runeBrew:'rw_rune_brew',dgBegin:'rw_dungeon_begin',wbSync:'rw_wboss_sync',wbClaim:'rw_wboss_claim',dgEnd:'rw_dungeon_end'};
 const ARGS={
   duelLose:a=>({p_winner:a[0],p_id:a[1]}),
   claim:(a)=>({p_kills:a[0]}),buy:a=>({p_base:a[0],p_qty:a[1]}),sell:a=>({p_item:a[0],p_qty:a[1]}),gather:a=>({p_weed:a[0],p_wood:a[1]}),equip:a=>({p_item:a[0]}),usePotion:a=>({p_base:a[0]}),
-  enhance:a=>({p_item:a[0],p_ward:!!a[1]}),enchant:a=>({p_item:a[0],p_slot:a[1],p_ward:false}),perk:a=>({p_kind:a[0]}),chan:a=>({p_ch:a[0]|0}),star:a=>({p_id:a[0],p_n:a[1]||1}),starReset:()=>({}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
+  enhance:a=>({p_item:a[0],p_ward:!!a[1]}),enchant:a=>({p_item:a[0],p_slot:a[1],p_ward:false}),perk:a=>({p_kind:a[0]}),chan:a=>({p_ch:a[0]|0}),star:a=>({p_id:a[0],p_n:a[1]||1}),itemGrow:a=>({p_item:a[0],p_node:a[1]}),salvage:a=>({p_item:a[0]}),duelBuy:a=>({p_base:a[0]}),cosEquip:a=>({p_item:a[0]}),starReset:()=>({}),advance:a=>({p_job:a[0]}),daily:()=>({}),wbSync:a=>({p_dmg:a[0]}),wbClaim:()=>({}),dqClaim:a=>({p_idx:a[0]}),aucMine:()=>({}),aucPost:a=>({p_item:a[0],p_price:a[1]}),
   aucCancel:a=>({p_id:a[0]}),aucBuy:a=>({p_id:a[0]}),tradeOpen:a=>({p_target:a[0]}),tradeGet:a=>({p_id:a[0]}),tradeSet:a=>({p_id:a[0],p_gold:a[1],p_items:a[2],p_qty:a[3]||{}}),
   tradeOk:a=>({p_id:a[0]}),quest:a=>({p_line:a[0],p_act:a[1]}),tradeCancel:a=>({p_id:a[0]}),gmPendingSet:a=>({p_target:a[0],p_dg:a[1],p_items:a[2]}),gmPendingClear:a=>({p_target:a[0]}),gmJob:a=>({p_job:a[0]}),gmWeapon:a=>({p_base:a[0],p_enh:a[1],p_ench:a[2]}),gmItem:a=>({p_kind:a[0],p_base:a[1],p_qty:a[2],p_enh:a[3]}),gmCutscene:a=>({p_target:a[0],p_kind:a[1]}),cutTake:()=>({}),box:a=>({p_kind:a[0],p_qty:a[1]}),towerAct:a=>({p_act:a[0],p_floor:a[1]}),bountyAct:a=>({p_claim:a[0]}),chatSend:a=>({p_msg:a[0],p_ch:a[1],p_party:a[2],p_mid:a[3]}),chatSince:a=>({p_secs:a[0],p_party:a[1]}),gmGrowth:a=>({p_max:a[0]}),gmResetInv:()=>({}),
   hiddenLearn:a=>({p_item:a[0]}),hiddenFinish:()=>({}),board:()=>({}),hiddenSwap:a=>({p_on:a[0]}),hiddenDrop:()=>({}),gmHidden:a=>({p_id:a[0]}),runeAttach:a=>({p_weapon:a[0],p_rune:a[1]}),runeRestore:a=>({p_weapon:a[0]}),enchRestore:a=>({p_weapon:a[0]}),weaponRestore:a=>({p_weapon:a[0]}),craft:a=>({p_recipe:a[0]}),runeFuse:a=>({p_mode:a[0],p_base:a[1]||'',p_grade:a[2]||0}),runeBrew:a=>({p_item:a[0]}),dgBegin:a=>a[1]?{p_dg:a[0],p_party:true}:{p_dg:a[0]},dgEnd:a=>({p_dg:a[0],p_rank:a[1]})

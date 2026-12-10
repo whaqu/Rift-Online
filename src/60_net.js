@@ -204,7 +204,7 @@ function syncPeers(){
   for(const k in NET.peers){if(!seen[k])dropPeer(k)}
   UI.renderPeers();checkParty();
 }
-const peerLabel=p=>(p.lv?'Lv.'+p.lv+' ':'')+p.name;
+const peerLabel=p=>(p.tt?cosTitleText(p.tt)+' ':'')+(p.lv?'Lv.'+p.lv+' ':'')+p.name;
 /* level / class / job / weapon of another player; returns true when something changed */
 function applyPeerInfo(p,m){
   const c=CLASSES.includes(m.cls)?m.cls:'warrior',j=jobDef(m.job)?m.job:c,w=typeof m.w==='string'&&m.w.length<24?m.w:null,lv=clamp(Math.floor(+m.lv)||0,0,LV_CAP)||p.lv;
@@ -224,7 +224,7 @@ function onPos(d){
    p.tx=nx;p.tz=nz;p.pt=now}
   {const du=Array.isArray(d.du)&&typeof d.du[0]==='string'&&typeof d.du[1]==='string'?{id:d.du[0].slice(0,40),vs:d.du[1],hid:!!d.du[2]}:null,ch=(p.du&&p.du.id)!==(du&&du.id);p.du=du;if(ch)UI.renderParty()}p.gl=golemData(d.gl);p.air=airData(d.a);p.tf=f;p.moving=!!d.m;p.hp=+d.h||0;p.dead=!!d.d;
   if(!p.got){p.got=true;p.x=p.tx;p.z=p.tz;p.f=p.tf}
-  if(Array.isArray(d.i)){p.live=true;p.om=d.i[4]|0;p.hd=d.i[5]|0;p.gr=d.i[6]|0;if(applyPeerInfo(p,{lv:d.i[0],cls:d.i[1],job:d.i[2],w:d.i[3]})){UI.renderParty();UI.renderPeers()}}
+  if(Array.isArray(d.i)){p.live=true;p.om=d.i[4]|0;p.hd=d.i[5]|0;p.gr=d.i[6]|0;{const tt=cosOk(d.i[7],'tt_'),au=cosOk(d.i[8],'au_');p.au=au;if(tt!==p.tt){p.tt=tt;if(p.label){p.label.el.textContent=peerLabel(p);p.label.el.style.color=tt?COSMETICS[tt].col:''}}}if(applyPeerInfo(p,{lv:d.i[0],cls:d.i[1],job:d.i[2],w:d.i[3]})){UI.renderParty();UI.renderPeers()}}
 }
 const FXCOL={warrior:0xbfe4ff,mage:0x5ee7ff,archer:0x6bffb0,rogue:0xd0b0ff,cleric:0xfff2a0,lancer:0xffd0c0,monk:0xffe0a0,gunner:0xffe27a,summoner:0x6bffd0,darknight:0xb08aff};
 function onFx(d){
@@ -338,7 +338,7 @@ function netUpdate(dt){
       const gl=myGolems();
       const up=myAir();   // airborne: keep sending (height changes while standing still), plus one packet after landing
       if(moved||up||NET.hadAir||(NET.hadGol&&!gl)||now-NET.lastPos>(DU.on||gl?200:2000)){NET.hadAir=!!up;NET.hadGol=!!gl;NET.lastPos=now;NET.lastX=P.x;NET.lastZ=P.z;NET.lastF=P.face;
-        netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood(),myGear()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz||flyFast)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
+        netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood(),myGear(),myCos('tt_'),myCos('au_')],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz||flyFast)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
     }
     if(now-NET.lastSnap>[120,334,500][ld]){NET.lastSnap=now;netFlushHits()}
     if(now-NET.lastSnapMob>220){NET.lastSnapMob=now;netSnapshot()}
@@ -346,11 +346,11 @@ function netUpdate(dt){
   for(const k in NET.peers){
     const p=NET.peers[k];if(!p.got||TW.on){if(p.model)p.model.g.visible=false;continue}
     if(!p.model){HID_WING=isWing(p.w||'')?p.w:'';try{p.model=makeHeroFor(lookCls(p.cls,p.job,p.w),p.job,CLS[p.cls].col)}finally{HID_WING=''}applyWeaponLook(p.model,p.w);entG.add(p.model.g)}
-    if(!p.label)p.label=makeLabel(peerLabel(p),'pl');
+    if(!p.label){p.label=makeLabel(peerLabel(p),'pl');if(p.tt)p.label.el.style.color=COSMETICS[p.tt].col}
     const ld2=netLoad(),kk=1-Math.exp(-dt*(p.fast?16:[10,6,4.5][ld2])),ex=Math.min(p.fast?.3:[.2,.45,.7][ld2],(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
     const show=duelShows(k)&&!(p.du&&p.du.hid);   // a stealthed opponent really disappears
     p.model.g.visible=!p.dead&&show;p.model.g.position.set(p.x,0,p.z);p.model.g.rotation.y=p.f;
-    omniApply(p.model,p.om);hoodApply(p.model,p.hd);gearApply(p.model,p.gr);
+    omniApply(p.model,p.om);hoodApply(p.model,p.hd);gearApply(p.model,p.gr);cosApply(p.model,p.au);
     const fly=peerAir(p,dt);
     if(p.atkT!=null){p.atkT+=dt/.4;if(p.atkT>=1)p.atkT=null}
     animHeroFor(p.model,p.anim,!fly&&Math.hypot(p.tx-p.x,p.tz-p.z)>.15?1:0,p.atkT!=null?p.atkT:-1,false,p.atkS||1);

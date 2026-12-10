@@ -12,19 +12,19 @@ function derive(){
   const wingBad=!!w&&isWing(w.base)&&!wingOk(hid,w.base),wingOn=!!w&&isWing(w.base)&&!wingBad,wa=w&&!wingBad?weaponAtk(w.base,w.enh)*wingFactor(hid,w):0,wt=w?WTMOD[wType(w.base)]:WTMOD[0];const en={};(w?w.ench:[]).forEach(e=>en[e.k]=e.l);
   const rf=weaponRuneFx(w);if(rf){for(const e in rf.en)en[e]=(en[e]||0)+rf.en[e];if(en.aspd>10)en.aspd=10}
   const burnLv=(m.burn||0)+(en.burn||0);
-  const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hlvOf(pf),hx=hlvFx(hl);
+  const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hlvOf(pf),hx=hlvFx(hl),gf=gearGrowFx(pf.items);
   S={
     cls:pf.cls,job:curJob(pf),hidden:hid,atkCls:hid&&w?styleCls(w.base):pf.cls,level:L,
-    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)),
-    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0)),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
-    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+hx.aps),
+    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)*(1+gf.hp)),
+    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+gf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0)),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
+    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+gf.aps)*(1+hx.aps),
     spd:c.spd*(m.spd||1)*(1+ab.spd)*(1+sf.spd),
-    crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+hx.crit),critDmg:1.6+sf.critDmg,
-    armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04)*(1-sf.armor),
-    grace:(m.grace||0)+(wingOn&&wCls(w.base)==='wing'?.01:0),vamp:(m.vamp||0)+sf.vamp+(wingOn?.1:0)+ab.vamp+(en.vamp||0)*.03+(pf.cls==='rogue'&&!hid?ROGUE_VAMP:0),burnLv,
+    crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+gf.crit+hx.crit),critDmg:1.6+sf.critDmg+gf.critDmg,
+    armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04)*(1-sf.armor)*(1-gf.armor),
+    grace:(m.grace||0)+(wingOn&&wCls(w.base)==='wing'?.01:0),vamp:(m.vamp||0)+sf.vamp+gf.vamp+(wingOn?.1:0)+ab.vamp+(en.vamp||0)*.03+(pf.cls==='rogue'&&!hid?ROGUE_VAMP:0),burnLv,
     chainP:Math.min(.6,(m.chain||0)*.10+(en.chain||0)*.12),explP:(en.explode||0)*.10,
     pierce:(m.pierce||0)+(en.pierce||0),rangeMul:1+(en.pierce||0)*.1,
-    regen:(m.regen||0)+sf.regen+(rf?rf.rg:0),runeAura:!!(rf&&rf.aura),berserk:!!m.berserk,weapon:w||null,en,def:ab.def,setCnt:ab.cnt
+    regen:(m.regen||0)+sf.regen+gf.regen+(rf?rf.rg:0),runeAura:!!(rf&&rf.aura),berserk:!!m.berserk,weapon:w||null,en,def:ab.def,setCnt:ab.cnt
   };
   if(TEST.on&&TEST.hp)S.maxHp=TEST.hp;
   return S;
@@ -135,7 +135,7 @@ function updatePlayerModel(dt){
   if(PM.wau){const g=PM.wau.g,b=PM.body;g.rotation.x=air>0?b.rotation.x:0;g.position.y=air>0||PM.hid?b.position.y:0;g.position.z=air>0?b.position.z:0}
   if(PM.hid&&PM.g.visible&&Math.random()<dt*(balOn()?7:11))emit(P.x+rnd(-.7,.7),PM.g.position.y+rnd(.2,1.2),P.z+rnd(-.7,.7),0,rnd(-.8,-.2),0,rnd(.5,1),parseInt(HIDDEN[PM.hid].col.slice(1),16),0);
   PM.auraT=(PM.auraT||0)-dt;
-  if(PM.auraT<=0){PM.auraT=.6;const w=SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);PM.enh=w?(w.enh||0):0;omniApply(PM,myOmni());hoodApply(PM,myHood());gearApply(PM,myGear())}
+  if(PM.auraT<=0){PM.auraT=.6;const w=SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);PM.enh=w?(w.enh||0):0;omniApply(PM,myOmni());hoodApply(PM,myHood());gearApply(PM,myGear());cosApply(PM,myCos('au_'))}
   if(PM.omni&&PM.omni.kind===2&&PM.g.visible&&Math.random()<dt*(balOn()?2:7)){const s=Math.random()<.5?-1:1,r=rnd(.5,2.2);emit(P.x+Math.cos(PM.g.rotation.y)*s*r,PM.g.position.y+rnd(1.2,2.6),P.z-Math.sin(PM.g.rotation.y)*s*r,0,rnd(-.5,.2),0,rnd(.5,.9),Math.random()<.5?0xffffff:0xffe08a,0)}
   if(PM.omni&&PM.omni.kind===1&&PM.g.visible&&Math.random()<dt*(balOn()?3:9)){const i=rnd(0,9)|0,a=PM.animT*.9+i*TAU/9;emit(P.x+Math.cos(a)*2.05,PM.g.position.y+1.1,P.z+Math.sin(a)*2.05,0,rnd(.3,.9),0,rnd(.4,.7),parseInt(OMNI_COL[i].slice(1),16),0)}
   if(PM.enh>=7&&!PM.hid&&PM.g.visible&&Math.random()<dt*(PM.enh>=15?46:PM.enh>=11?26:12)){
@@ -317,7 +317,7 @@ function healP(n){
 }
 function hurtPlayer(dmg,sx,sz,pure){   /* pure: ignores armor (meteor); buffs, shields and guard skills still apply */
   if(!P||P.dead||P.iframes>0||inTown(P.x,P.z))return false;
-  dmg=Math.max(1,Math.round((pure?dmg:Math.max(dmg*(1-S.armor),S.hidden?0:dgHitFloor(dmg)))*(pure&&S.hidden?HID_PURE:1)*(P.pot.def>0?.7:1)*(P.hb?(hbOn('ar')?.72:hbOn('my')?.85:1):1)*(qAloft()?.75:1)*(P.qGuard>0?.4:1)*(P.golemGuard>0?.7:1)*(P.hGuard>0?.4:1)*(P.dkGuard>0?.6:1)));
+  dmg=Math.max(1,Math.round((pure?dmg:Math.max(dmg*(1-S.armor),S.hidden?0:Math.max(dgHitFloor(dmg),isleHitFloor(dmg))))*(pure&&S.hidden?HID_PURE:1)*(P.pot.def>0?.7:1)*(P.hb?(hbOn('ar')?.72:hbOn('my')?.85:1):1)*(qAloft()?.75:1)*(P.qGuard>0?.4:1)*(P.golemGuard>0?.7:1)*(P.hGuard>0?.4:1)*(P.dkGuard>0?.6:1)));
   if(P.shield>0){const ab=Math.min(P.shield,dmg);P.shield-=ab;dmg-=ab;burst(P.x,1.4,P.z,8,0x9fd0ff,5,.3,2)}
   P.iframes=S.hidden?.8:.5;P.lastHurt=G.t;
   if(P.recall>0)cancelRecall('피격으로 마을 귀환이 취소되었습니다');

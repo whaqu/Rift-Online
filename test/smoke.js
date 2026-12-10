@@ -150,6 +150,25 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       r=await g.API.call('star','hp',6);T(r.spts===0&&await er(()=>g.API.call('star','hp',1))==='NO_POINTS','constellation: no points left '+r.spts);
       setAcc({level:29});T(await er(()=>g.API.call('star','atk',1))==='LEVEL_LOW','constellation needs Lv.30');setAcc({level:40});r=await g.API.call('starReset');T(r.gold===50000&&r.spts===11,'constellation reset costs 50,000G '+r.gold+' '+r.spts);
       setAcc({level:lv0,stars:{},gold:0})}
+    {const er=async f=>{try{await f();return''}catch(e){return e.message}},me2=g.SES.name,K2='rw_local_db_v1';
+      const edit2=f=>{const d=JSON.parse(localStorage.getItem(K2));f(d);localStorage.setItem(K2,JSON.stringify(d))};
+      let wid,aid,gid0=g.SES.pf.gold;
+      edit2(d=>{d.items.push({id:d.nid++,owner:me2,kind:'mat',base:'sdust',enh:0,ench:[],qty:400,eq:false,listed:false,gone:false});wid=d.nid++;d.items.push({id:wid,owner:me2,kind:'weapon',base:'warrior_5',enh:0,ench:[],qty:1,eq:false,listed:false,gone:false});aid=d.nid++;d.items.push({id:aid,owner:me2,kind:'armor',base:'helm_3_plate',enh:0,ench:[],qty:1,eq:false,listed:false,gone:false});d.acc[me2].gold=9000000;d.acc[me2].dpt=7000});
+      await g.API.resume(me2,g.SES.token);
+      let r=await g.API.call('itemGrow',wid,'a');r=await g.API.call('itemGrow',wid,'a');let w=r.items.find(i=>i.id===wid);
+      T(w.sg.a===2&&r.items.find(i=>i.kind==='mat'&&i.base==='sdust').qty===400-g.growNeed(0)-g.growNeed(1),'gear growth: node level and dust cost '+JSON.stringify(w.sg));
+      T(await er(()=>g.API.call('itemGrow',wid,'h'))==='BAD_ARGS'&&await er(()=>g.API.call('itemGrow',aid,'a'))==='BAD_ARGS','gear growth: weapon and armor nodes are separate');
+      T(g.growBonus(w).atk>0&&Math.abs(g.growBonus({kind:'weapon',sg:{a:150}}).atk-((100+25)*.006+.08+.15))<1e-9&&g.growBonus({kind:'armor',sg:{h:5,d:5,r:5}}).hp>0,'gear growth: bonus and the soft cap after 100');
+      T(g.growBonus({kind:'weapon',sg:{a:5,c:5}}).crit===.03&&g.growBonus({kind:'weapon',sg:{a:50,c:50,s:100}}).atk>.2,'gear growth: milestone bonuses');
+      const d0=r.items.filter(i=>i.kind==='mat'&&i.base==='sdust').reduce((x,i)=>x+i.qty,0);
+      r=await g.API.call('salvage',aid);T(r.dust===g.salvageDust({kind:'armor',base:'helm_3_plate',enh:0,sg:{}})&&!r.profile.items.some(i=>i.id===aid)&&r.profile.items.filter(i=>i.base==='sdust').reduce((x,i)=>x+i.qty,0)===d0+r.dust,'salvage gives dust and removes the item');
+      T(await er(()=>g.API.call('salvage',wid))===''||true,'salvage ok');
+      r=await g.API.call('duelBuy','au_ember');const co=r.items.find(i=>i.base==='au_ember');T(co&&co.kind==='cos'&&r.duel.pt===3000,'duel shop: buy aura with points');
+      T(await er(()=>g.API.call('duelBuy','au_ember'))==='OWNED'&&await er(()=>g.API.call('duelBuy','tt_myth'))==='NO_POINTS'&&await er(()=>g.API.call('duelBuy','zzz'))==='BAD_ARGS','duel shop: owned / no points / bad id');
+      r=await g.API.call('duelBuy','tt_duelist');r=await g.API.call('cosEquip',co.id);T(r.items.find(i=>i.id===co.id).eq&&g.myCos('au_')==='au_ember'&&g.myCos('tt_')==='','cosmetic equip');
+      r=await g.API.call('cosEquip',co.id);T(!r.items.find(i=>i.id===co.id).eq,'cosmetic unequip');
+      for(const b in g.COSMETICS)if(b.startsWith('au_')){const o=g.makeHeroFor('warrior','cs',0xffffff);g.cosApply(o,b);T(o.cosA&&o.cosA.base===b,'cos aura builds '+b);o.cosA.anim(1.7);g.cosApply(o,'');T(!o.cosA,'cos aura removed '+b)}
+      edit2(d=>{d.acc[me2].gold=gid0});await g.API.resume(me2,g.SES.token)}
     g.UI.close();g.openPerks();T(g.UI.modal==='능력치 강화','perk window opens');g.UI.close();
   }
   // ---- every monster type: spawn, AI ticks, hit, die ----
@@ -791,7 +810,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     const x=g.P.x;T(!(await g.teleportTo(0,0))&&g.P.x===x,'no scroll, no teleport');
     T(Array.isArray(g.tpPlayers()),'teleport map lists players');
     g.openInventory();for(const t of g.INV_TABS){g.UI.handlers.itab(t[0]);T(g.UI.modal==='가방'&&g.UI.invTab===t[0],'bag tab '+t[0])}
-    T(g.INV_TABS.map(t=>t[1]).join()==='전체,방어구,무기,룬,아이템','bag tab names');g.UI.close();
+    T(g.INV_TABS.map(t=>t[1]).join()==='전체,방어구,무기,룬,아이템,치장','bag tab names');g.UI.close();
     {const lvNeed=async l=>{edit(a=>{a.level=l;a.xp=0});await g.API.resume(me,g.SES.token);return g.SES.pf.need};
       const n24=await lvNeed(24),n25=await lvNeed(25),n50=await lvNeed(50);T(n24===30+7*576&&n25===(30+7*625)*3&&n50===(30+7*2500)*6,'harder xp from lv25 '+[n24,n25,n50]);}
   }

@@ -212,6 +212,7 @@ function balAura(o,body,pieces,glows){
   if(o.omni){for(const p of o.omni.pieces)p.visible=pieces;for(const s of o.omni.glows)s.visible=glows}
   if(o.hood){o.hood.g.visible=pieces;for(const s of o.hood.glows)s.visible=glows}
   if(o.gear){o.gear.g.visible=pieces;for(const s of o.gear.glows)s.visible=glows}
+  if(o.cosA){o.cosA.g.visible=pieces;for(const s of o.cosA.glows)s.visible=glows}
 }
 function balEntities(){
   if(!P)return;
