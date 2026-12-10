@@ -1900,7 +1900,7 @@ const WORLD_R=648;
 /* ---- 두 번째 섬 (b69): a separate island far to the west of the main world, in the same channel. Opens after clearing the rift tower (75 floors) ---- */
 const ISLE={x:-3200,z:-3600,a:300,b:480,T:{x:0,z:345},R:46,LIM:.965};
 const onIsle=x=>x<-1600;
-const ISLE_MOB_HP=20000000;   // 2섬 필드 몬스터 기본 체력(몬스터별 hpM/2 배)
+const ISLE_MOB_HP=200000000;   // 2섬 필드 몬스터 기본 체력(몬스터별 hpM/2 배) — b74: 10배 상향(2천만→2억)
 const ISLE_DG={coral:[-170,240],drake:[80,-350]};   // dungeon entrances, island-local
 /* coastline: an ellipse with a wavy edge (bays and capes). isleN < 1 is land */
 const isleEdge=th=>1+.09*Math.sin(3*th+1.3)+.06*Math.sin(5*th+.4)+.035*Math.sin(9*th+2.1)+.02*Math.sin(14*th);
