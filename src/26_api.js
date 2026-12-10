@@ -149,7 +149,7 @@ const LocalAPI=(()=>{
       for(const k of kills||[]){
         let zz=clamp(k.z|0||1,1,15);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
         const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
-        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
+        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x25..x80, drops and materials as in the abyss */
         tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm*im);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm*im);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials

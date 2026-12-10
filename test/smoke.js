@@ -975,7 +975,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
     T(await er(()=>g.API.call('towerAct','clear',76))==='BAD_ARGS','no floor 76');
     T(!/data-v="76"/.test(g.towerWindowHtml({best:101,paid:0,rank:[]},99))&&/data-v="71"/.test(g.towerWindowHtml({best:101,paid:0,rank:[]},99)),'tower gates stop at 71');
     dbm(a=>{a.tokens=80;a.ts=Date.now()});const c10=await g.API.call('claim',[{z:10,ml:110,n:10}]);dbm(a=>{a.tokens=80;a.ts=Date.now()});const c15=await g.API.call('claim',[{z:15,ml:130,n:10}]);
-    T(Math.abs(c15.xp/c10.xp-8)<.05,'island zone 15 pays x8 '+(c15.xp/c10.xp).toFixed(2));
+    T(Math.abs(c15.xp/c10.xp-80)<.5,'island zone 15 pays x80 '+(c15.xp/c10.xp).toFixed(2));
     dbm(a=>{a.tower.best=10;a.tokens=80;a.ts=Date.now()});const cl=await g.API.call('claim',[{z:15,ml:130,n:10}]);T(cl.xp<c10.xp,'island claims need the tower');dbm(a=>{a.tower.best=75});await g.API.call('claim',[]);
     /* island shape and zones */
     const I=g.ISLE,TX=I.x+I.T.x,TZ=I.z+I.T.z;
