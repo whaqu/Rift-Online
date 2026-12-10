@@ -297,7 +297,7 @@ const recipeOf=b=>RECIPES.find(r=>r.base===b);
 /* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 4500 (천사) / 8000 (대천사) */
 const isWing=b=>wCls(b)==='wing'||wCls(b)==='fwing',wingOk=(h,b)=>b&&wCls(b)==='fwing'?h==='fallen':h==='angel'||h==='arch';
 const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?8000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?8000:4500)/1500:1;
-const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base));
+const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base))||((it.kind==='weapon'||it.kind==='armor')&&wTier(it.base)>=12);
 const recipeCells=r=>{const o=[];for(const row of r.pattern)for(const ch of row)o.push(r.key[ch]||null);return o};
 const recipeNeed=r=>{const o={};for(const k of recipeCells(r))if(k)o[k]=(o[k]||0)+1;return o};
 /* shape of a grid without its empty border */

@@ -1431,6 +1431,7 @@ function animHeroFor(o,t,spd,atkP,dashing,sd){
   if(o.wau)o.wau.anim(t);
   if(o.omni)o.omni.anim(t,o.g.rotation.y,o.g.position.y);
   if(o.hood)o.hood.anim(t);
+  if(o.gear)o.gear.anim(t);
   if(o.orbs)o.orbs.forEach((r,i)=>{const a=t*1.8+i/3*TAU;r.position.set(Math.cos(a)*1.1,1.6+Math.sin(t*2+i)*.2,Math.sin(a)*1.1);r.rotation.y=t*3});
 }
 function makeNPC(kind){
@@ -1738,7 +1739,7 @@ const recipeOf=b=>RECIPES.find(r=>r.base===b);
 /* 대천사 축복의 날개: a hidden-class weapon for 천사 and 대천사 only. 1500 base; with the 대천사 축복의 룬 4500 (천사) / 8000 (대천사) */
 const isWing=b=>wCls(b)==='wing'||wCls(b)==='fwing',wingOk=(h,b)=>b&&wCls(b)==='fwing'?h==='fallen':h==='angel'||h==='arch';
 const wingFactor=(h,w)=>!(w&&isWing(w.base)&&wingOk(h,w.base))?1:wCls(w.base)==='fwing'?(String(w.rune||'').startsWith('fall:')?8000/1500:1):String(w.rune||'').startsWith('angel:')?(h==='arch'?8000:4500)/1500:1;
-const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base));
+const noShop=it=>(it.kind==='weapon'&&!!recipeOf(it.base))||(it.kind==='armor'&&/_4$/.test(it.base))||((it.kind==='weapon'||it.kind==='armor')&&wTier(it.base)>=12);
 const recipeCells=r=>{const o=[];for(const row of r.pattern)for(const ch of row)o.push(r.key[ch]||null);return o};
 const recipeNeed=r=>{const o={};for(const k of recipeCells(r))if(k)o[k]=(o[k]||0)+1;return o};
 /* shape of a grid without its empty border */
@@ -2283,6 +2284,10 @@ const LocalAPI=(()=>{
         give(n,'potion',pot,3);rw.push({t:'potion',base:pot,n:3});
         if(rnd01()<.15+(rk===2?.1:0)){const er=rnd01()<.4?zr:els[Math.floor(rnd01()*2)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
       }
+      /* island unique gear (same as rw_dungeon_end): coral -> tier 12, drake -> tier 13, rank 1, 5% */
+      if(rk===1&&(dg==='coral'||dg==='drake')&&rnd01()<.05){const xn=dg==='coral'?12:13;
+        if(rnd01()<.5){const pb=a.cls+'_'+xn;give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
+        else{const pb=ASLOTS[Math.floor(rnd01()*4)]+'_'+xn+'_'+ASET_KEYS[Math.floor(rnd01()*3)];give(n,'armor',pb,1);rw.push({t:'armor',base:pb})}}
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
       if(a.level>=XP_BOOST.minLv&&(a.hlv||0)<HLV_MAX&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
@@ -2488,7 +2493,7 @@ const LocalAPI=(()=>{
     },
     gmWeapon(n,t,base,enh,ench){
       rd();const a=auth(n,t);if(n!==LOCAL_GM)E('NOT_ADMIN');const k=ench||[];
-      if(!(new RegExp('^('+CLASSES.join('|')+')_([1-9]|10)(_[12])?$').test(base)||RECIPES.some(r=>r.base===base&&!isArmorBase(base)))||!(enh>=0&&enh<=20)||k.length>3||new Set(k).size!==k.length||!k.every(x=>ENCH[x]))E('BAD_ARGS');
+      if(!(new RegExp('^('+CLASSES.join('|')+')_([1-9]|1[0-3])(_[12])?$').test(base)||RECIPES.some(r=>r.base===base&&!isArmorBase(base)))||!(enh>=0&&enh<=20)||k.length>3||new Set(k).size!==k.length||!k.every(x=>ENCH[x]))E('BAD_ARGS');
       const mine=wCan(base,a.cls);if(mine)db.items.forEach(i=>{if(i.owner===n&&i.kind==='weapon')i.eq=false});
       const it=give(n,'weapon',base,1);it.enh=enh;it.ench=k.map(x=>({k:x,l:3}));it.eq=mine;wr();return pf(a);
     },
@@ -2571,8 +2576,8 @@ const API={
 };
 
 /* ---------------- weapon looks: shape by class x kind (3), material/glow/size by tier (1-8) ---------------- */
-const WACC=[0x9aa0aa,0xc0c8d4,0x8fb8ff,0x6ad0ff,0x6affd0,0xff9a5a,0xffe27a,0xff7ae8,0x8affef,0xff3a6a];
-const WBLD=[0x8a8f98,0xaab0bc,0xd8dee8,0xc4e4ff,0xc4fff0,0xffdcc8,0xfff2b8,0xffd4f6,0xd4fffa,0x4a1830];
+const WACC=[0x9aa0aa,0xc0c8d4,0x8fb8ff,0x6ad0ff,0x6affd0,0xff9a5a,0xffe27a,0xff7ae8,0x8affef,0xff3a6a,0xff4fd8,0x2affd8,0xff6a2a];   // 11 = 만물, 12 = 해왕, 13 = 용왕
+const WBLD=[0x8a8f98,0xaab0bc,0xd8dee8,0xc4e4ff,0xc4fff0,0xffdcc8,0xfff2b8,0xffd4f6,0xd4fffa,0x4a1830,0xf4f0ff,0xcffff4,0x3a1208];
 function wmats(t){
   const c=WACC[t-1],em=t>=4;
   return{t,c,
@@ -2588,7 +2593,7 @@ function wmats(t){
 const wclear=g=>{while(g.children.length)g.remove(g.children[0])};
 /* orbiting runes / sparks circling the weapon (animated in animHeroFor via o.wfx); none below tier 3 */
 let WCUR=null;
-const WFXN=[0,0,2,3,4,5,6,8,10];
+const WFXN=[0,0,2,3,4,5,6,8,10,0,0,12,14];
 function wglow(k,m,x,y,z,s){
   const n=WFXN[m.t-1];if(!n||!WCUR)return null;
   s=s||1.4;const list=[];
@@ -2742,7 +2747,7 @@ const WLOOK={
 };
 
 /* body aura for the top weapon grades: 7 storm (lightning), 8 eternity (gyro rings + clock), 9 celestial (halo + wings) */
-const AUKIND={7:'storm',8:'eternity',9:'celestial',10:'abyss',11:'omni'};
+const AUKIND={7:'storm',8:'eternity',9:'celestial',10:'abyss',11:'omni',12:'tide',13:'inferno'};
 const AUMAT={};
 const aumat=(c,op)=>AUMAT[c+'_'+op]||(AUMAT[c+'_'+op]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
 let WINDTEX=null;
@@ -2871,7 +2876,7 @@ function auraApply(o,t,form){
   const kind=form==='chroma'?'dark':AUKIND[t]||null;form=kind==='omni'?form:null;
   if(o.wau&&o.wau.kind===kind&&o.wau.form===form)return;
   if(o.wau){o.g.remove(o.wau.g);o.wau=null}
-  if(kind&&o.g){o.wau=auraBuild(kind,form);o.g.add(o.wau.g)}
+  if(kind&&o.g){o.wau=kind==='tide'||kind==='inferno'?isleAuraBuild(kind):auraBuild(kind,form);o.g.add(o.wau.g)}
 }
 
 /* 만물의 룬 aura: nine elemental fragments (low-poly 3D, one per region) ride a ring of light streams over a golden rune circle. No flat icons. */
@@ -3160,7 +3165,7 @@ function wOmniLook(o,b){
 function applyWeaponLook0(o,base){
   if(!o||!o.weapon||!o.cls||o.hid)return;   // hidden classes carry no weapon
   const fn=WLOOK[o.cls];if(!fn)return;
-  let b=typeof base==='string'&&/^[a-z]+_([1-9]|1[01])(_\d+)?$/.test(base)&&wCan(base,o.cls)?base:o.cls+'_1';
+  let b=typeof base==='string'&&/^[a-z]+_([1-9]|1[0-3])(_\d+)?$/.test(base)&&wCan(base,o.cls)?base:o.cls+'_1';
   const ty=wType(b),t=wTier(b);
   wclear(o.weapon);if(o.weapon2){wclear(o.weapon2);o.weapon2.visible=false}
   if(o.shield)o.shield.visible=true;
@@ -4034,6 +4039,7 @@ function balAura(o,body,pieces,glows){
   if(o.wau)o.wau.g.visible=body;
   if(o.omni){for(const p of o.omni.pieces)p.visible=pieces;for(const s of o.omni.glows)s.visible=glows}
   if(o.hood){o.hood.g.visible=pieces;for(const s of o.hood.glows)s.visible=glows}
+  if(o.gear){o.gear.g.visible=pieces;for(const s of o.gear.glows)s.visible=glows}
 }
 function balEntities(){
   if(!P)return;
@@ -4196,7 +4202,7 @@ function updatePlayerModel(dt){
   if(PM.wau){const g=PM.wau.g,b=PM.body;g.rotation.x=air>0?b.rotation.x:0;g.position.y=air>0||PM.hid?b.position.y:0;g.position.z=air>0?b.position.z:0}
   if(PM.hid&&PM.g.visible&&Math.random()<dt*(balOn()?7:11))emit(P.x+rnd(-.7,.7),PM.g.position.y+rnd(.2,1.2),P.z+rnd(-.7,.7),0,rnd(-.8,-.2),0,rnd(.5,1),parseInt(HIDDEN[PM.hid].col.slice(1),16),0);
   PM.auraT=(PM.auraT||0)-dt;
-  if(PM.auraT<=0){PM.auraT=.6;const w=SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);PM.enh=w?(w.enh||0):0;omniApply(PM,myOmni());hoodApply(PM,myHood())}
+  if(PM.auraT<=0){PM.auraT=.6;const w=SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);PM.enh=w?(w.enh||0):0;omniApply(PM,myOmni());hoodApply(PM,myHood());gearApply(PM,myGear())}
   if(PM.omni&&PM.omni.kind===2&&PM.g.visible&&Math.random()<dt*(balOn()?2:7)){const s=Math.random()<.5?-1:1,r=rnd(.5,2.2);emit(P.x+Math.cos(PM.g.rotation.y)*s*r,PM.g.position.y+rnd(1.2,2.6),P.z-Math.sin(PM.g.rotation.y)*s*r,0,rnd(-.5,.2),0,rnd(.5,.9),Math.random()<.5?0xffffff:0xffe08a,0)}
   if(PM.omni&&PM.omni.kind===1&&PM.g.visible&&Math.random()<dt*(balOn()?3:9)){const i=rnd(0,9)|0,a=PM.animT*.9+i*TAU/9;emit(P.x+Math.cos(a)*2.05,PM.g.position.y+1.1,P.z+Math.sin(a)*2.05,0,rnd(.3,.9),0,rnd(.4,.7),parseInt(OMNI_COL[i].slice(1),16),0)}
   if(PM.enh>=7&&!PM.hid&&PM.g.visible&&Math.random()<dt*(PM.enh>=15?46:PM.enh>=11?26:12)){
@@ -7112,6 +7118,7 @@ function dgRwText(r){
   if(r.t==='xp')return '경험치 +'+fmtN(r.n);
   if(r.t==='hidden')return '히든 · '+(POTIONS[r.base]?POTIONS[r.base].name:r.base);
   if(r.t==='weapon')return '무기 · '+wName(r.base);
+  if(r.t==='armor')return '방어구 · '+wName(r.base);
   if(r.t==='potion')return (POTIONS[r.base]?POTIONS[r.base].name:r.base)+' x'+r.n;
   if(r.t==='rune')return (RUNES[r.base]?RUNES[r.base].name:r.base)+(r.base==='all'?'':' '+(RUNE_G[r.g]||''))+' x'+r.n;
   if(r.t==='mat')return (MATS[r.base]?MATS[r.base].name:r.base)+' x'+r.n;
@@ -7123,6 +7130,7 @@ function dgRwCard(r){
   else if(r.t==='xp'){col='#7dffa8';ico=ic('star',col,26);nm='+'+fmtN(r.n)+' XP';sub='경험치'}
   else if(r.t==='hidden'){const p=POTIONS[r.base]||{};col=p.col||'#ffd24a';ico=ic('star',col,26);nm=p.name||r.base;sub='히든 전직서'}
   else if(r.t==='weapon'){col=gcol(r.base);ico=ic(WICON[wCls(r.base)],col,26);nm=wName(r.base);sub='무기'}
+  else if(r.t==='armor'){col=gcol(r.base);ico=ic('star',col,26);nm=wName(r.base);sub='방어구'}
   else if(r.t==='potion'){const p=POTIONS[r.base]||{};col=p.col||'#ff5a6a';ico=ic('potion',col,26);nm=(p.name||r.base)+' x'+r.n;sub='물약'}
   else if(r.t==='rune'){const q=RUNES[r.base]||{};col=q.col||'#fff';ico=ic('gem',col,26);nm=(q.name||r.base)+(r.base==='all'?'':' '+(RUNE_G[r.g]||''))+' x'+r.n;sub='룬'}
   else if(r.t==='mat'){const q=MATS[r.base]||{};col=q.col||'#fff';ico=ic(q.icon||'leaf',col,26);nm=(q.name||r.base)+' x'+r.n;sub='재료'}
@@ -9593,7 +9601,7 @@ function onPos(d){
    p.tx=nx;p.tz=nz;p.pt=now}
   {const du=Array.isArray(d.du)&&typeof d.du[0]==='string'&&typeof d.du[1]==='string'?{id:d.du[0].slice(0,40),vs:d.du[1],hid:!!d.du[2]}:null,ch=(p.du&&p.du.id)!==(du&&du.id);p.du=du;if(ch)UI.renderParty()}p.gl=golemData(d.gl);p.air=airData(d.a);p.tf=f;p.moving=!!d.m;p.hp=+d.h||0;p.dead=!!d.d;
   if(!p.got){p.got=true;p.x=p.tx;p.z=p.tz;p.f=p.tf}
-  if(Array.isArray(d.i)){p.live=true;p.om=d.i[4]|0;p.hd=d.i[5]|0;if(applyPeerInfo(p,{lv:d.i[0],cls:d.i[1],job:d.i[2],w:d.i[3]})){UI.renderParty();UI.renderPeers()}}
+  if(Array.isArray(d.i)){p.live=true;p.om=d.i[4]|0;p.hd=d.i[5]|0;p.gr=d.i[6]|0;if(applyPeerInfo(p,{lv:d.i[0],cls:d.i[1],job:d.i[2],w:d.i[3]})){UI.renderParty();UI.renderPeers()}}
 }
 const FXCOL={warrior:0xbfe4ff,mage:0x5ee7ff,archer:0x6bffb0,rogue:0xd0b0ff,cleric:0xfff2a0,lancer:0xffd0c0,monk:0xffe0a0,gunner:0xffe27a,summoner:0x6bffd0,darknight:0xb08aff};
 function onFx(d){
@@ -9707,7 +9715,7 @@ function netUpdate(dt){
       const gl=myGolems();
       const up=myAir();   // airborne: keep sending (height changes while standing still), plus one packet after landing
       if(moved||up||NET.hadAir||(NET.hadGol&&!gl)||now-NET.lastPos>(DU.on||gl?200:2000)){NET.hadAir=!!up;NET.hadGol=!!gl;NET.lastPos=now;NET.lastX=P.x;NET.lastZ=P.z;NET.lastF=P.face;
-        netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz||flyFast)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
+        netSend('p',{n:SES.name,i:[SES.pf.level,SES.pf.cls,curJob(),myWeaponBase(),myOmni(),myHood(),myGear()],x:+(P.x+(TW.on?1400:0)).toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),m:(P.ix||P.iz||flyFast)?1:0,h:Math.round(P.hp/S.maxHp*100),d:P.dead?1:0,du:DU.on&&DU.role==='fight'?[DU.id,DU.opp,P.stealth>0||P.hidden?1:0]:0,gl:gl||0,a:up||0})}
     }
     if(now-NET.lastSnap>[120,334,500][ld]){NET.lastSnap=now;netFlushHits()}
     if(now-NET.lastSnapMob>220){NET.lastSnapMob=now;netSnapshot()}
@@ -9719,7 +9727,7 @@ function netUpdate(dt){
     const ld2=netLoad(),kk=1-Math.exp(-dt*(p.fast?16:[10,6,4.5][ld2])),ex=Math.min(p.fast?.3:[.2,.45,.7][ld2],(performance.now()-(p.pt||0))/1000);p.x=lerp(p.x,p.tx+(p.vx||0)*ex,kk);p.z=lerp(p.z,p.tz+(p.vz||0)*ex,kk);p.f=lerpAng(p.f,p.tf,kk);p.anim+=dt;
     const show=duelShows(k)&&!(p.du&&p.du.hid);   // a stealthed opponent really disappears
     p.model.g.visible=!p.dead&&show;p.model.g.position.set(p.x,0,p.z);p.model.g.rotation.y=p.f;
-    omniApply(p.model,p.om);hoodApply(p.model,p.hd);
+    omniApply(p.model,p.om);hoodApply(p.model,p.hd);gearApply(p.model,p.gr);
     const fly=peerAir(p,dt);
     if(p.atkT!=null){p.atkT+=dt/.4;if(p.atkT>=1)p.atkT=null}
     animHeroFor(p.model,p.anim,!fly&&Math.hypot(p.tx-p.x,p.tz-p.z)>.15?1:0,p.atkT!=null?p.atkT:-1,false,p.atkS||1);
@@ -10816,6 +10824,118 @@ function isleVillage(c){
   }catch(e){console.error('isle scatter',e)}
 }
 
+/* ---------------- 2섬 던전 유니크 장비 (b76) ----------------
+   산호 해저 동굴(심해의 산호왕) 1등급 클리어 → 12등급 '해왕의' 장비, 용의 둥지(화염의 용왕) → 13등급 '용왕의' 장비.
+   무기는 전 직업(base '<직업>_12' / '<직업>_13'), 방어구는 4부위 x 3세트(base '<부위>_12_<세트>').
+   지급은 서버 rw_dungeon_end (1등급 클리어 5%). 상점 판매 불가. 무기에는 전용 오라(tide/inferno),
+   방어구는 2부위 이상 입으면 몸 주위에 세트 이펙트(4부위면 최대)가 보인다. */
+const GEAR_SER={
+  12:{pre:'해왕의',col:'#2affd8',atk:1200,am:2.4,d:'심해의 산호왕이 남긴 해왕의 유산입니다. 산호 해저 동굴 던전에서만 얻을 수 있습니다.'},
+  13:{pre:'용왕의',col:'#ff6a2a',atk:1600,am:3.2,d:'화염의 용왕이 남긴 용왕의 유산입니다. 용의 둥지 던전에서만 얻을 수 있습니다.'}
+};
+const GEAR_WN={
+  12:{warrior:'파도가르는 대검',mage:'조류의 지팡이',archer:'해류의 활',rogue:'심해의 단검',cleric:'진주의 홀',lancer:'삼지창',monk:'파도의 권갑',gunner:'심해포',summoner:'산호 지팡이',darknight:'해구의 대검'},
+  13:{warrior:'염룡검',mage:'화염의 지팡이',archer:'염룡궁',rogue:'화염의 단검',cleric:'불꽃의 홀',lancer:'용아창',monk:'화룡 권갑',gunner:'용포',summoner:'용혼 지팡이',darknight:'멸화의 대검'}
+};
+const GEAR_T=[12,13],isGearBase=b=>{const t=wTier(b);return t===12||t===13};
+for(const t of GEAR_T){
+  const s=GEAR_SER[t];
+  for(const c of CLASSES){const b=c+'_'+t;UNAMES[b]=s.pre+' '+GEAR_WN[t][c];UATK[b]=s.atk}
+  for(const sl of ASLOTS)for(const st of ASET_KEYS){
+    const b=sl+'_'+t+'_'+st,def=Math.round(ADEF[7]*ASLOT_W[sl]*ASETS[st].def*s.am);
+    UARMOR[b]={def,hp:Math.round(def*ASETS[st].hp*1.6),col:s.col,mat:ASETS[st].n,icon:sl,d:s.d};
+    UNAMES[b]=s.pre+' '+ANOUN[st][sl];
+  }
+}
+/* 어느 쪽 세트인지(0 없음, 12/13)와 입은 개수: 가장 많이 입은 쪽을 보여 준다 */
+function gearFxOf(items){
+  const n={12:0,13:0};for(const i of items)if(i.kind==='armor'&&i.eq){const t=wTier(i.base);if(n[t]!=null)n[t]++}
+  const t=n[13]>=n[12]?13:12,c=n[t];return c>=2?t*10+c:0;
+}
+const myGear=()=>SES.pf?gearFxOf(SES.pf.items):0;
+
+/* ---- weapon auras (shown behind the player while the weapon is held; same plumbing as auraBuild) ---- */
+function isleAuraBuild(kind){
+  const g=new THREE.Group(),add=(geo,mat,x,y,z,p)=>mesh(geo,mat,x,y,z,p||g,false);
+  const halo=(c,y,sz,op)=>{const s=glow(c,sz,op);s.position.set(0,y,0);g.add(s)};
+  let anim;
+  if(kind==='tide'){
+    /* 해왕: a teal tide seal on the ground, three wave rings rising off the body, shells circling and bubbles drifting up */
+    const teal=aumat(0x2affd8,.85),deep=aumat(0x0a8aaa,.8),foam=aumat(0xeafffb,.95);
+    const seal=new THREE.Group();seal.position.y=.09;g.add(seal);
+    for(const[r,w,m]of[[1.6,.05,teal],[1.25,.025,foam],[.85,.02,deep]])add(new THREE.TorusGeometry(r,w,4,48),m,0,0,0,seal).rotation.x=Math.PI/2;
+    const tooth=new THREE.ConeGeometry(.1,.42,4);
+    for(let i=0;i<10;i++){const a=i*TAU/10,s=add(tooth,i%2?teal:foam,Math.sin(a)*1.45,0,Math.cos(a)*1.45,seal);s.rotation.set(Math.PI/2,a,0,'YXZ');s.scale.z=.2}
+    const waves=[0,1,2].map(i=>{const m=add(new THREE.TorusGeometry(.95,.045,4,40),i%2?foam:teal,0,0,0);m.rotation.x=Math.PI/2;return m});
+    const shellG=new THREE.ConeGeometry(.14,.55,5),shells=[0,1,2,3,4,5,6].map(i=>add(shellG,i%2?foam:teal,0,0,0));
+    const bubG=new THREE.OctahedronGeometry(.085,0),bubs=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>add(bubG,i%3?foam:teal,0,0,0));
+    halo(0x18d8c0,1.2,4,.45);halo(0x0a4a8a,.4,3.6,.5);
+    anim=t=>{
+      seal.rotation.y=t*.55;
+      waves.forEach((w,i)=>{const k=(t*.45+i/3)%1;w.position.y=.15+k*2.7;const s=.75+k*.7;w.scale.set(s,s,1)});
+      shells.forEach((m,i)=>{const a=i*TAU/7+t*1.2;m.position.set(Math.cos(a)*1.3,1.2+Math.sin(t*2+i*1.4)*.3,Math.sin(a)*1.3);m.rotation.set(Math.PI,-a,.35)});
+      bubs.forEach((m,i)=>{const k=(t*.32+i/12)%1,a=i*2.4+t*.6,r=.5+.5*((i*5)%4)/4;m.position.set(Math.cos(a)*r,.1+k*2.9,Math.sin(a)*r);const s=Math.sin(k*Math.PI)+.1;m.scale.setScalar(s*1.1)});
+    };
+  }else{
+    /* 용왕: a molten seal, flame spikes ringing it, a pair of draconic wings of fire on the back, embers rising */
+    const fire=aumat(0xff6a1a,.9),gold=aumat(0xffc23a,.92),dark=aumat(0x3a0a06,.9),white=aumat(0xfff0c0,.95);
+    const seal=new THREE.Group();seal.position.y=.09;g.add(seal);
+    for(const[r,w,m]of[[1.6,.055,fire],[1.3,.025,gold],[.8,.02,dark]])add(new THREE.TorusGeometry(r,w,4,48),m,0,0,0,seal).rotation.x=Math.PI/2;
+    const spike=new THREE.ConeGeometry(.11,.6,4),flames=[];
+    for(let i=0;i<12;i++){const a=i*TAU/12,s=add(spike,i%2?fire:gold,Math.sin(a)*1.45,.28,Math.cos(a)*1.45,seal);flames.push(s)}
+    const feather=new THREE.ConeGeometry(.1,1,4),spine=new THREE.ConeGeometry(.026,.85,4);
+    const wings=[-1,1].map(sd=>{const w=new THREE.Group();w.position.set(sd*.22,1.75,-.45);g.add(w);
+      for(let i=0;i<6;i++){const a=1.05-i*.3,l=1.8-i*.16,x=sd*Math.cos(a),y=Math.sin(a);
+        const fe=add(feather,i%2?fire:gold,x*l/2,y*l/2,-i*.012,w);fe.scale.set(1.2,l,.2);fe.rotation.z=sd*(a-Math.PI/2);
+        const sp=add(spine,dark,x*l*.55,y*l*.55,.03-i*.012,w);sp.scale.set(1,l,.4);sp.rotation.z=fe.rotation.z}
+      return w});
+    const emG=new THREE.OctahedronGeometry(.09,0),embers=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>add(emG,i%4===0?white:i%2?gold:fire,0,0,0));
+    halo(0xff5a10,1.3,4.2,.5);halo(0x8a1a00,.4,3.6,.55);
+    anim=t=>{
+      seal.rotation.y=-t*.6;
+      flames.forEach((m,i)=>{m.scale.set(1,.7+.55*Math.abs(Math.sin(t*5+i*1.7)),1)});
+      wings.forEach((w,i)=>{const sd=i?1:-1;w.rotation.y=sd*(.28+Math.sin(t*2.2)*.2);w.rotation.z=sd*Math.sin(t*2.2-.6)*.07});
+      embers.forEach((m,i)=>{const k=(t*.38+i/14)%1,a=i*2.4-t*.8,r=.45+.6*((i*7)%5)/5;m.position.set(Math.cos(a)*r,.1+k*3,Math.sin(a)*r);const s=Math.sin(k*Math.PI)+.1;m.scale.set(s*.8,s*1.7,s*.8)});
+    };
+  }
+  anim(0);return{kind,form:null,g,anim};
+}
+
+/* ---- armor set effect: 2 pieces = light, 3 = fuller, 4 = full set (crest + big halo). code = tier*10+pieces (see gearFxOf) ---- */
+function gearBuild(code){
+  const t=Math.floor(code/10),n=code%10,tide=t===12,g=new THREE.Group(),glows=[];
+  const add=(geo,mat,x,y,z,p)=>mesh(geo,mat,x,y,z,p||g,false);
+  const c1=tide?aumat(0x2affd8,.8):aumat(0xff7a1a,.85),c2=tide?aumat(0xeafffb,.9):aumat(0xffd060,.92),c3=tide?aumat(0x0a8aaa,.75):aumat(0x8a1a00,.8);
+  const ring=add(new THREE.TorusGeometry(.95,.04,4,40),c1,0,.12,0);ring.rotation.x=Math.PI/2;
+  const ring2=add(new THREE.TorusGeometry(.62,.02,4,36),c2,0,.12,0);ring2.rotation.x=Math.PI/2;
+  const pg=tide?new THREE.SphereGeometry(.09,6,5):new THREE.OctahedronGeometry(.1,0),orbs=[];
+  for(let i=0;i<n*2;i++)orbs.push(add(pg,i%2?c2:c1,0,0,0));
+  const rise=[],rg=tide?new THREE.OctahedronGeometry(.07,0):new THREE.ConeGeometry(.07,.3,4);
+  for(let i=0;i<n*3;i++)rise.push(add(rg,i%3?c2:c3,0,0,0));
+  const hl=glow(tide?0x18d8c0:0xff5a10,2.6+n*.3,.22+n*.04);hl.position.y=1.1;g.add(hl);glows.push(hl);
+  let crest=null;
+  if(n>=4){
+    crest=new THREE.Group();crest.position.y=1.95;g.add(crest);
+    const cg=tide?new THREE.ConeGeometry(.09,.7,5):new THREE.ConeGeometry(.08,.8,4);
+    for(const sd of[-1,1])for(let i=0;i<3;i++){const m=add(cg,i===1?c2:c1,sd*(.42+i*.12),.1+i*.1,-.05,crest);m.rotation.z=-sd*(.7+i*.35)}
+    const h2=glow(tide?0x7affea:0xffa040,3.4,.3);h2.position.y=0;crest.add(h2);glows.push(h2);
+  }
+  const anim=tt=>{
+    ring.scale.setScalar(1+Math.sin(tt*2)*.06);ring.rotation.z=tt*.7;ring2.rotation.z=-tt*1.1;
+    orbs.forEach((m,i)=>{const a=i*TAU/orbs.length+tt*(tide?1.1:1.6),r=.95+Math.sin(tt*2+i)*.08;m.position.set(Math.cos(a)*r,.9+Math.sin(tt*2.2+i*1.3)*.5,Math.sin(a)*r)});
+    rise.forEach((m,i)=>{const k=(tt*.4+i/rise.length)%1,a=i*2.4+tt*.7,r=.5+.4*((i*3)%4)/4,s=Math.sin(k*Math.PI)+.1;m.position.set(Math.cos(a)*r,.1+k*2.5,Math.sin(a)*r);m.scale.setScalar(s)});
+    if(crest){crest.position.y=1.95+Math.sin(tt*2.4)*.05;crest.rotation.y=Math.sin(tt*1.2)*.25}
+  };
+  anim(0);return{g,anim,glows,code};
+}
+function gearApply(o,code){
+  const k=+code||0;
+  if(!o||!o.g)return;
+  if(k===(o.gear?o.gear.code:0))return;
+  if(o.gear){o.g.remove(o.gear.g);o.gear=null}
+  if(k){try{o.gear=gearBuild(k);o.g.add(o.gear.g)}catch(e){console.error('gear fx',e)}}
+}
+
 /* ---------------- main ---------------- */
 let loopOn=false;
 window.onKeyPress=(k,e)=>{
@@ -10950,7 +11070,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();if(mode==='down')return;showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={cam,isleReset,balCull,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={gearApply,UARMOR,UNAMES,cam,isleReset,balCull,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

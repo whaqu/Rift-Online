@@ -246,6 +246,10 @@ const LocalAPI=(()=>{
         give(n,'potion',pot,3);rw.push({t:'potion',base:pot,n:3});
         if(rnd01()<.15+(rk===2?.1:0)){const er=rnd01()<.4?zr:els[Math.floor(rnd01()*2)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
       }
+      /* island unique gear (same as rw_dungeon_end): coral -> tier 12, drake -> tier 13, rank 1, 5% */
+      if(rk===1&&(dg==='coral'||dg==='drake')&&rnd01()<.05){const xn=dg==='coral'?12:13;
+        if(rnd01()<.5){const pb=a.cls+'_'+xn;give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
+        else{const pb=ASLOTS[Math.floor(rnd01()*4)]+'_'+xn+'_'+ASET_KEYS[Math.floor(rnd01()*3)];give(n,'armor',pb,1);rw.push({t:'armor',base:pb})}}
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */
       const pd=db.pend&&db.pend[n];if(pd&&pd.dg===dg){for(const x of pd.items){const q=x.n||1;if(x.t==='gold'){a.gold+=q;rw.push({t:'gold',n:q})}else if(x.t==='weapon'){give(n,'weapon',x.base,1);rw.push({t:'weapon',base:x.base})}else if(x.t==='rune'){give(n,'rune',x.base,q,x.g||1);rw.push({t:'rune',base:x.base,g:x.g||1,n:q})}else{give(n,x.t==='mat'?'mat':'potion',x.base,q);rw.push({t:x.t,base:x.base,n:q})}}delete db.pend[n]}
       if(a.level>=XP_BOOST.minLv&&(a.hlv||0)<HLV_MAX&&n!==LOCAL_SEMI){const xn=dg===boostDg(today())?2:rnd01()<.3?1:0;if(xn>0){give(n,'potion','xq1',xn);rw.push({t:'potion',base:'xq1',n:xn})}}
@@ -451,7 +455,7 @@ const LocalAPI=(()=>{
     },
     gmWeapon(n,t,base,enh,ench){
       rd();const a=auth(n,t);if(n!==LOCAL_GM)E('NOT_ADMIN');const k=ench||[];
-      if(!(new RegExp('^('+CLASSES.join('|')+')_([1-9]|10)(_[12])?$').test(base)||RECIPES.some(r=>r.base===base&&!isArmorBase(base)))||!(enh>=0&&enh<=20)||k.length>3||new Set(k).size!==k.length||!k.every(x=>ENCH[x]))E('BAD_ARGS');
+      if(!(new RegExp('^('+CLASSES.join('|')+')_([1-9]|1[0-3])(_[12])?$').test(base)||RECIPES.some(r=>r.base===base&&!isArmorBase(base)))||!(enh>=0&&enh<=20)||k.length>3||new Set(k).size!==k.length||!k.every(x=>ENCH[x]))E('BAD_ARGS');
       const mine=wCan(base,a.cls);if(mine)db.items.forEach(i=>{if(i.owner===n&&i.kind==='weapon')i.eq=false});
       const it=give(n,'weapon',base,1);it.enh=enh;it.ench=k.map(x=>({k:x,l:3}));it.eq=mine;wr();return pf(a);
     },

@@ -508,6 +508,7 @@ function animHeroFor(o,t,spd,atkP,dashing,sd){
   if(o.wau)o.wau.anim(t);
   if(o.omni)o.omni.anim(t,o.g.rotation.y,o.g.position.y);
   if(o.hood)o.hood.anim(t);
+  if(o.gear)o.gear.anim(t);
   if(o.orbs)o.orbs.forEach((r,i)=>{const a=t*1.8+i/3*TAU;r.position.set(Math.cos(a)*1.1,1.6+Math.sin(t*2+i)*.2,Math.sin(a)*1.1);r.rotation.y=t*3});
 }
 function makeNPC(kind){

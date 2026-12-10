@@ -1,6 +1,6 @@
 /* ---------------- weapon looks: shape by class x kind (3), material/glow/size by tier (1-8) ---------------- */
-const WACC=[0x9aa0aa,0xc0c8d4,0x8fb8ff,0x6ad0ff,0x6affd0,0xff9a5a,0xffe27a,0xff7ae8,0x8affef,0xff3a6a];
-const WBLD=[0x8a8f98,0xaab0bc,0xd8dee8,0xc4e4ff,0xc4fff0,0xffdcc8,0xfff2b8,0xffd4f6,0xd4fffa,0x4a1830];
+const WACC=[0x9aa0aa,0xc0c8d4,0x8fb8ff,0x6ad0ff,0x6affd0,0xff9a5a,0xffe27a,0xff7ae8,0x8affef,0xff3a6a,0xff4fd8,0x2affd8,0xff6a2a];   // 11 = 만물, 12 = 해왕, 13 = 용왕
+const WBLD=[0x8a8f98,0xaab0bc,0xd8dee8,0xc4e4ff,0xc4fff0,0xffdcc8,0xfff2b8,0xffd4f6,0xd4fffa,0x4a1830,0xf4f0ff,0xcffff4,0x3a1208];
 function wmats(t){
   const c=WACC[t-1],em=t>=4;
   return{t,c,
@@ -16,7 +16,7 @@ function wmats(t){
 const wclear=g=>{while(g.children.length)g.remove(g.children[0])};
 /* orbiting runes / sparks circling the weapon (animated in animHeroFor via o.wfx); none below tier 3 */
 let WCUR=null;
-const WFXN=[0,0,2,3,4,5,6,8,10];
+const WFXN=[0,0,2,3,4,5,6,8,10,0,0,12,14];
 function wglow(k,m,x,y,z,s){
   const n=WFXN[m.t-1];if(!n||!WCUR)return null;
   s=s||1.4;const list=[];
@@ -170,7 +170,7 @@ const WLOOK={
 };
 
 /* body aura for the top weapon grades: 7 storm (lightning), 8 eternity (gyro rings + clock), 9 celestial (halo + wings) */
-const AUKIND={7:'storm',8:'eternity',9:'celestial',10:'abyss',11:'omni'};
+const AUKIND={7:'storm',8:'eternity',9:'celestial',10:'abyss',11:'omni',12:'tide',13:'inferno'};
 const AUMAT={};
 const aumat=(c,op)=>AUMAT[c+'_'+op]||(AUMAT[c+'_'+op]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
 let WINDTEX=null;
@@ -299,7 +299,7 @@ function auraApply(o,t,form){
   const kind=form==='chroma'?'dark':AUKIND[t]||null;form=kind==='omni'?form:null;
   if(o.wau&&o.wau.kind===kind&&o.wau.form===form)return;
   if(o.wau){o.g.remove(o.wau.g);o.wau=null}
-  if(kind&&o.g){o.wau=auraBuild(kind,form);o.g.add(o.wau.g)}
+  if(kind&&o.g){o.wau=kind==='tide'||kind==='inferno'?isleAuraBuild(kind):auraBuild(kind,form);o.g.add(o.wau.g)}
 }
 
 /* 만물의 룬 aura: nine elemental fragments (low-poly 3D, one per region) ride a ring of light streams over a golden rune circle. No flat icons. */
@@ -588,7 +588,7 @@ function wOmniLook(o,b){
 function applyWeaponLook0(o,base){
   if(!o||!o.weapon||!o.cls||o.hid)return;   // hidden classes carry no weapon
   const fn=WLOOK[o.cls];if(!fn)return;
-  let b=typeof base==='string'&&/^[a-z]+_([1-9]|1[01])(_\d+)?$/.test(base)&&wCan(base,o.cls)?base:o.cls+'_1';
+  let b=typeof base==='string'&&/^[a-z]+_([1-9]|1[0-3])(_\d+)?$/.test(base)&&wCan(base,o.cls)?base:o.cls+'_1';
   const ty=wType(b),t=wTier(b);
   wclear(o.weapon);if(o.weapon2){wclear(o.weapon2);o.weapon2.visible=false}
   if(o.shield)o.shield.visible=true;

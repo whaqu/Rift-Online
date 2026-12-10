@@ -317,6 +317,9 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       await g.API.call('craft','angel_rune');
       const a=g.SES.pf.items.find(i=>i.kind==='rune'&&i.base==='angel'),w=g.SES.pf.items.find(i=>i.kind==='weapon'&&i.eq);T(!!a&&!!w,'angel rune is crafted');
       await g.API.call('runeAttach',w.id,a.id);T(g.myOmni()===2,'angel rune gives the wing aura');
+      for(const c of['warrior','mage','archer','rogue','cleric','lancer','monk','gunner','summoner','darknight'])for(const tt of[12,13]){const o=g.makeHeroFor(c,'g_'+c+tt,0xffffff);g.applyWeaponLook(o,c+'_'+tt);g.animHeroFor(o,1.3,1,-1,false,1);T(o.wau&&o.wau.kind===(tt===12?'tide':'inferno'),'isle weapon aura '+c+tt)}
+      {const o=g.makeHeroFor('warrior','gear',0xffffff);for(const code of[122,133,134]){g.gearApply(o,code);T(o.gear&&o.gear.code===code,'armor aura '+code);o.gear.anim(2.1)}g.gearApply(o,0);T(!o.gear,'armor aura off')}
+      T(g.UARMOR['helm_12_plate']&&g.UARMOR['boots_13_cloth']&&g.UNAMES['sword_12']===undefined&&g.UNAMES['warrior_13'],'isle gear data');
       const o=g.makeHeroFor('warrior','warrior',0xffffff);g.omniApply(o,2);T(o.omni&&o.omni.kind===2&&o.omni.pieces.length>10,'angel wings are built');o.omni.anim(1.7,0,0);g.omniApply(o,1);T(o.omni.kind===1,'aura swaps');g.omniApply(o,0);T(!o.omni,'aura removed');
       {const fx=b=>g.weaponRuneFx({base:b,rune:'angel:1'}).hp,old=g.UNAMES.sword_11;
         T(!g.angelSyn('sword_11','angel:1')&&Math.abs(fx('sword_11')-.8)<1e-9,'no synergy without 대천사 in the name');
