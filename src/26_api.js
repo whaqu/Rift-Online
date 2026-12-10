@@ -51,7 +51,7 @@ const DGSRV={
   crystal:[30,6000,4,['ice','dark'],'hp2'],storm:[48,18000,5,['thunder','fire'],'hp3'],void:[62,30000,6,['dark','crystal'],'hp3'],
   snow:[72,40000,7,['ice','crystal'],'hp3'],desert:[80,50000,8,['holy','fire'],'hp3'],sky:[90,66000,9,['holy','storm'],'hp3'],
   abyss:[99,90000,10,['dark','fire'],'hp3'],
-  coral:[100,120000,10,['dark','fire'],'hp3'],drake:[100,160000,10,['fire','holy'],'hp3']
+  coral:[100,360000,10,['dark','fire'],'hp3'],drake:[100,480000,10,['fire','holy'],'hp3']
 };
 const LocalAPI=(()=>{
   const KEY='rw_local_db_v1';
@@ -149,7 +149,7 @@ const LocalAPI=(()=>{
       for(const k of kills||[]){
         let zz=clamp(k.z|0||1,1,15);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
         const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
-        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
+        const im=(zz>10?ISLE_ZONES[zz-11].xm:1)*((k.d==='coral'||k.d==='drake')&&zz>10?ISLE_DG_BONUS:1),z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
         tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm*im);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm*im);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
@@ -239,7 +239,7 @@ const LocalAPI=(()=>{
       rd();const a=auth(n,t);const r=a.dgRun;if(!r||r.dg!==dg)E('NO_RUN');if(Date.now()-r.ts<10000)E('TOO_FAST');a.dgRun=null;
       const rk=clamp(rank|0||5,1,5),[,base,zid,els,pot,zr0]=DGSRV[dg],zr=zr0||dg;
       const gd=Math.floor(base*[1,.6,.5,.4,.35][rk-1]);a.gold+=gd;const rw=[{t:'gold',n:gd}];
-      {const sd=Math.max(1,Math.floor((dg==='coral'?30:dg==='drake'?40:zid*3)*[1,.6,.5,.4,.35][rk-1]));give(n,'mat','sdust',sd);rw.push({t:'mat',base:'sdust',n:sd})}
+      {const sd=Math.max(1,Math.floor((dg==='coral'?60:dg==='drake'?80:zid*3)*[1,.6,.5,.4,.35][rk-1]));give(n,'mat','sdust',sd);rw.push({t:'mat',base:'sdust',n:sd})}
       if(rk===1){
         if(rnd01()<(dg==='coral'||dg==='drake'?.02:zid===10?.01:zid===7||zid===8?.07:.2)){const wt=rnd01()<.5?0:rnd01()<.5?1:2,pb=a.cls+'_'+zid+(wt?'_'+wt:'');give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
         else{const g=rnd01()<.85?2:3,er=els[Math.floor(rnd01()*2)];give(n,'rune',zr,1,g);give(n,'rune',er,2,1);rw.push({t:'rune',base:zr,g,n:1},{t:'rune',base:er,g:1,n:2})}
@@ -248,7 +248,7 @@ const LocalAPI=(()=>{
         if(rnd01()<.15+(rk===2?.1:0)){const er=rnd01()<.4?zr:els[Math.floor(rnd01()*2)];give(n,'rune',er,1,1);rw.push({t:'rune',base:er,g:1,n:1})}
       }
       /* island unique gear (same as rw_dungeon_end): coral -> tier 12, drake -> tier 13, rank 1, 5% */
-      if(rk===1&&(dg==='coral'||dg==='drake')&&rnd01()<.05){const xn=dg==='coral'?12:13;
+      if(rk===1&&(dg==='coral'||dg==='drake')&&rnd01()<.08){const xn=dg==='coral'?12:13;
         if(rnd01()<.5){const pb=a.cls+'_'+xn;give(n,'weapon',pb,1);rw.push({t:'weapon',base:pb})}
         else{const pb=ASLOTS[Math.floor(rnd01()*4)]+'_'+xn+'_'+ASET_KEYS[Math.floor(rnd01()*3)];give(n,'armor',pb,1);rw.push({t:'armor',base:pb})}}
       /* GM reservation: the next run of the chosen dungeon pays these rewards, then is cleared (same as rw_dungeon_end) */

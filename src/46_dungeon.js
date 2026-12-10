@@ -209,7 +209,7 @@ function dgBossSetup(m,bk){
 const DG_TEL={slam:.9,rush:.8,nova:.7,summon:.9,quake:.9,barrage:.7,bolts:.8};
 function dgSpawnAdd(type,x,z,elite){
   const def=DGDEF[DG.id],m=makeMobObj(mobSeq++,type,x,z,def.ml+rndi(-1,1),!!elite,false,false);m.dg=true;m.zid=def.zid;
-  if(def.isle)m.hp=m.maxHp=Math.round(ISLE_MOB_HP*m.def.hpM/2*(elite?3:1));
+  if(def.isle){m.hp=m.maxHp=Math.round(ISLE_MOB_HP*m.def.hpM/2*(elite?3:1)*2);m.dmg*=1.5}   /* b78: 2섬 던전 2배 */
   else if(elite&&def.elite){m.hp=m.maxHp=Math.round(mobHp(m.ml)*m.def.hpM*def.elite.hp);m.dmg*=def.elite.dm}
   if(def.isle&&elite&&def.elite)m.dmg*=def.elite.dm   /* few strong mobs instead of crowds */
   return m;

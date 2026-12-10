@@ -140,9 +140,10 @@ function registerKill(m){
   if(TEST.on||TW.on){comboHit(m);return}
   /* elite-only dungeons: an elite counts as 3 normal kills, so rewards stay about what the old crowds gave */
   const eo=m.elite&&DG.on&&DGDEF[DG.id].elite,el=m.elite&&!eo,w=eo?3:1;
-  const k=m.zid+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0)+'|'+(DG.on?DG.id:'');KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
+  const kz=DG.on&&DGDEF[DG.id].isle?ISLE_DG_Z[DG.id]:m.zid;
+  const k=kz+'|'+m.ml+'|'+(el?1:0)+'|'+(m.golden?1:0)+'|'+(DG.on?DG.id:'');KB[k]=(KB[k]||0)+w;KBn+=w;KBt=Math.max(KBt,0);comboHit(m);
   if(m.golden){UI.feedText('황금 슬라임 처치! 골드가 쏟아집니다','#ffd24a');shockRing(m.x,m.z,5,0xffd24a,.6);for(let i=0;i<40;i++)emit(m.x,1,m.z,rnd(-7,7),rnd(5,13),rnd(-7,7),1.1,0xffd24a,22);sfx('level')}
-  const iz=m.zid>10?ISLE_ZONES[m.zid-11]:null,ixm=iz?iz.xm:1,ml=Math.min(m.ml,SES.pf.level+10);
+  const iz=DG.on&&DGDEF[DG.id].isle?ISLE_ZONES[ISLE_DG_Z[DG.id]-11]:m.zid>10?ISLE_ZONES[m.zid-11]:null,ixm=(iz?iz.xm:1)*(DG.on&&DGDEF[DG.id].isle?ISLE_DG_BONUS:1),ml=Math.min(m.ml,SES.pf.level+10);
   const gold=Math.floor((2+ml*1.6)*(el?5:1)*ixm)*w,bst=xpBoostOn()?XP_BOOST.mult:1,xp=Math.floor((6+ml*4)*(el?6:1)*w*bst*ixm);
   dmgNum(m.x,m.r*1.5+2.2,m.z,'+'+fmtN(xp)+' XP','xp');
   const n=Math.min(8,Math.ceil(gold/6));for(let i=0;i<n;i++)emit(m.x,1,m.z,rnd(-4,4),rnd(4,9),rnd(-4,4),.8,0xffd24a,22);
