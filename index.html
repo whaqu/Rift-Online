@@ -1909,11 +1909,11 @@ const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/ISLE.b)/isleEdge(Math.atan2(lz,lx))
 const isleS=(lx,lz)=>lz+25*Math.sin(lx*.02)+15*Math.sin(lx*.05+1);
 const ISLE_TOWN={id:0,name:'등대 마을',lo:0,hi:0,isle:true,atmo:11};
 const ISLE_ZONES=[
-  {id:11,name:'산호 해안',lo:100,hi:108,s0:460,s1:170,isle:true,hpX:2.5,dmX:2.5,xm:25,types:['reefcrab','reefcrab','tidesprite'],col:'#e8d49a'},
-  {id:12,name:'반딧불 밀림',lo:106,hi:114,s0:170,s1:0,isle:true,hpX:3.2,dmX:3.2,xm:35,types:['mantis','mantis','sporecap'],col:'#2f6a3a'},
-  {id:13,name:'벚꽃 계곡',lo:112,hi:120,s0:0,s1:-165,isle:true,hpX:4,dmX:4,xm:50,types:['kitsune','kitsune','blossomgolem'],col:'#e8a8c8'},
-  {id:14,name:'달빛 수정 호수',lo:118,hi:126,s0:-165,s1:-320,isle:true,hpX:5,dmX:5,xm:65,types:['moonstag','moonstag','lakewitch'],col:'#3a4a8a'},
-  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:80,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'}
+  {id:11,name:'산호 해안',lo:100,hi:108,s0:460,s1:170,isle:true,hpX:2.5,dmX:2.5,xm:2.5,types:['reefcrab','reefcrab','tidesprite'],col:'#e8d49a'},
+  {id:12,name:'반딧불 밀림',lo:106,hi:114,s0:170,s1:0,isle:true,hpX:3.2,dmX:3.2,xm:3.5,types:['mantis','mantis','sporecap'],col:'#2f6a3a'},
+  {id:13,name:'벚꽃 계곡',lo:112,hi:120,s0:0,s1:-165,isle:true,hpX:4,dmX:4,xm:5,types:['kitsune','kitsune','blossomgolem'],col:'#e8a8c8'},
+  {id:14,name:'달빛 수정 호수',lo:118,hi:126,s0:-165,s1:-320,isle:true,hpX:5,dmX:5,xm:6.5,types:['moonstag','moonstag','lakewitch'],col:'#3a4a8a'},
+  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'}
 ];
 const isleTownD=(x,z)=>Math.hypot(x-ISLE.x-ISLE.T.x,z-ISLE.z-ISLE.T.z);
 function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:ISLE_ZONES[4]}
@@ -2186,7 +2186,7 @@ const LocalAPI=(()=>{
       for(const k of kills||[]){
         let zz=clamp(k.z|0||1,1,15);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
         const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
-        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x25..x80, drops and materials as in the abyss */
+        const im=zz>10?ISLE_ZONES[zz-11].xm:1,z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
         tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm*im);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm*im);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
         const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
