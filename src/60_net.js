@@ -390,26 +390,26 @@ function dropCape(p){if(p.cape){capeFree(p.cape);p.cape=null}}
 /* ---------- golems are visible to others too: the owner sends [armored, [x,z,facing,swing]...] with his position ---------- */
 function myGolems(){
   let armored=0;const l=[];
-  for(const a of ACTS){const o=a.gol;if(!o)continue;armored=o.armored?1:0;l.push([+o.g.position.x.toFixed(1),+o.g.position.z.toFixed(1),+o.g.rotation.y.toFixed(2),+o.swing.toFixed(1)])}
+  for(const a of ACTS){const o=a.gol;if(!o)continue;armored=o.form||(o.armored?1:0);l.push([+o.g.position.x.toFixed(1),+o.g.position.z.toFixed(1),+o.g.rotation.y.toFixed(2),+o.swing.toFixed(1)])}
   return l.length?[armored,l.slice(-5)]:null;
 }
 function golemData(a){
   if(!Array.isArray(a)||!Array.isArray(a[1]))return null;
   const l=a[1].slice(0,5).filter(q=>Array.isArray(q)&&[0,1,2,3].every(i=>isFinite(q[i])));
-  return l.length?{a:a[0]?1:0,l,at:performance.now()}:null;
+  return l.length?{a:Math.max(0,Math.min(2,a[0]|0)),l,at:performance.now()}:null;
 }
 function dropGolems(p){if(p.gol){for(const o of p.gol)entG.remove(o.g);p.gol=null}}
 function peerGolems(p,dt,show){
   const d=p.gl;
   if(!d||performance.now()-d.at>2500){dropGolems(p);return}
   if(p.gol&&(p.gol.length!==d.l.length||p.golA!==d.a))dropGolems(p);
-  if(!p.gol){p.golA=d.a;p.gol=d.l.map(q=>{const o=golemBuild(!!d.a);o.g.position.set(q[0],0,q[1]);o.g.scale.setScalar(d.l.length>3?.75:1);entG.add(o.g);o.swing=0;o.t=0;o.seen=0;return o})}
+  if(!p.gol){p.golA=d.a;p.gol=d.l.map(q=>{const o=golemBuild(d.a);o.g.position.set(q[0],0,q[1]);o.g.scale.setScalar((d.l.length>3?.75:1)*(d.a===2?1.2:1));entG.add(o.g);o.swing=0;o.t=0;o.seen=0;return o})}
   const k=1-Math.exp(-dt*10);
   p.gol.forEach((o,i)=>{
     const q=d.l[i],dx=q[0]-o.g.position.x,dz=q[1]-o.g.position.z,walk=Math.hypot(dx,dz)>.15;
     o.g.position.x+=dx*k;o.g.position.z+=dz*k;o.g.rotation.y=lerpAng(o.g.rotation.y,q[2],k);o.g.visible=show;
     if(o.seen!==d.at){o.seen=d.at;if(q[3]>.5&&o.swing<.3){o.swing=q[3];if(show){const x=q[0]+Math.sin(q[2])*2,z=q[1]+Math.cos(q[2])*2;shockRing(x,z,3,0xc8a860,.35);burst(x,.5,z,10,0xc8a860,6,.4,10)}}}
-    o.swing=Math.max(0,o.swing-dt*3);o.t+=dt;const step=walk?Math.sin(o.t*6+i)*.35:0;
+    o.swing=Math.max(0,o.swing-dt*3);o.t+=dt;if(o.fx)o.fx(o.t);const step=walk?Math.sin(o.t*6+i)*.35:0;
     o.arms.forEach((a,j)=>a.rotation.x=-o.swing*2.4+(j?-step:step)*.4*(1-o.swing));o.legs.forEach((l,j)=>l.rotation.x=j?step:-step);
   });
 }

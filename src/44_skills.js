@@ -98,8 +98,8 @@ function flatRing(g,r,hex,op,y){const m=new THREE.Mesh(shared.ringG,flatMat(hex,
 function flatDisc(g,r,hex,op,y){const m=new THREE.Mesh(shared.discG,flatMat(hex,op));m.userData.own=1;m.rotation.x=-Math.PI/2;m.position.y=y||.11;m.scale.set(r,r,r);g.add(m);return m}
 /* summoned stone golem: faceted rocks with joints that overlap (no floating limbs), glowing eyes and core, mossy shoulders */
 const golemCount=lv=>Math.min(5,1+Math.floor((lv||1)/10));
-function golemBuild(armored){
-  const g=grp(),stone=M(0x8f8268),dark=M(0x675c48),light=M(0xab9d7e),moss=M(0x5f8a4a),glowM=EM(0x6bffd0,1.4);
+function golemBuild(form){
+  const armored=!!form,elite=form>=2,g=grp(),stone=M(0x8f8268),dark=M(0x675c48),light=M(0xab9d7e),moss=M(0x5f8a4a),glowM=EM(0x6bffd0,1.4);
   const rock=(p,mat,sx,sy,sz,x,y,z)=>{const m=mesh(shared.golemRock||(shared.golemRock=new THREE.DodecahedronGeometry(.5,0)),mat,x,y,z,p,false);m.scale.set(sx,sy,sz);return m};
   const legs=[-1,1].map(s=>{const l=grp(s*.55,1.45,0,g);rock(l,dark,.85,1.1,.85,0,-.4,0);rock(l,stone,.95,.9,1,0,-.95,.04);rock(l,dark,1.15,.55,1.35,0,-1.25,.16);return l});
   rock(g,dark,1.5,.9,1.1,0,1.55,0);                                  // narrow hips -> wide chest (V silhouette)
@@ -113,7 +113,34 @@ function golemBuild(armored){
   if(armored){const iron=M(0xaab6cc,{metalness:.65,roughness:.35}),trim=M(0xe0bc55,{metalness:.6,roughness:.35});   // Lv30+: plated
     BX(1.7,1.15,.3,iron,0,2.55,.82,g);BX(1.75,.14,.34,trim,0,3.1,.82,g);part(g,'ball',0x6bffd0,.4,.4,.2,0,2.45,1,1.5);BX(1.15,.3,1.05,iron,0,4.3,.35,g);BX(.16,.4,.9,trim,0,4.55,.35,g);
     for(const a of arms){const s=a.position.x<0?-1:1;BX(1.4,.4,1.45,iron,s*.08,.62,0,a);BX(1.45,.12,1.5,trim,s*.08,.42,0,a);BX(1.35,.7,1.35,iron,s*.65,-2.15,.3,a)}}
-  return{g,arms,legs};
+  let fx=null;
+  if(elite){   /* Lv.99 ancient guardian: horned crown, shoulder and back crystals, glowing fists, orbiting rune ring and shards, rune seal underfoot */
+    const gold=M(0xe0bc55,{metalness:.7,roughness:.3}),dk=M(0x2a2a3a,{metalness:.5,roughness:.5});
+    const ring=(shared.golemRing||(shared.golemRing=new THREE.TorusGeometry(1,.05,6,36)));
+    BX(1.2,.2,1,gold,0,4.02,.35,g);
+    for(const s of[-1,1]){
+      const horn=part(g,'cone',0x6bffd0,.2,1,.2,s*.62,4.85,.3,1.7);horn.rotation.z=-s*.45;
+      const base=part(g,'cone',0xe0bc55,.34,.5,.34,s*.5,4.4,.3);base.rotation.z=-s*.35;
+    }
+    for(const a of arms){const s=a.position.x<0?-1:1;
+      for(let i=0;i<3;i++){const c=part(a,'cone',i===1?0x9affea:0x6bffd0,.28,1.1+i*.25,.28,s*(.1+i*.28),.95+i*.18,-.05-i*.08,1.6);c.rotation.z=-s*(.25+i*.28)}
+      BX(1.5,.22,1.55,gold,s*.08,.36,0,a);
+      part(a,'ball',0x6bffd0,.85,.85,.85,s*.65,-2.45,.4,1.8);BX(1.45,.26,1.5,gold,s*.65,-1.9,.3,a)}
+    for(let i=0;i<5;i++){const c=part(g,'cone',i%2?0x9affea:0x6bffd0,.34,1.3+(i===2?.5:0),.34,(i-2)*.55,2.5+(2-Math.abs(i-2))*.45,-1,1.5);c.rotation.x=-1.05;c.rotation.z=(2-i)*.28}
+    BX(1.1,.14,.2,gold,0,3.45,.88,g);BX(.14,.9,.2,gold,0,2.45,1.02,g);
+    legs.forEach((l,i)=>{const s=i?1:-1;for(const y of[-.4,-.95]){BX(.16,.5,.55,dk,s*.5,y,.15,l);part(l,'box',0x6bffd0,.07,.34,.3,s*.58,y,.17,1.7)}});
+    const ringA=new THREE.Mesh(ring,EM(0x6bffd0,1.5));ringA.userData.own=1;ringA.rotation.x=Math.PI/2;ringA.scale.setScalar(2.1);ringA.position.y=2.45;g.add(ringA);
+    const ringB=new THREE.Mesh(ring,EM(0xe0bc55,1.2));ringB.userData.own=1;ringB.rotation.x=Math.PI/2;ringB.scale.setScalar(2.55);ringB.position.y=3.3;g.add(ringB);
+    const shardG=(shared.golemShard2||(shared.golemShard2=new THREE.OctahedronGeometry(.2,0))),shards=[];
+    for(let i=0;i<6;i++){const k=mesh(shardG,glowM,0,0,0,g,false);k.scale.set(.8,1.6,.8);shards.push(k)}
+    const aura=glow(0x6bffd0,7,.28);aura.position.set(0,2.8,0);g.add(aura);
+    const seal=flatRing(g,3.4,0x6bffd0,.5,.14),seal2=flatRing(g,2.4,0xe0bc55,.4,.15);
+    fx=t=>{ringA.rotation.z=t*1.4;ringB.rotation.z=-t*.9;ringB.position.y=3.3+Math.sin(t*1.7)*.12;
+      shards.forEach((k,i)=>{const a=i*TAU/6+t*1.1;k.position.set(Math.cos(a)*2.7,2.6+Math.sin(t*2+i*1.3)*.5,Math.sin(a)*2.7);k.rotation.y=a});
+      aura.material.opacity=.22+Math.sin(t*2.4)*.07;seal.rotation.z=t*.5;seal2.rotation.z=-t*.8};
+    fx(0);
+  }
+  return{g,arms,legs,fx};
 }
 /* run `up(t,dt)` each frame for `life` seconds; `g` is removed afterwards. returning true from up ends early */
 function act(life,up,end,g){const a={t:0,life,up,end,g};if(g&&!g.parent)entG.add(g);ACTS.push(a);return a}
@@ -498,18 +525,18 @@ const SK={
   /* 소환사 */
   s_q(c){
     /* one golem, plus one per 10 levels. Golems cannot be hit, so from Lv30 their armor protects the summoner instead */
-    const lv=SES.pf.level||1,n=golemCount(lv),armored=lv>=30,size=n>3?.75:1,alive=[];
+    const lv=SES.pf.level||1,n=golemCount(lv),armored=lv>=30,form=lv>=99?2:armored?1:0,size=(n>3?.75:1)*(form===2?1.2:1),alive=[];
     const cx=P.x+c.a.x*3,cz=P.z+c.a.z*3;
     if(armored)P.golemGuard=12;
     for(let k=0;k<n;k++){
-      const{g,arms,legs}=golemBuild(armored),an=k/n*TAU,off=n>1?2+n*.22:0;
+      const{g,arms,legs,fx}=golemBuild(form),an=k/n*TAU,off=n>1?2+n*.22:0;
       g.position.set(cx+Math.sin(an)*off,0,cz+Math.cos(an)*off);g.scale.setScalar(size);alive.push(g);
       const decoy={x:g.position.x,z:g.position.z,pull:.35};DECOYS.push(decoy);
       let cd=.8+k/n*.7,swing=0;
-      const me={g,armored,swing:0},run=act(12,(t,dt)=>{me.swing=swing;cd-=dt;swing=Math.max(0,swing-dt*3);const step=Math.sin(t*6+k)*.35;arms.forEach((a,i)=>a.rotation.x=-swing*2.4+(i?-step:step)*.4*(1-swing));legs.forEach((l,i)=>l.rotation.x=i?step:-step);
+      const me={g,armored,form,swing:0},run=act(12,(t,dt)=>{me.swing=swing;if(fx)fx(t);cd-=dt;swing=Math.max(0,swing-dt*3);const step=Math.sin(t*6+k)*.35;arms.forEach((a,i)=>a.rotation.x=-swing*2.4+(i?-step:step)*.4*(1-swing));legs.forEach((l,i)=>l.rotation.x=i?step:-step);
         const m=nearTo(g.position.x,g.position.z,16)||null,tx=m?m.x:P.x+Math.sin(an)*off,tz=m?m.z:P.z+Math.cos(an)*off,dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz)||1;
         if(d>(m?m.r+1.8:1.5)){g.position.x+=dx/d*5*dt;g.position.z+=dz/d*5*dt}g.rotation.y=Math.atan2(dx,dz);
-        for(const q of alive){if(q===g)continue;const ex=g.position.x-q.position.x,ez=g.position.z-q.position.z,e=Math.hypot(ex,ez);if(e>.01&&e<2.4*size){g.position.x+=ex/e*3*dt;g.position.z+=ez/e*3*dt}}   // don't stack
+        for(const q of alive){if(q===g)continue;const ex=g.position.x-q.position.x,ez=g.position.z-q.position.z,e=Math.hypot(ex,ez);if(e>.01&&e<2.4*size*(form===2?1.15:1)){g.position.x+=ex/e*3*dt;g.position.z+=ez/e*3*dt}}   // don't stack
         decoy.x=g.position.x;decoy.z=g.position.z;
         if(m&&d<m.r+2.6&&cd<=0){cd=1.3;swing=1;const x=g.position.x+dx/d*2,z=g.position.z+dz/d*2;sArea(c,x,z,3,2,{kb:8,freeze:.5,big:true});boom(x,z,3,0xc8a860,.35)}},
         ()=>{const i=DECOYS.indexOf(decoy);if(i>=0)DECOYS.splice(i,1);burst(g.position.x,2,g.position.z,24,0xc8a860,7,.6,12)},g);

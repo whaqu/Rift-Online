@@ -169,6 +169,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       r=await g.API.call('cosEquip',co.id);T(!r.items.find(i=>i.id===co.id).eq,'cosmetic unequip');
       for(const b in g.COSMETICS)if(b.startsWith('au_')){const o=g.makeHeroFor('warrior','cs',0xffffff);g.cosApply(o,b);T(o.cosA&&o.cosA.base===b,'cos aura builds '+b);o.cosA.anim(1.7);g.cosApply(o,'');T(!o.cosA,'cos aura removed '+b)}
       edit2(d=>{d.acc[me2].gold=gid0});await g.API.resume(me2,g.SES.token)}
+    for(const f of[0,1,2]){const o=g.golemBuild(f);T(o.g&&o.arms.length===2&&o.legs.length===2&&(f===2)===!!o.fx,'golem model form '+f);if(o.fx)o.fx(1.3)}
     g.UI.close();g.openPerks();T(g.UI.modal==='능력치 강화','perk window opens');g.UI.close();
   }
   // ---- every monster type: spawn, AI ticks, hit, die ----
