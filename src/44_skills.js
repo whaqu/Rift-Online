@@ -97,6 +97,34 @@ function part(g,k,hex,sx,sy,sz,x,y,z,em){const m=new THREE.Mesh(geo(k),em?EM(hex
 function flatRing(g,r,hex,op,y){const m=new THREE.Mesh(shared.ringG,flatMat(hex,op));m.userData.own=1;m.rotation.x=-Math.PI/2;m.position.y=y||.13;m.scale.set(r,r,r);g.add(m);return m}
 function flatDisc(g,r,hex,op,y){const m=new THREE.Mesh(shared.discG,flatMat(hex,op));m.userData.own=1;m.rotation.x=-Math.PI/2;m.position.y=y||.11;m.scale.set(r,r,r);g.add(m);return m}
 /* summoned stone golem: faceted rocks with joints that overlap (no floating limbs), glowing eyes and core, mossy shoulders */
+/* the world tree model (spirit caller F): returns {g,up(t)}; it grows in stages (roots, trunk, limbs, canopy) and then breathes */
+function worldTreeBuild(col){
+  const g=grp(),bark=0x5a3c22,bark2=0x7a5532,leafC=[0x3f9a52,0x57c06a,0x2f7a46,0x7ad86a];
+  const roots=[],limbs=[],canopy=grp(0,0,0,g),lights=[],fall=[];
+  for(let i=0;i<7;i++){const a=i/7*TAU,rg=grp(0,.35,0,g);rg.rotation.y=a;const r=part(rg,'cone',i%2?bark:bark2,.95,3.4,.95,1.4,0,0);r.rotation.z=-1.2;roots.push(rg)}
+  const trunk=grp(0,0,0,g);
+  for(const[y,h,w,dx]of[[1.7,3.4,2.3,0],[4.4,2.6,1.8,.12],[6.4,2.4,1.4,-.1]]){const sg=part(trunk,'cyl',bark,w,h,w,dx,y,0);sg.rotation.y=y}
+  for(let i=0;i<14;i++){const a=i*.9,y=1+i*.52,r=1.12-i*.035,v=part(trunk,'box',0x7affc8,.12,.5,.06,Math.sin(a)*r,y,Math.cos(a)*r,2);v.rotation.y=a}
+  for(let i=0;i<6;i++){const a=i/6*TAU+.3,lg=grp(0,5.1+(i%3)*.8,0,g);lg.rotation.y=a;const br=part(lg,'cyl',bark2,.5,3,.5,1.4,.7,0);br.rotation.z=-1.05;limbs.push(lg)}
+  const blob=(hex,sx,sy,sz,x,y,z,em)=>part(canopy,'ball',hex,sx,sy,sz,x,y,z,em);
+  blob(leafC[1],6.4,4.2,6.4,0,9.2,0);blob(leafC[3],3.8,2.6,3.8,0,11,0,.25);
+  for(let i=0;i<9;i++){const a=i/9*TAU,r=3.6;blob(leafC[i%4],3.6,2.7,3.6,Math.sin(a)*r,7.8+(i%3)*.4,Math.cos(a)*r,i%3===0?.22:0)}
+  for(let i=0;i<6;i++){const a=i/6*TAU+.5,r=5.2;blob(leafC[(i+1)%4],2.8,2,2.8,Math.sin(a)*r,6.6,Math.cos(a)*r)}
+  const halo=glow(0x9affb0,15,.3);halo.position.set(0,8.6,0);g.add(halo);const base=glow(col,8,.35);base.position.set(0,1,0);g.add(base);
+  for(let i=0;i<14;i++)lights.push(part(g,'ball',i%3?0xc8ffd8:0xffeaa0,.26,.26,.26,0,0,0,2));
+  for(let i=0;i<16;i++){const f=part(g,'box',leafC[i%4],.4,.03,.26,0,0,0);fall.push(f)}
+  const up=t=>{
+    const k=Math.min(1,t*1.4),e=k<1?1-Math.pow(1-k,3):1;
+    roots.forEach((r,i)=>r.scale.setScalar(Math.min(1,Math.max(.01,(t*2.4-i*.05)))));
+    trunk.scale.set(1,Math.max(.02,Math.min(1,t*1.6)),1);
+    limbs.forEach((l,i)=>l.scale.setScalar(Math.min(1,Math.max(.01,(t-.35-i*.04)*3))));
+    const c=Math.min(1,Math.max(.01,(t-.55)*1.7)),ov=1+Math.sin(Math.min(1,c)*Math.PI)*.08;canopy.scale.setScalar(c*ov);canopy.rotation.y=Math.sin(t*.5)*.05;
+    halo.material.opacity=.3*c+Math.sin(t*2.2)*.04;
+    lights.forEach((m,i)=>{const a=i*TAU/14+t*.7,r=2.6+(i%3)*1.3;m.position.set(Math.cos(a)*r,(4+(i%5)*1.1+Math.sin(t*2+i)*.4)*c,Math.sin(a)*r);m.scale.setScalar(.26*(.6+.4*Math.sin(t*3+i)))});
+    fall.forEach((f,i)=>{const q=(t*.28+i/16)%1,a=i*2.4+t*.35,r=1+((i*5)%7)*.7;f.visible=c>.6;f.position.set(Math.cos(a)*r,10-q*10,Math.sin(a)*r);f.rotation.set(t*2+i,t+i*.7,0)});
+  };
+  up(0);return{g,up};
+}
 const golemCount=lv=>Math.min(5,1+Math.floor((lv||1)/10));
 function golemBuild(form){
   const armored=!!form,elite=form>=2,g=grp(),stone=M(0x8f8268),dark=M(0x675c48),light=M(0xab9d7e),moss=M(0x5f8a4a),glowM=EM(0x6bffd0,1.4);
@@ -706,11 +734,17 @@ const SK={
     act(1.4,t=>{g.position.set(x0+a.x*t*30,13,z0+a.z*t*30)},null,g);sfx('tele');
   },
   spiritcaller(c){
-    const x=P.x+c.a.x*3,z=P.z+c.a.z*3,g=grp(x,0,z);part(g,'cyl',0x6a4a2a,1.2,3.4,1.2,0,1.7,0);for(const[px,py,pz,s]of[[0,4.4,0,3.6],[1.4,3.8,.4,2],[-1.3,3.9,-.5,2.2]])part(g,'ball',0x4ab86a,s,s*.8,s,px,py,pz,.35);flatRing(g,8,c.col,.45);let acc=0,heal=0;
-    act(9,(t,dt)=>{g.scale.setScalar(Math.min(1,.2+t*2));acc+=dt;heal+=dt;
-      if(heal>=1){heal-=1;if(d2(P.x,P.z,x,z)<64&&P.hp<S.maxHp)healP(Math.round(S.maxHp*.04))}
-      if(acc>=.9){acc-=.9;for(const m of mobsIn(x,z,8).slice(0,5)){const n=6;for(let i=1;i<=n;i++)emit(lerp(x,m.x,i/n),.4,lerp(z,m.z,i/n),0,2,0,.4,0x7ad86a,0);pillar(m.x,m.z,0x5ac86a,4,.3);sHit(c,m,1.2,{x,z,freeze:.4,noProc:true})}}},null,g);
-    sfx('level');netFx('nova',{x,z,r:8,c:c.col});
+    /* 세계수: a towering tree grows out of a rune seal: twisted roots, glowing veins, branching limbs, a layered canopy, orbiting spirit lights and falling leaves */
+    const x=P.x+c.a.x*3,z=P.z+c.a.z*3,g=grp(x,0,z),tree=worldTreeBuild(c.col);g.add(tree.g);
+    const seal=flatRing(g,8,c.col,.5),seal2=flatRing(g,5.4,0xe0ff90,.4,.14),seal3=flatRing(g,2.6,c.col,.55,.15);flatDisc(g,8,c.col,.12);
+    let acc=0,heal=0,pulse=0;
+    act(9,(t,dt)=>{tree.up(t);seal.rotation.z=t*.4;seal2.rotation.z=-t*.7;seal3.rotation.z=t*1.2;acc+=dt;heal+=dt;pulse+=dt;
+      if(t<.9&&Math.random()<dt*40)emit(x+rnd(-2,2),.2,z+rnd(-2,2),0,rnd(3,7),0,.8,0x9affb0,0);
+      if(pulse>=1.5){pulse-=1.5;shockRing(x,z,8,0x7ad86a,.7);burst(x,5+rnd(0,3),z,10,0xb6ff9a,3,1,3)}
+      if(heal>=1){heal-=1;if(d2(P.x,P.z,x,z)<64&&P.hp<S.maxHp){healP(Math.round(S.maxHp*.04));burst(P.x,.5,P.z,8,0x9affb0,2,.7,-2)}}
+      if(acc>=.9){acc-=.9;for(const m of mobsIn(x,z,8).slice(0,5)){const n=8;for(let i=1;i<=n;i++)emit(lerp(x,m.x,i/n),.4+Math.sin(i/n*Math.PI)*.8,lerp(z,m.z,i/n),0,2,0,.5,i%2?0x7ad86a:0xc8ffa0,0);pillar(m.x,m.z,0x5ac86a,4,.3);burst(m.x,.4,m.z,8,0x7ad86a,5,.4,6);sHit(c,m,1.2,{x,z,freeze:.4,noProc:true})}}},
+      ()=>{burst(x,4,z,46,0x7ad86a,9,1,3);burst(x,6,z,20,0xe0ffb0,5,1.2,2);shockRing(x,z,10,0x7ad86a,.6)},g);
+    sfx('level');shockRing(x,z,9,c.col,.6);burst(x,1,z,30,0x9affb0,8,.8,-2);cam.shake=Math.max(cam.shake,.25);netFx('nova',{x,z,r:8,c:c.col});
   },
   necromancer(c){
     for(let i=0;i<6;i++){
