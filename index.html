@@ -5295,6 +5295,36 @@ function worldTreeBuild(col){
   };
   up(0);return{g,up};
 }
+/* the colossus model of the summoner's F skill: stone body with jade plates, gold trim, shoulder spires, horned helm, glowing eyes and core, orbiting rune ring and shards */
+function titanBuild(col){
+  const g=grp(),body=grp(0,0,0,g),R=(p,hex,sx,sy,sz,x,y,z,em)=>{const m=mesh(shared.golemRock||(shared.golemRock=new THREE.DodecahedronGeometry(.5,0)),em?EM(hex,em):M(hex),x,y,z,p,false);m.scale.set(sx,sy,sz);return m};
+  const JD=0x3a7a6a,DK=0x24493f,LT=0x6ad0b8,GD=0xe0bc55,GL=0x9fffe8;
+  const legs=[-1,1].map(s=>{const l=grp(s*1.9,0,0,body);R(l,DK,2.8,1.3,3.8,0,.6,.5);R(l,JD,2.2,3.8,2.3,0,3,0);R(l,GD,2.5,.7,2.5,0,4.9,.35);R(l,DK,2.8,3.2,2.8,0,6.4,0);return l});
+  R(body,DK,5.6,2.2,3.6,0,7.8,0);part(body,'box',GL,5.9,.22,3.9,0,7.1,0,1.8);
+  const torso=grp(0,0,0,body);R(torso,JD,7,5,4.2,0,10.4,0);R(torso,LT,3.8,2.8,1.1,0,10.8,1.9);R(torso,DK,6,1.6,3.6,0,12.9,0);
+  part(torso,'ball',GL,1.3,1.3,1,0,10.4,2.4,2.2);torso.add((()=>{const q=glow(col,6,.55);q.position.set(0,10.4,2.6);return q})());
+  for(const s of[-1,1]){part(torso,'box',GL,.18,3.2,.1,s*2.1,10.4,2.1,1.6);part(torso,'box',GL,.18,2.2,.1,s*3,10.2,1.8,1.6)}
+  const arms=[-1,1].map(s=>{const a=grp(s*4.7,12.3,0,torso);R(a,DK,3.8,2.9,3.6,0,.2,0);R(a,GD,3.2,.7,3,0,1.5,0);
+    for(let i=0;i<3;i++){const sp=part(a,'cone',GL,.7,2.2+i*.7,.7,s*(.3+i*.75),1.9+i*.2,-.1,1.6);sp.rotation.z=-s*(.3+i*.32)}
+    R(a,JD,2.2,3.8,2.3,s*.2,-2.3,0);R(a,GD,2.5,.9,2.5,s*.2,-4.4,0);const f=grp(s*.2,-4.6,0,a);R(f,JD,2.5,3.6,2.6,0,-1.8,.2);R(f,DK,3.4,3,3.4,0,-4.2,.5);part(f,'ball',GL,1.4,1.4,1.4,0,-4.4,1.7,2.2);return{a,f,s}});
+  const head=grp(0,14.2,.3,torso);R(head,LT,2.9,2.5,2.7,0,0,0);R(head,DK,3.2,.9,3,0,.95,0);part(head,'box',GL,2.1,.3,.2,0,.1,1.3,2.4);
+  for(const s of[-1,1]){const h=part(head,'cone',GL,.55,3.2,.55,s*1.35,1.4,0,1.6);h.rotation.z=-s*.5;const b=part(head,'cone',GD,.8,1,.8,s*1.1,.9,0);b.rotation.z=-s*.5}
+  part(head,'cone',GD,.9,2.2,.9,0,1.9,-.2);
+  const ringA=new THREE.Mesh(shared.titanRing||(shared.titanRing=new THREE.TorusGeometry(1,.05,6,48)),EM(GL,1.4));ringA.userData.own=1;ringA.scale.setScalar(6.2);ringA.position.set(0,10.6,-3);torso.add(ringA);
+  const ringB=new THREE.Mesh(shared.titanRing,EM(GD,1.1));ringB.userData.own=1;ringB.scale.setScalar(4.4);ringB.position.set(0,10.6,-3.2);torso.add(ringB);
+  const shardG=shared.titanShard||(shared.titanShard=new THREE.OctahedronGeometry(.4,0)),shards=[];
+  for(let i=0;i<8;i++){const k=mesh(shardG,EM(GL,1.6),0,0,0,g,false);k.scale.set(.8,1.8,.8);shards.push(k)}
+  const aura=glow(col,26,.3);aura.position.set(0,9,-1);g.add(aura);
+  const up=(t,u,ph)=>{
+    const raise=u<.75?Math.sin(u/.75*Math.PI*.5):1-(u-.75)/.25*1.18;   // arms go up while hopping, then slam down
+    arms.forEach(o=>{o.a.rotation.x=-2.7*raise*.9+.15;o.a.rotation.z=o.s*(.1+.25*raise);o.f.rotation.x=-.5*raise});
+    torso.rotation.x=-.12*raise+(u>.75?.1:0);head.rotation.x=.1*raise;
+    legs.forEach((l,i)=>l.rotation.x=(u<.75?-.25:.1)*(i?1:-1)*.5);
+    ringA.rotation.z=t*1.1;ringB.rotation.z=-t*1.6;aura.material.opacity=.3+Math.sin(t*3)*.07;
+    shards.forEach((k,i)=>{const a=i*TAU/8+t*.9;k.position.set(Math.cos(a)*7.4,6+Math.sin(t*1.8+i*1.2)*2.6+(i%3)*1.2,Math.sin(a)*7.4);k.rotation.y=a});
+  };
+  up(0,0,0);return{g,up};
+}
 const golemCount=lv=>Math.min(5,1+Math.floor((lv||1)/10));
 function golemBuild(form){
   const armored=!!form,elite=form>=2,g=grp(),stone=M(0x8f8268),dark=M(0x675c48),light=M(0xab9d7e),moss=M(0x5f8a4a),glowM=EM(0x6bffd0,1.4);
@@ -5755,13 +5785,14 @@ const SK={
     sfx('magic');netFx('nova',{x:P.x,z:P.z,r:3,c:c.col});
   },
   s_f(c){
-    const pt=aimPoint(12),g=grp(pt.x,16,pt.z);
-    part(g,'box',0x3a7a6a,5,4.5,3,0,7,0,.25);part(g,'box',0x4a9a86,2.4,2,2.2,0,10.4,0,.25);for(const s of[-1,1]){part(g,'ball',0xeafff8,.5,.5,.5,s*.6,10.6,1.15,1.4);part(g,'box',0x2f6a5a,1.6,5.5,1.6,s*3.6,6,0,.2);part(g,'box',0x2f6a5a,1.8,4.8,2,s*1.4,2.4,0,.2)}g.add(glow(c.col,16,.35));
+    /* 고대 거신: a jade colossus crowned with spires and horns drops from the sky and stomps four times */
+    const pt=aimPoint(12),g=grp(pt.x,16,pt.z),ti=titanBuild(c.col);g.add(ti.g);
     let n=0;
     act(4.4,(t,dt)=>{const k=Math.floor(t/1.05),u=t/1.05-k,m=nearTo(g.position.x,g.position.z,22);
       if(m){g.position.x=lerp(g.position.x,m.x,dt*2);g.position.z=lerp(g.position.z,m.z,dt*2)}
-      g.position.y=u<.75?Math.sin(u/.75*Math.PI)*4:0;
-      if(k>n-1&&u>=.75&&n<4){n++;const x=g.position.x,z=g.position.z;sArea(c,x,z,8,3.8,{kb:12,freeze:1,big:true});boom(x,z,8,c.col,1.1);ringBurst(x,.6,z,40,c.col,15,.5)}},null,g);
+      const fall=Math.max(0,1-t/.45);g.position.y=(u<.75?Math.sin(u/.75*Math.PI)*4:0)+fall*fall*16;ti.up(t,u,t<.45?0:1);
+      if(k>n-1&&u>=.75&&n<4){n++;const x=g.position.x,z=g.position.z;sArea(c,x,z,8,3.8,{kb:12,freeze:1,big:true});boom(x,z,8,c.col,1.1);ringBurst(x,.6,z,40,c.col,15,.5);burst(x,.8,z,34,0x9fffe8,13,.8,12);burst(x,.8,z,16,0xe0bc55,9,.9,10);flashDisc(x,z,8,0xffffff,.25)}},
+      ()=>{burst(g.position.x,6,g.position.z,50,0x9fffe8,9,1,2);shockRing(g.position.x,g.position.z,12,c.col,.6)},g);
     sfx('level');netFx('ground',{x:pt.x,z:pt.z,r:8,c:c.col});
   },
   /* 암흑기사 */

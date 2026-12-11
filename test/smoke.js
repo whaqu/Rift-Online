@@ -170,7 +170,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       for(const b in g.COSMETICS)if(b.startsWith('au_')){const o=g.makeHeroFor('warrior','cs',0xffffff);g.cosApply(o,b);T(o.cosA&&o.cosA.base===b,'cos aura builds '+b);o.cosA.anim(1.7);g.cosApply(o,'');T(!o.cosA,'cos aura removed '+b)}
       edit2(d=>{d.acc[me2].gold=gid0});await g.API.resume(me2,g.SES.token)}
     for(const f of[0,1,2]){const o=g.golemBuild(f);T(o.g&&o.arms.length===2&&o.legs.length===2&&(f===2)===!!o.fx,'golem model form '+f);if(o.fx)o.fx(1.3)}
-    {const w=g.worldTreeBuild(0x6bffd0);for(const tt of[0,.3,.8,1.4,3,8.9]){w.up(tt)}T(w.g.children.length>20,'world tree builds and animates');const n0=g.ACTS.length;g.SK.spiritcaller({a:{x:0,z:1},col:0x6bffd0});T(g.ACTS.length===n0+1,'world tree skill runs');for(let i=0;i<20;i++)g.tickSkills(.5);T(g.ACTS.length===n0,'world tree skill ends')}
+    {const w=g.worldTreeBuild(0x6bffd0);for(const tt of[0,.3,.8,1.4,3,8.9]){w.up(tt)}T(w.g.children.length>20,'world tree builds and animates');const n0=g.ACTS.length;g.SK.spiritcaller({a:{x:0,z:1},col:0x6bffd0});T(g.ACTS.length===n0+1,'world tree skill runs');for(let i=0;i<20;i++)g.tickSkills(.5);T(g.ACTS.length===n0,'world tree skill ends');g.SK.s_f({col:0x9fffe8});T(g.ACTS.length===n0+1,'colossus skill runs');for(let i=0;i<20;i++)g.tickSkills(.3);T(g.ACTS.length===n0,'colossus skill ends')}
     g.UI.close();g.openPerks();T(g.UI.modal==='능력치 강화','perk window opens');g.UI.close();
   }
   // ---- every monster type: spawn, AI ticks, hit, die ----
