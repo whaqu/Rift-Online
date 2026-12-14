@@ -317,6 +317,8 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       T(g.craftHtml(g.recipeCells(r),null,'').includes('data-v="rune:void"'),'region runes can be placed by hand');
       await g.API.call('craft','chromaice');
       T(g.SES.pf.items.some(i=>i.base==='sword_11_3')&&g.wName('sword_11_3')==='크로마이스','chromaice is crafted');
+      T(g.wName('archer_11_3')==='크로마이슨 보우'&&g.wName('wand_11_3')==='크로마이티언 완드'&&g.RECIPES.some(r=>r.id==='chromabow')&&g.RECIPES.some(r=>r.id==='chromawand'),'chroma bow and wand are registered');
+      for(const[c,b]of[['archer','archer_11_3'],['cleric','wand_11_3'],['summoner','wand_11_3'],['mage','wand_11_3']]){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,b);T(g.wCan(b,c)&&o.wbase===b&&o.wau&&o.wau.kind==='dark','chroma model and aura for '+c);o.wau.anim(1.3)}
       for(const c of['warrior','rogue','darknight']){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,'sword_11_3');T(g.wCan('sword_11_3',c)&&o.wbase==='sword_11_3'&&o.wau&&o.wau.kind==='dark','dark model and aura for '+c);o.wau.anim(1.3);g.applyWeaponLook(o,'sword_11');T(o.wau.kind==='omni','back to the omni aura for '+c)}
     }
     {

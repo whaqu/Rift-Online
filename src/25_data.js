@@ -142,14 +142,14 @@ const WICON={warrior:'sword',mage:'staff',archer:'bow',rogue:'sword',cleric:'sta
 /* shared weapons: base 'sword_11' / 'wand_11' are usable by several classes. Must match rw_wcan */
 const SHARED_CLS={sword:['warrior','rogue','darknight'],wand:['cleric','summoner','mage']};
 const wCan=(b,c)=>{const s=SHARED_CLS[wCls(b)];return s?s.includes(c):wCls(b)===c};
-const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
+const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',archer_11_3:'크로마이슨 보우',wand_11_3:'크로마이티언 완드',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
 /* crafted armor: fixed defense / hp at +0 (not from the tier ladder), and its own name colour */
 const UARMOR={helm_11_cloth:{def:333,hp:777,col:'#ffd24a',mat:'깃털',icon:'featherhood',d:'천사의 깃털로 만들어진 두건이다.'}};
 /* icon and material label of an armor piece (crafted ones may have their own) */
 const aIcon=b=>UARMOR[b]&&UARMOR[b].icon||aSlot(b),aMatName=b=>UARMOR[b]&&UARMOR[b].mat||ASETS[aSet(b)].n;
 const isArmorBase=b=>ASLOT_W[aSlot(b)]!=null,gcol=b=>UARMOR[b]?UARMOR[b].col:TIER_COL[wTier(b)-1];
 /* uniques whose attack differs from WATK[10] */
-const UATK={sword_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
+const UATK={sword_11_3:1000,archer_11_3:1000,wand_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
 const wGrade=b=>wTier(b)>10?'유니크':wTier(b)+'등급('+ZONES[wTier(b)].name+')';
 const WATK=[10,22,40,70,115,180,280,420,620,740,880];   // 10th = abyss drop, 11th = unique (crafted)
 const TIER_COL=['#9aa0a8','#e8e8e8','#5fd26a','#4aa8ff','#b86bff','#ff9a3a','#ff5a5a','#ffd24a','#8affef','#ff3a6a','#ff4fd8'];
@@ -276,6 +276,10 @@ const RECIPES=[
    pattern:['.....','....C','ECRIF','...W.','...W.']},
   {id:'chromaice',base:'sword_11_3',grade:'유니크',key:{E:'mat:m3',R:'rune:all',V:'mat:m6',D:'rune:void'},
    pattern:['..E..','..R..','.VRV.','..D..','..D..']},
+  {id:'chromabow',base:'archer_11_3',grade:'유니크',key:{E:'mat:m3',R:'rune:all',V:'mat:m6',D:'rune:void'},
+   pattern:['.DV..','R..E.','R..V.','.D...','.....']},
+  {id:'chromawand',base:'wand_11_3',grade:'유니크',key:{E:'mat:m3',R:'rune:all',V:'mat:m6',D:'rune:void'},
+   pattern:['...ED','..R..','.V...','.R...','DV...']},
   {id:'angel_hood',base:'helm_11_cloth',grade:'전설',key:{F:'mat:m9',E:'mat:m3',S:'rune:sky',R:'rune:all'},
    pattern:['.FEF.','FSRSF','FR.RF','R...R','.....']},
   {id:'angel_rune',out:'rune:angel',grade:'룬',key:{F:'mat:m9',S:'rune:sky',R:'rune:all'},
