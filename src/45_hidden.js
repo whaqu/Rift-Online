@@ -7,6 +7,7 @@ const HIDDEN_LV=99,HIDDEN_DROP=.01,HIDDEN_DG='sky',ARCH_SYN={atk:1.6,cd:.7,ult:8
 const HIDDEN_HP=10000,HID_SKILL=2,HID_CD=.75,HID_APS=3,HID_F_CD=5;
 /* super armor: no knockback / stun / dungeon hit floor; fixed (armor-ignoring) hits are cut down (duels use no class corrections) */
 const HID_PURE=.3;
+const HID_NERF={hp:.75,atk:.8,aps:.85};   /* b83: 천사·타락천사·대천사 너프 */
 const HIDDEN={
   angel:{name:'천사',item:'hc_angel',itemName:'천사의 서사',col:'#fff4c2',size:1.22,
     story:'천상의 전령. 두 강자의 싸움 사이에서 다친 이들을 돌봅니다.',

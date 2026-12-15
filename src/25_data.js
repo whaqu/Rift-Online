@@ -142,14 +142,14 @@ const WICON={warrior:'sword',mage:'staff',archer:'bow',rogue:'sword',cleric:'sta
 /* shared weapons: base 'sword_11' / 'wand_11' are usable by several classes. Must match rw_wcan */
 const SHARED_CLS={sword:['warrior','rogue','darknight'],wand:['cleric','summoner','mage']};
 const wCan=(b,c)=>{const s=SHARED_CLS[wCls(b)];return s?s.includes(c):wCls(b)===c};
-const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',archer_11_3:'크로마이슨 보우',wand_11_3:'크로마이티언 완드',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
+const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',sword_11_5:'아우로라 클레이모어',archer_11_5:'아우로라 윙보우',wand_11_5:'아우로라 스타프',lancer_11_5:'아우로라 랜스',monk_11_5:'아우로라 건틀릿',gunner_11_5:'아우로라 레일건',archer_11_3:'크로마이슨 보우',wand_11_3:'크로마이티언 완드',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
 /* crafted armor: fixed defense / hp at +0 (not from the tier ladder), and its own name colour */
 const UARMOR={helm_11_cloth:{def:333,hp:777,col:'#ffd24a',mat:'깃털',icon:'featherhood',d:'천사의 깃털로 만들어진 두건이다.'}};
 /* icon and material label of an armor piece (crafted ones may have their own) */
 const aIcon=b=>UARMOR[b]&&UARMOR[b].icon||aSlot(b),aMatName=b=>UARMOR[b]&&UARMOR[b].mat||ASETS[aSet(b)].n;
 const isArmorBase=b=>ASLOT_W[aSlot(b)]!=null,gcol=b=>UARMOR[b]?UARMOR[b].col:TIER_COL[wTier(b)-1];
 /* uniques whose attack differs from WATK[10] */
-const UATK={sword_11_3:1000,archer_11_3:1000,wand_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
+const UATK={sword_11_5:2200,archer_11_5:2200,wand_11_5:2200,lancer_11_5:2200,monk_11_5:2200,gunner_11_5:2200,sword_11_3:1000,archer_11_3:1000,wand_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
 const wGrade=b=>wTier(b)>10?'유니크':wTier(b)+'등급('+ZONES[wTier(b)].name+')';
 const WATK=[10,22,40,70,115,180,280,420,620,740,880];   // 10th = abyss drop, 11th = unique (crafted)
 const TIER_COL=['#9aa0a8','#e8e8e8','#5fd26a','#4aa8ff','#b86bff','#ff9a3a','#ff5a5a','#ffd24a','#8affef','#ff3a6a','#ff4fd8'];
@@ -280,6 +280,18 @@ const RECIPES=[
    pattern:['.DV..','R..E.','R..V.','.D...','.....']},
   {id:'chromawand',base:'wand_11_3',grade:'유니크',key:{E:'mat:m3',R:'rune:all',V:'mat:m6',D:'rune:void'},
    pattern:['...ED','..R..','.V...','.R...','DV...']},
+  {id:'aurora_sword',base:'sword_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['..K..','..K..','.KRK.','.ACA.','..B..']},
+  {id:'aurora_bow',base:'archer_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.KA..','K..C.','K..R.','K..B.','.KA..']},
+  {id:'aurora_wand',base:'wand_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.KKK.','.KCK.','..R..','..A..','..B..']},
+  {id:'aurora_spear',base:'lancer_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['..K..','.KCK.','..A..','..R..','..B..']},
+  {id:'aurora_gauntlet',base:'monk_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.....','KKKK.','KCAKR','.KKB.','.....']},
+  {id:'aurora_gun',base:'gunner_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.....','KKKKC','..AKR','..B..','.....']},
   {id:'angel_hood',base:'helm_11_cloth',grade:'전설',key:{F:'mat:m9',E:'mat:m3',S:'rune:sky',R:'rune:all'},
    pattern:['.FEF.','FSRSF','FR.RF','R...R','.....']},
   {id:'angel_rune',out:'rune:angel',grade:'룬',key:{F:'mat:m9',S:'rune:sky',R:'rune:all'},
@@ -326,6 +338,7 @@ const MATS={
   m7:{name:'서리 결정',price:70,col:'#bfeaff',icon:'gem',mob:1,desc:'얼어붙은 설원 몬스터의 전리품 · 개당 70G'},
   m8:{name:'고대 유물 조각',price:90,col:'#ffb85a',icon:'shield',mob:1,desc:'고대 사막 유적 몬스터의 전리품 · 개당 90G'},
   m9:{name:'천상의 깃',price:120,col:'#fff0b0',icon:'leaf',mob:1,desc:'천공의 성역 몬스터의 전리품 · 개당 120G'},
+  m11:{name:'극광 결정',price:220,col:'#7affea',icon:'burst',mob:1,desc:'극광 빙하 해안 몬스터의 전리품 · 개당 220G'},
   m10:{name:'심연의 정수',price:160,col:'#ff3a6a',icon:'burst',mob:1,desc:'태초의 심연 몬스터의 전리품 · 개당 160G'},
   sdust:{name:'별의 가루',price:0,col:'#9ad0ff',icon:'star',desc:'던전 클리어·장비 분해로 얻는 가루 · 장비 별자리 성장 재료 (상점 판매 불가)'},
   core:{name:'정예의 핵',price:500,col:'#ff5ad1',icon:'star',mob:1,desc:'엘리트 몬스터가 가끔 남기는 핵 · 개당 500G'},
@@ -462,14 +475,14 @@ const ZONES=[
 ];
 const WORLD_R=648;
 /* ---- 두 번째 섬 (b69): a separate island far to the west of the main world, in the same channel. Opens after clearing the rift tower (75 floors) ---- */
-const ISLE={x:-3200,z:-3600,a:300,b:480,T:{x:0,z:345},R:46,LIM:.965};
+const ISLE={x:-3200,z:-3600,a:300,b:480,bS:780,T:{x:0,z:345},R:46,LIM:.965};
 const onIsle=x=>x<-1600;
 const ISLE_DG_Z={coral:14,drake:15},ISLE_DG_BONUS=1.5;   // b78: 2섬 던전에서 잡은 몬스터는 필드 14·15구역 배율 x1.5 (던전이 사냥보다 이득)
-const ISLE_MOB_HP=200000000;   // 2섬 필드 몬스터 기본 체력(몬스터별 hpM/2 배) — b74: 10배 상향(2천만→2억)
+const ISLE_MOB_HP=1000000000;   // 2섬 필드 몬스터 기본 체력(몬스터별 hpM/2 배) — b74: 10배 상향(2천만→2억)
 const ISLE_DG={coral:[-170,240],drake:[80,-350]};   // dungeon entrances, island-local
 /* coastline: an ellipse with a wavy edge (bays and capes). isleN < 1 is land */
 const isleEdge=th=>1+.09*Math.sin(3*th+1.3)+.06*Math.sin(5*th+.4)+.035*Math.sin(9*th+2.1)+.02*Math.sin(14*th);
-const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/ISLE.b)/isleEdge(Math.atan2(lz,lx));
+const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/(lz<0?ISLE.bS:ISLE.b))/isleEdge(Math.atan2(lz,lx));
 /* bands run north (negative z) from the southern harbour town; the wobble keeps the borders natural */
 const isleS=(lx,lz)=>lz+25*Math.sin(lx*.02)+15*Math.sin(lx*.05+1);
 const ISLE_TOWN={id:0,name:'등대 마을',lo:0,hi:0,isle:true,atmo:11};
@@ -478,10 +491,11 @@ const ISLE_ZONES=[
   {id:12,name:'반딧불 밀림',lo:106,hi:114,s0:170,s1:0,isle:true,hpX:3.2,dmX:3.2,xm:3.5,types:['mantis','mantis','sporecap'],col:'#2f6a3a'},
   {id:13,name:'벚꽃 계곡',lo:112,hi:120,s0:0,s1:-165,isle:true,hpX:4,dmX:4,xm:5,types:['kitsune','kitsune','blossomgolem'],col:'#e8a8c8'},
   {id:14,name:'달빛 수정 호수',lo:118,hi:126,s0:-165,s1:-320,isle:true,hpX:5,dmX:5,xm:6.5,types:['moonstag','moonstag','lakewitch'],col:'#3a4a8a'},
-  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'}
+  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'},
+  {id:16,name:'극광 빙하 해안',lo:134,hi:146,s0:-470,s1:-700,isle:true,hpX:8,dmX:7,xm:10,types:['frostknight','auroraray','icegolem','auroraray'],col:'#8ae8ff'}
 ];
 const isleTownD=(x,z)=>Math.hypot(x-ISLE.x-ISLE.T.x,z-ISLE.z-ISLE.T.z);
-function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:ISLE_ZONES[4]}
+function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:s>-470?ISLE_ZONES[4]:ISLE_ZONES[5]}
 function isleZoneAt(x,z){if(isleTownD(x,z)<ISLE.R)return ISLE_TOWN;return isleZoneL(x-ISLE.x,z-ISLE.z)}
 /* distance to the nearest town square (main world: origin, island: the harbour) */
 const townD=(x,z)=>onIsle(x)?isleTownD(x,z):Math.hypot(x,z);
@@ -524,9 +538,9 @@ const DGDEF={
   abyss:{name:'심연 던전',need:99,zid:10,ml:108,col:0x2a1424,ring:0xff3a6a,rock:0x3a1c30,fl:0x1a0a16,wl:0x2e1226,atmo:{bg:0x07020a,sky:0x1e0816,gr:0x0e0410,hi:.55,sun:.28,sc:0xd090b0,rc:0xff3a6a,ri:.55,fd:.015},mobs:['abyssknight','abyssmage','phantom','abyssknight'],per:2,waves:[2,2,3,3],elite:{hp:9,dm:1},hit:.65,meteor:{d:8000,r:4,w:1.7,first:9,every:[14,9],n:[4,7]},hpFix:[3000000,6000000],judge:{d:8000,r:4.5,w:2.8,w2:2.1,first:18,every:[22,17]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.7,addCap:3,bn:'태초의 마신',hpM:140,dmgM:2,spd:4.4,sc:2.4,r:2,pa:2.3,pr:612,bits:2048,at:'phantom',model:()=>makeAbyssLord(),fly:.7,keep:8,
     pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['abyssmage','abyssknight']},
   /* 두 번째 섬 던전: 보상은 심연 룬/무기 체계를 그대로 쓴다(zid 10). 입구는 섬 안에 있다 */
-  coral:{name:'산호 해저 동굴 던전',isle:true,need:100,zid:10,ml:112,col:0x1a5a6a,ring:0x5ef0d8,rock:0x2a7a82,fl:0x0e2a34,wl:0x18424e,atmo:{bg:0x03121a,sky:0x0a2e3c,gr:0x06202a,hi:.55,sun:.3,sc:0x8ae8e0,rc:0x5ef0d8,ri:.5,fd:.016},mobs:['reefcrab','tidesprite','reefcrab','tidesprite'],per:2,waves:[3,3,5,5],elite:{hp:9,dm:1},hit:.8,meteor:{d:9000,r:4,w:1.7,first:9,every:[8,5],n:[4,7]},hpFix:[4000000000,6000000000],judge:{d:9000,r:4.5,w:2.8,w2:2.1,first:18,every:[13,10]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.4,addCap:6,bn:'심해의 산호왕',hpM:150,dmgM:2.1,spd:3.8,sc:3.2,r:2.4,pa:Math.PI*1.25,pr:3,bits:4096,at:'scorpion',model:()=>makeReefCrab(),keep:8,
+  coral:{name:'산호 해저 동굴 던전',isle:true,need:100,zid:10,ml:112,col:0x1a5a6a,ring:0x5ef0d8,rock:0x2a7a82,fl:0x0e2a34,wl:0x18424e,atmo:{bg:0x03121a,sky:0x0a2e3c,gr:0x06202a,hi:.55,sun:.3,sc:0x8ae8e0,rc:0x5ef0d8,ri:.5,fd:.016},mobs:['reefcrab','tidesprite','reefcrab','tidesprite'],per:2,waves:[3,3,5,5],elite:{hp:9,dm:1},hit:.8,meteor:{d:9000,r:4,w:1.7,first:9,every:[8,5],n:[4,7]},hpFix:[20000000000,30000000000],judge:{d:9000,r:4.5,w:2.8,w2:2.1,first:18,every:[13,10]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.4,addCap:6,bn:'심해의 산호왕',hpM:150,dmgM:2.1,spd:3.8,sc:3.2,r:2.4,pa:Math.PI*1.25,pr:3,bits:4096,at:'scorpion',model:()=>makeReefCrab(),keep:8,
     pat:['slam','bolts','nova','quake','rush','barrage','summon'],adds:['reefcrab','tidesprite']},
-  drake:{name:'용의 둥지 던전',isle:true,need:100,zid:10,ml:128,col:0x5a2a1a,ring:0xff7a2a,rock:0x4a2018,fl:0x2a100a,wl:0x401a12,atmo:{bg:0x120402,sky:0x341208,gr:0x1c0804,hi:.55,sun:.3,sc:0xffb080,rc:0xff7a2a,ri:.6,fd:.016},mobs:['drake','magmabrute','drake','magmabrute'],per:2,waves:[4,5,5,5],elite:{hp:9,dm:1},hit:.88,meteor:{d:12000,r:4.2,w:1.6,first:8,every:[7,4.5],n:[5,8]},hpFix:[4000000000,6000000000],judge:{d:12000,r:4.6,w:2.7,w2:2,first:16,every:[12,9]},p2:{at:2/3,cdm:.72,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.36,addCap:6,bn:'화염의 용왕',hpM:200,dmgM:2.4,spd:4.6,sc:2.4,r:2.2,pa:Math.PI*1.4,pr:3,bits:8192,at:'stormhawk',model:()=>makeDrake(),fly:.7,keep:8,
+  drake:{name:'용의 둥지 던전',isle:true,need:100,zid:10,ml:128,col:0x5a2a1a,ring:0xff7a2a,rock:0x4a2018,fl:0x2a100a,wl:0x401a12,atmo:{bg:0x120402,sky:0x341208,gr:0x1c0804,hi:.55,sun:.3,sc:0xffb080,rc:0xff7a2a,ri:.6,fd:.016},mobs:['drake','magmabrute','drake','magmabrute'],per:2,waves:[4,5,5,5],elite:{hp:9,dm:1},hit:.88,meteor:{d:12000,r:4.2,w:1.6,first:8,every:[7,4.5],n:[5,8]},hpFix:[20000000000,30000000000],judge:{d:12000,r:4.6,w:2.7,w2:2,first:16,every:[12,9]},p2:{at:2/3,cdm:.72,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.36,addCap:6,bn:'화염의 용왕',hpM:200,dmgM:2.4,spd:4.6,sc:2.4,r:2.2,pa:Math.PI*1.4,pr:3,bits:8192,at:'stormhawk',model:()=>makeDrake(),fly:.7,keep:8,
     pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['drake','magmabrute']}
 
 };

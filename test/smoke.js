@@ -317,6 +317,10 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       T(g.craftHtml(g.recipeCells(r),null,'').includes('data-v="rune:void"'),'region runes can be placed by hand');
       await g.API.call('craft','chromaice');
       T(g.SES.pf.items.some(i=>i.base==='sword_11_3')&&g.wName('sword_11_3')==='크로마이스','chromaice is crafted');
+      T(g.ISLE_ZONES.length===6&&g.isleZoneAt(g.ISLE.x,g.ISLE.z-600).id===16&&g.isleN(0,-600)<.9&&g.isleN(0,-820)>1&&g.isleN(0,420)<.9,'island south zone 16 exists');
+      T(['frostknight','auroraray','icegolem'].every(t=>{const m=g.makeMobObj(9000+t.length,t,g.ISLE.x,g.ISLE.z-600,140,false,false,false);const ok=m&&m.maxHp>=5e8&&m.zid===16;g.removeMob(m,false);return ok}),'zone 16 monsters build with 5x hp');
+      for(const[c,b]of[['warrior','sword_11_5'],['archer','archer_11_5'],['cleric','wand_11_5'],['lancer','lancer_11_5'],['monk','monk_11_5'],['gunner','gunner_11_5']]){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,b);T(g.wCan(b,c)&&o.wbase===b&&o.wau&&o.wau.kind==='aurora'&&g.wName(b).startsWith('아우로라'),'aurora weapon '+b);o.wau.anim(1.3)}
+      T(g.RECIPES.filter(r=>/^aurora_/.test(r.id)).length===6&&g.MATS.m11,'aurora recipes and m11');
       T(g.wName('archer_11_3')==='크로마이슨 보우'&&g.wName('wand_11_3')==='크로마이티언 완드'&&g.RECIPES.some(r=>r.id==='chromabow')&&g.RECIPES.some(r=>r.id==='chromawand'),'chroma bow and wand are registered');
       for(const[c,b]of[['archer','archer_11_3'],['cleric','wand_11_3'],['summoner','wand_11_3'],['mage','wand_11_3']]){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,b);T(g.wCan(b,c)&&o.wbase===b&&o.wau&&o.wau.kind==='dark','chroma model and aura for '+c);o.wau.anim(1.3)}
       for(const c of['warrior','rogue','darknight']){const o=g.makeHeroFor(c,c,0xffffff);g.applyWeaponLook(o,'sword_11_3');T(g.wCan('sword_11_3',c)&&o.wbase==='sword_11_3'&&o.wau&&o.wau.kind==='dark','dark model and aura for '+c);o.wau.anim(1.3);g.applyWeaponLook(o,'sword_11');T(o.wau.kind==='omni','back to the omni aura for '+c)}
@@ -429,7 +433,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
         g.MOBS.splice(0);g.MOBS.push(...keep);g.skReset();g.P.buff=null;
       }
     }
-    {const pf=g.SES.pf,keep={hlv:pf.hlv,stars:pf.stars,level:pf.level};g.derive();const h0=g.S.maxHp,a0=g.S.atk;pf.hlv=10;g.derive();T(g.S.maxHp-h0>=14999&&g.S.maxHp-h0<=15001&&g.S.atk>a0*1.4,'hidden level 10: +15000 hp (25000 total base) and stronger attacks '+h0+' -> '+g.S.maxHp);
+    {const pf=g.SES.pf,keep={hlv:pf.hlv,stars:pf.stars,level:pf.level};g.derive();const h0=g.S.maxHp,a0=g.S.atk;pf.hlv=10;g.derive();T(g.S.maxHp-h0>=11248&&g.S.maxHp-h0<=11252&&g.S.atk>a0*1.4,'hidden level 10: +11250 hp (nerfed) and stronger attacks '+h0+' -> '+g.S.maxHp);
       pf.hlv=0;pf.level=Math.max(pf.level,40);pf.stars={atk:20,hp:20};g.derive();const sh=g.S.maxHp;pf.stars={};g.derive();T(sh>g.S.maxHp&&g.starFx({level:40,stars:{atk:20}}).atk>.3&&g.starFx({level:20,stars:{atk:20}}).atk===0,'constellation ranks raise stats, locked below Lv.30');
       T(g.starTotal({level:30})===1&&g.starTotal({level:50,hlv:3})===27&&g.starTotal({level:29})===0,'star points: 1 per level from 30, +2 per hidden level');
       Object.assign(pf,keep);g.derive()}
@@ -438,7 +442,7 @@ const step=(n,dt)=>{for(let i=0;i<n;i++)g.frame(dt||.016)};
       const fly=g.P.glide&&g.P.glide.fly&&g.P.glide.h>2;const xa=g.P.x,za=g.P.z;for(let i=0;i<10;i++)g.movePlayer(.05);const moved=Math.hypot(g.P.x-xa,g.P.z-za);
       g.keys[' ']=false;for(let i=0;i<40;i++)g.movePlayer(.05);
       T(fly&&moved>6&&!g.P.glide&&g.P.dashCd>0,'hidden: double tap dash and hold flies fast, lands on release '+moved.toFixed(1));g.P.x=x0;g.P.z=z0;g.P.dashCd=0}
-    {g.derive();T(g.S.hidden&&g.S.maxHp>=10000&&g.S.maxHp<25000&&g.S.aps>=4,'hidden class: 10000 base hp, fast attacks ('+g.S.maxHp+', '+g.S.aps.toFixed(1)+')');
+    {g.derive();T(g.S.hidden&&g.S.maxHp>=7500&&g.S.maxHp<25000&&g.S.aps>=3.4,'hidden class: 10000 base hp, fast attacks ('+g.S.maxHp+', '+g.S.aps.toFixed(1)+')');
       g.skReset();g.P.x=60;g.P.z=0;g.P.dead=false;g.P.hp=g.S.maxHp;g.P.shield=0;g.P.iframes=0;g.P.vx=g.P.vz=0;g.P.hGuard=0;g.hurtPlayer(5000,60,3,true);
       T(g.P.hp>g.S.maxHp-1600&&g.P.vx===0&&g.P.vz===0,'hidden class resists a fixed hit and is not knocked back');g.P.hp=g.S.maxHp;g.P.iframes=0}
     {const keep=g.MOBS.splice(0);g.skReset();g.P.x=60;g.P.z=0;g.P.dead=false;g.P.hp=g.S.maxHp*.2;g.P.graceT=null;

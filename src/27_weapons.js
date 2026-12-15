@@ -296,10 +296,10 @@ function auraBuild(kind,form){
   anim(0);return{kind,form,g,anim};
 }
 function auraApply(o,t,form){
-  const kind=form==='chroma'?'dark':AUKIND[t]||null;form=kind==='omni'?form:null;
+  const kind=form==='chroma'?'dark':form==='aurora'?'aurora':AUKIND[t]||null;form=kind==='omni'?form:null;
   if(o.wau&&o.wau.kind===kind&&o.wau.form===form)return;
   if(o.wau){o.g.remove(o.wau.g);o.wau=null}
-  if(kind&&o.g){o.wau=kind==='tide'||kind==='inferno'?isleAuraBuild(kind):auraBuild(kind,form);o.g.add(o.wau.g)}
+  if(kind&&o.g){o.wau=kind==='tide'||kind==='inferno'||kind==='aurora'?isleAuraBuild(kind):auraBuild(kind,form);o.g.add(o.wau.g)}
 }
 
 /* 만물의 룬 aura: nine elemental fragments (low-poly 3D, one per region) ride a ring of light streams over a golden rune circle. No flat icons. */
@@ -469,11 +469,16 @@ function wOmniSword(o,k){
   }
 }
 /* other unique (crafted) weapons share the sword's materials: white metal, gold, magenta core, feathers, nine region gems */
-function wOmniMats(){return{white:M(0xf4f0ff,{metalness:.75,roughness:.18,emissive:0x5a3a6a,emissiveIntensity:.25}),dark:M(0x2a1638,{metalness:.7,roughness:.3}),
+let WPAL=null;   // b83: 'aurora' recolours the omni models for the 2섬 crafted weapons
+const AUR_GEM=[0x7affea,0x6aff9a,0xb88aff,0x6ad0ff],AUR_ORB=[0x7affea,0xb88aff,0x6aff9a];
+function wOmniMats(){if(WPAL==='aurora')return{white:M(0xe8fbff,{metalness:.75,roughness:.15,emissive:0x2a6aa0,emissiveIntensity:.3}),dark:M(0x14284a,{metalness:.7,roughness:.3}),
+  gold:M(0x7affea,{metalness:.7,roughness:.25,emissive:0x1a8a7a,emissiveIntensity:.5}),mag:EM(0x6aff9a,1.5),fire:EM(0xb88aff,1.8),ice:EM(0x7affea,1.8),
+  wood:M(0x2a4a7a,{metalness:.4,roughness:.4}),feather:M(0xdcf4ff,{emissive:0x7affea,emissiveIntensity:.45})};
+  return{white:M(0xf4f0ff,{metalness:.75,roughness:.18,emissive:0x5a3a6a,emissiveIntensity:.25}),dark:M(0x2a1638,{metalness:.7,roughness:.3}),
   gold:M(0xffd873,{metalness:.7,roughness:.28,emissive:0x6a4a10,emissiveIntensity:.35}),mag:EM(0xff4fd8,1.4),fire:EM(0xff8a3a,1.8),ice:EM(0x9ff6ff,1.8),
   wood:M(0x7a4a28),feather:M(0xfff8e0,{emissive:0xffe9a0,emissiveIntensity:.35})}}
-const wOmniGem=(k,i,x,y,z,s)=>{const g=OC(s||.045,EM(parseInt(OMNI_COL[i].slice(1),16),1.9),x,y,z,k);g.scale.set(.9,1.4,1.2);return g};
-const wOmniGlow=(k,x,y,z,s,col)=>{const g=glow(col||0xff4fd8,s,.4);g.position.set(x,y,z);k.add(g);return g};
+const wOmniGem=(k,i,x,y,z,s)=>{const g=OC(s||.045,EM(WPAL?AUR_GEM[i%4]:parseInt(OMNI_COL[i].slice(1),16),1.9),x,y,z,k);g.scale.set(.9,1.4,1.2);return g};
+const wOmniGlow=(k,x,y,z,s,col)=>{const g=glow(col||(WPAL?0x7affea:0xff4fd8),s,.4);g.position.set(x,y,z);k.add(g);return g};
 /* a fan of feathers growing from (x,y): side = +-1, plane 'x' or 'z' */
 function wOmniWing(k,m,x,y,z,side,len,plane){
   for(let i=0;i<3;i++){const l=len-i*len*.2,a=.16+i*.34,d=side*(Math.cos(a)*l/2),h=y+Math.sin(a)*l/2;
@@ -481,7 +486,7 @@ function wOmniWing(k,m,x,y,z,side,len,plane){
     if(plane==='z'){f.scale.x=.3;f.rotation.x=side*(Math.PI/2-a)}else{f.scale.z=.3;f.rotation.z=-side*(Math.PI/2-a)}}
 }
 function wOmniOrbit(o,k,list){
-  for(const[y,r,sp,n,col]of list){const l=[];for(let i=0;i<n;i++){const s=OC(.05,EM(col,1.8),0,y,0,k);s.scale.set(.6,1.7,.4);l.push(s)}o.wfx.push({list:l,x:0,y,z:0,r,h:.18,sp})}
+  for(const[y,r,sp,n,col0]of list){const col=WPAL?AUR_ORB[Math.abs(Math.round(sp*10)+n)%3]:col0,l=[];for(let i=0;i<n;i++){const s=OC(.05,EM(col,1.8),0,y,0,k);s.scale.set(.6,1.7,.4);l.push(s)}o.wfx.push({list:l,x:0,y,z:0,r,h:.18,sp})}
 }
 function wOmniBow(o,k){
   const m=wOmniMats();
@@ -610,6 +615,9 @@ function wChromaWand(o,k){
 }
 const isChroma=b=>b==='sword_11_3'||b==='archer_11_3'||b==='wand_11_3';
 function wOmniLook(o,b){
+  WPAL=/_11_5$/.test(b)?'aurora':null;try{wOmniLook0(o,b)}finally{WPAL=null}
+}
+function wOmniLook0(o,b){
   const c=wCls(b),one=(fn,s)=>{const k=grp(0,0,0,o.weapon);k.scale.setScalar(s||1);fn(o,k)};
   if(o.shield&&c!=='wand')o.shield.visible=false;
   if(c==='sword'){if(o.shield)o.shield.visible=true;one(b==='sword_11_3'?wChromaSword:wOmniSword,{warrior:1,rogue:.85,darknight:1.14}[o.cls]||1)}
@@ -633,6 +641,6 @@ function applyWeaponLook0(o,base){
     else fn(o,ty,t,wmats(t))
   }catch(e){console.error('weapon look',o.cls,b,e)}
   WCUR=null;
-  try{auraApply(o,b==='wand_8'?0:t,isChroma(b)?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
+  try{auraApply(o,b==='wand_8'?0:t,isChroma(b)?'chroma':/_11_5$/.test(b)?'aurora':wCls(b))}catch(e){console.error('weapon aura',t,e)}
   o.wbase=b;
 }

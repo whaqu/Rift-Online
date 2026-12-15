@@ -50,6 +50,23 @@ function isleAuraBuild(kind){
       shells.forEach((m,i)=>{const a=i*TAU/7+t*1.2;m.position.set(Math.cos(a)*1.3,1.2+Math.sin(t*2+i*1.4)*.3,Math.sin(a)*1.3);m.rotation.set(Math.PI,-a,.35)});
       bubs.forEach((m,i)=>{const k=(t*.32+i/12)%1,a=i*2.4+t*.6,r=.5+.5*((i*5)%4)/4;m.position.set(Math.cos(a)*r,.1+k*2.9,Math.sin(a)*r);const s=Math.sin(k*Math.PI)+.1;m.scale.setScalar(s*1.1)});
     };
+  }else if(kind==='aurora'){
+    /* 극광: an icy seal on the ground, two slowly turning curtains of aurora light round the body, ice shards circling, snow motes drifting */
+    const cy=aumat(0x7affea,.8),gr=aumat(0x6aff9a,.75),vi=aumat(0xb88aff,.8),wh=aumat(0xeafcff,.95);
+    const seal=new THREE.Group();seal.position.y=.09;g.add(seal);
+    for(const[r,w,m]of[[1.65,.05,cy],[1.3,.025,vi],[.85,.02,wh]])add(new THREE.TorusGeometry(r,w,4,48),m,0,0,0,seal).rotation.x=Math.PI/2;
+    const shard=new THREE.ConeGeometry(.1,.55,4);
+    for(let i=0;i<10;i++){const a=i*TAU/10,s=add(shard,i%2?cy:wh,Math.sin(a)*1.5,.25,Math.cos(a)*1.5,seal);s.scale.z=.25}
+    const cur=[[1.15,3.1,cy,.55],[1.4,2.5,vi,-.4]].map(([r,h,m,sp])=>{const c=add(new THREE.CylinderGeometry(r,r*.85,h,28,1,true),m,0,h/2+.15,0);c.material=m.clone();c.material.opacity=.2;c.material.side=THREE.DoubleSide;c.userData.sp=sp;return c});
+    const ig=new THREE.OctahedronGeometry(.13,0),ice=[0,1,2,3,4,5].map(i=>add(ig,i%2?wh:gr,0,0,0));
+    const snG=new THREE.OctahedronGeometry(.06,0),snow=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>add(snG,i%3?wh:cy,0,0,0));
+    halo(0x7affea,1.3,4.3,.4);halo(0x6a3aff,.4,3.6,.45);
+    anim=t=>{
+      seal.rotation.y=t*.5;
+      cur.forEach((c,i)=>{c.rotation.y=t*c.userData.sp;c.scale.set(1+Math.sin(t*1.6+i*2)*.06,.85+.2*Math.sin(t*1.1+i),1+Math.sin(t*1.6+i*2)*.06);c.material.opacity=.16+.1*Math.sin(t*1.8+i*1.7)});
+      ice.forEach((m,i)=>{const a=i*TAU/6+t*1.1;m.position.set(Math.cos(a)*1.35,1.15+Math.sin(t*1.9+i*1.2)*.4,Math.sin(a)*1.35);m.rotation.set(t*2+i,t*1.3,0);m.scale.set(1,1.7,1)});
+      snow.forEach((m,i)=>{const k=(t*.3+i/12)%1,a=i*2.4+t*.5,r=.55+.55*((i*5)%4)/4;m.position.set(Math.cos(a)*r,2.9-k*2.8,Math.sin(a)*r);const s=Math.sin(k*Math.PI)+.1;m.scale.setScalar(s*1.1)});
+    };
   }else{
     /* 염제: a crimson seal, flame spikes ringing it, a pair of draconic wings of fire on the back, embers rising */
     const fire=aumat(0xff2a3a,.9),gold=aumat(0xffc23a,.92),dark=aumat(0x2a0408,.9),white=aumat(0xfff0c0,.95);

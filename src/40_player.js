@@ -15,9 +15,9 @@ function derive(){
   const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hlvOf(pf),hx=hlvFx(hl),gf=gearGrowFx(pf.items);
   S={
     cls:pf.cls,job:curJob(pf),hidden:hid,atkCls:hid&&w?styleCls(w.base):pf.cls,level:L,
-    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)*(1+gf.hp)),
-    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+gf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0)),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
-    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+gf.aps)*(1+hx.aps),
+    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)*(1+gf.hp)*(hid?HID_NERF.hp:1)),
+    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+gf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0))*(hid?HID_NERF.atk:1),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
+    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+gf.aps)*(1+hx.aps)*(hid?HID_NERF.aps:1),
     spd:c.spd*(m.spd||1)*(1+ab.spd)*(1+sf.spd),
     crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+gf.crit+hx.crit),critDmg:1.6+sf.critDmg+gf.critDmg,
     armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04)*(1-sf.armor)*(1-gf.armor),

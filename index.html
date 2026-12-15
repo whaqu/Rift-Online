@@ -1585,14 +1585,14 @@ const WICON={warrior:'sword',mage:'staff',archer:'bow',rogue:'sword',cleric:'sta
 /* shared weapons: base 'sword_11' / 'wand_11' are usable by several classes. Must match rw_wcan */
 const SHARED_CLS={sword:['warrior','rogue','darknight'],wand:['cleric','summoner','mage']};
 const wCan=(b,c)=>{const s=SHARED_CLS[wCls(b)];return s?s.includes(c):wCls(b)===c};
-const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',archer_11_3:'크로마이슨 보우',wand_11_3:'크로마이티언 완드',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
+const UNAMES={wing:'대천사 축복의 날개',fwing:'타락천사 암흑의 날개',sword:'만물의 검',archer:'만물의 활',wand:'만물의 완드',lancer:'만물의 창',monk:'만물의 건틀렛',gunner:'만물의 셰리프',sword_11_3:'크로마이스',sword_11_5:'아우로라 클레이모어',archer_11_5:'아우로라 윙보우',wand_11_5:'아우로라 스타프',lancer_11_5:'아우로라 랜스',monk_11_5:'아우로라 건틀릿',gunner_11_5:'아우로라 레일건',archer_11_3:'크로마이슨 보우',wand_11_3:'크로마이티언 완드',helm_11_cloth:'천사의 깃털 두건',wand_8:'모래바람 완드'};
 /* crafted armor: fixed defense / hp at +0 (not from the tier ladder), and its own name colour */
 const UARMOR={helm_11_cloth:{def:333,hp:777,col:'#ffd24a',mat:'깃털',icon:'featherhood',d:'천사의 깃털로 만들어진 두건이다.'}};
 /* icon and material label of an armor piece (crafted ones may have their own) */
 const aIcon=b=>UARMOR[b]&&UARMOR[b].icon||aSlot(b),aMatName=b=>UARMOR[b]&&UARMOR[b].mat||ASETS[aSet(b)].n;
 const isArmorBase=b=>ASLOT_W[aSlot(b)]!=null,gcol=b=>UARMOR[b]?UARMOR[b].col:TIER_COL[wTier(b)-1];
 /* uniques whose attack differs from WATK[10] */
-const UATK={sword_11_3:1000,archer_11_3:1000,wand_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
+const UATK={sword_11_5:2200,archer_11_5:2200,wand_11_5:2200,lancer_11_5:2200,monk_11_5:2200,gunner_11_5:2200,sword_11_3:1000,archer_11_3:1000,wand_11_3:1000,wand_8:600,wing_11:1500,fwing_11:1500};
 const wGrade=b=>wTier(b)>10?'유니크':wTier(b)+'등급('+ZONES[wTier(b)].name+')';
 const WATK=[10,22,40,70,115,180,280,420,620,740,880];   // 10th = abyss drop, 11th = unique (crafted)
 const TIER_COL=['#9aa0a8','#e8e8e8','#5fd26a','#4aa8ff','#b86bff','#ff9a3a','#ff5a5a','#ffd24a','#8affef','#ff3a6a','#ff4fd8'];
@@ -1723,6 +1723,18 @@ const RECIPES=[
    pattern:['.DV..','R..E.','R..V.','.D...','.....']},
   {id:'chromawand',base:'wand_11_3',grade:'유니크',key:{E:'mat:m3',R:'rune:all',V:'mat:m6',D:'rune:void'},
    pattern:['...ED','..R..','.V...','.R...','DV...']},
+  {id:'aurora_sword',base:'sword_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['..K..','..K..','.KRK.','.ACA.','..B..']},
+  {id:'aurora_bow',base:'archer_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.KA..','K..C.','K..R.','K..B.','.KA..']},
+  {id:'aurora_wand',base:'wand_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.KKK.','.KCK.','..R..','..A..','..B..']},
+  {id:'aurora_spear',base:'lancer_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['..K..','.KCK.','..A..','..R..','..B..']},
+  {id:'aurora_gauntlet',base:'monk_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.....','KKKK.','KCAKR','.KKB.','.....']},
+  {id:'aurora_gun',base:'gunner_11_5',grade:'유니크',key:{K:'mat:m11',A:'mat:m10',C:'mat:core',R:'rune:all',B:'rune:abyss'},
+   pattern:['.....','KKKKC','..AKR','..B..','.....']},
   {id:'angel_hood',base:'helm_11_cloth',grade:'전설',key:{F:'mat:m9',E:'mat:m3',S:'rune:sky',R:'rune:all'},
    pattern:['.FEF.','FSRSF','FR.RF','R...R','.....']},
   {id:'angel_rune',out:'rune:angel',grade:'룬',key:{F:'mat:m9',S:'rune:sky',R:'rune:all'},
@@ -1769,6 +1781,7 @@ const MATS={
   m7:{name:'서리 결정',price:70,col:'#bfeaff',icon:'gem',mob:1,desc:'얼어붙은 설원 몬스터의 전리품 · 개당 70G'},
   m8:{name:'고대 유물 조각',price:90,col:'#ffb85a',icon:'shield',mob:1,desc:'고대 사막 유적 몬스터의 전리품 · 개당 90G'},
   m9:{name:'천상의 깃',price:120,col:'#fff0b0',icon:'leaf',mob:1,desc:'천공의 성역 몬스터의 전리품 · 개당 120G'},
+  m11:{name:'극광 결정',price:220,col:'#7affea',icon:'burst',mob:1,desc:'극광 빙하 해안 몬스터의 전리품 · 개당 220G'},
   m10:{name:'심연의 정수',price:160,col:'#ff3a6a',icon:'burst',mob:1,desc:'태초의 심연 몬스터의 전리품 · 개당 160G'},
   sdust:{name:'별의 가루',price:0,col:'#9ad0ff',icon:'star',desc:'던전 클리어·장비 분해로 얻는 가루 · 장비 별자리 성장 재료 (상점 판매 불가)'},
   core:{name:'정예의 핵',price:500,col:'#ff5ad1',icon:'star',mob:1,desc:'엘리트 몬스터가 가끔 남기는 핵 · 개당 500G'},
@@ -1905,14 +1918,14 @@ const ZONES=[
 ];
 const WORLD_R=648;
 /* ---- 두 번째 섬 (b69): a separate island far to the west of the main world, in the same channel. Opens after clearing the rift tower (75 floors) ---- */
-const ISLE={x:-3200,z:-3600,a:300,b:480,T:{x:0,z:345},R:46,LIM:.965};
+const ISLE={x:-3200,z:-3600,a:300,b:480,bS:780,T:{x:0,z:345},R:46,LIM:.965};
 const onIsle=x=>x<-1600;
 const ISLE_DG_Z={coral:14,drake:15},ISLE_DG_BONUS=1.5;   // b78: 2섬 던전에서 잡은 몬스터는 필드 14·15구역 배율 x1.5 (던전이 사냥보다 이득)
-const ISLE_MOB_HP=200000000;   // 2섬 필드 몬스터 기본 체력(몬스터별 hpM/2 배) — b74: 10배 상향(2천만→2억)
+const ISLE_MOB_HP=1000000000;   // 2섬 필드 몬스터 기본 체력(몬스터별 hpM/2 배) — b74: 10배 상향(2천만→2억)
 const ISLE_DG={coral:[-170,240],drake:[80,-350]};   // dungeon entrances, island-local
 /* coastline: an ellipse with a wavy edge (bays and capes). isleN < 1 is land */
 const isleEdge=th=>1+.09*Math.sin(3*th+1.3)+.06*Math.sin(5*th+.4)+.035*Math.sin(9*th+2.1)+.02*Math.sin(14*th);
-const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/ISLE.b)/isleEdge(Math.atan2(lz,lx));
+const isleN=(lx,lz)=>Math.hypot(lx/ISLE.a,lz/(lz<0?ISLE.bS:ISLE.b))/isleEdge(Math.atan2(lz,lx));
 /* bands run north (negative z) from the southern harbour town; the wobble keeps the borders natural */
 const isleS=(lx,lz)=>lz+25*Math.sin(lx*.02)+15*Math.sin(lx*.05+1);
 const ISLE_TOWN={id:0,name:'등대 마을',lo:0,hi:0,isle:true,atmo:11};
@@ -1921,10 +1934,11 @@ const ISLE_ZONES=[
   {id:12,name:'반딧불 밀림',lo:106,hi:114,s0:170,s1:0,isle:true,hpX:3.2,dmX:3.2,xm:3.5,types:['mantis','mantis','sporecap'],col:'#2f6a3a'},
   {id:13,name:'벚꽃 계곡',lo:112,hi:120,s0:0,s1:-165,isle:true,hpX:4,dmX:4,xm:5,types:['kitsune','kitsune','blossomgolem'],col:'#e8a8c8'},
   {id:14,name:'달빛 수정 호수',lo:118,hi:126,s0:-165,s1:-320,isle:true,hpX:5,dmX:5,xm:6.5,types:['moonstag','moonstag','lakewitch'],col:'#3a4a8a'},
-  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'}
+  {id:15,name:'용의 화산봉',lo:124,hi:135,s0:-320,s1:-470,isle:true,hpX:6.5,dmX:6,xm:8,types:['drake','magmabrute','drake','magmabrute'],col:'#6a2a1a'},
+  {id:16,name:'극광 빙하 해안',lo:134,hi:146,s0:-470,s1:-700,isle:true,hpX:8,dmX:7,xm:10,types:['frostknight','auroraray','icegolem','auroraray'],col:'#8ae8ff'}
 ];
 const isleTownD=(x,z)=>Math.hypot(x-ISLE.x-ISLE.T.x,z-ISLE.z-ISLE.T.z);
-function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:ISLE_ZONES[4]}
+function isleZoneL(lx,lz){const s=isleS(lx,lz);return s>170?ISLE_ZONES[0]:s>0?ISLE_ZONES[1]:s>-165?ISLE_ZONES[2]:s>-320?ISLE_ZONES[3]:s>-470?ISLE_ZONES[4]:ISLE_ZONES[5]}
 function isleZoneAt(x,z){if(isleTownD(x,z)<ISLE.R)return ISLE_TOWN;return isleZoneL(x-ISLE.x,z-ISLE.z)}
 /* distance to the nearest town square (main world: origin, island: the harbour) */
 const townD=(x,z)=>onIsle(x)?isleTownD(x,z):Math.hypot(x,z);
@@ -1967,9 +1981,9 @@ const DGDEF={
   abyss:{name:'심연 던전',need:99,zid:10,ml:108,col:0x2a1424,ring:0xff3a6a,rock:0x3a1c30,fl:0x1a0a16,wl:0x2e1226,atmo:{bg:0x07020a,sky:0x1e0816,gr:0x0e0410,hi:.55,sun:.28,sc:0xd090b0,rc:0xff3a6a,ri:.55,fd:.015},mobs:['abyssknight','abyssmage','phantom','abyssknight'],per:2,waves:[2,2,3,3],elite:{hp:9,dm:1},hit:.65,meteor:{d:8000,r:4,w:1.7,first:9,every:[14,9],n:[4,7]},hpFix:[3000000,6000000],judge:{d:8000,r:4.5,w:2.8,w2:2.1,first:18,every:[22,17]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.7,addCap:3,bn:'태초의 마신',hpM:140,dmgM:2,spd:4.4,sc:2.4,r:2,pa:2.3,pr:612,bits:2048,at:'phantom',model:()=>makeAbyssLord(),fly:.7,keep:8,
     pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['abyssmage','abyssknight']},
   /* 두 번째 섬 던전: 보상은 심연 룬/무기 체계를 그대로 쓴다(zid 10). 입구는 섬 안에 있다 */
-  coral:{name:'산호 해저 동굴 던전',isle:true,need:100,zid:10,ml:112,col:0x1a5a6a,ring:0x5ef0d8,rock:0x2a7a82,fl:0x0e2a34,wl:0x18424e,atmo:{bg:0x03121a,sky:0x0a2e3c,gr:0x06202a,hi:.55,sun:.3,sc:0x8ae8e0,rc:0x5ef0d8,ri:.5,fd:.016},mobs:['reefcrab','tidesprite','reefcrab','tidesprite'],per:2,waves:[3,3,5,5],elite:{hp:9,dm:1},hit:.8,meteor:{d:9000,r:4,w:1.7,first:9,every:[8,5],n:[4,7]},hpFix:[4000000000,6000000000],judge:{d:9000,r:4.5,w:2.8,w2:2.1,first:18,every:[13,10]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.4,addCap:6,bn:'심해의 산호왕',hpM:150,dmgM:2.1,spd:3.8,sc:3.2,r:2.4,pa:Math.PI*1.25,pr:3,bits:4096,at:'scorpion',model:()=>makeReefCrab(),keep:8,
+  coral:{name:'산호 해저 동굴 던전',isle:true,need:100,zid:10,ml:112,col:0x1a5a6a,ring:0x5ef0d8,rock:0x2a7a82,fl:0x0e2a34,wl:0x18424e,atmo:{bg:0x03121a,sky:0x0a2e3c,gr:0x06202a,hi:.55,sun:.3,sc:0x8ae8e0,rc:0x5ef0d8,ri:.5,fd:.016},mobs:['reefcrab','tidesprite','reefcrab','tidesprite'],per:2,waves:[3,3,5,5],elite:{hp:9,dm:1},hit:.8,meteor:{d:9000,r:4,w:1.7,first:9,every:[8,5],n:[4,7]},hpFix:[20000000000,30000000000],judge:{d:9000,r:4.5,w:2.8,w2:2.1,first:18,every:[13,10]},p2:{at:2/3,cdm:.75,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.4,addCap:6,bn:'심해의 산호왕',hpM:150,dmgM:2.1,spd:3.8,sc:3.2,r:2.4,pa:Math.PI*1.25,pr:3,bits:4096,at:'scorpion',model:()=>makeReefCrab(),keep:8,
     pat:['slam','bolts','nova','quake','rush','barrage','summon'],adds:['reefcrab','tidesprite']},
-  drake:{name:'용의 둥지 던전',isle:true,need:100,zid:10,ml:128,col:0x5a2a1a,ring:0xff7a2a,rock:0x4a2018,fl:0x2a100a,wl:0x401a12,atmo:{bg:0x120402,sky:0x341208,gr:0x1c0804,hi:.55,sun:.3,sc:0xffb080,rc:0xff7a2a,ri:.6,fd:.016},mobs:['drake','magmabrute','drake','magmabrute'],per:2,waves:[4,5,5,5],elite:{hp:9,dm:1},hit:.88,meteor:{d:12000,r:4.2,w:1.6,first:8,every:[7,4.5],n:[5,8]},hpFix:[4000000000,6000000000],judge:{d:12000,r:4.6,w:2.7,w2:2,first:16,every:[12,9]},p2:{at:2/3,cdm:.72,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.36,addCap:6,bn:'화염의 용왕',hpM:200,dmgM:2.4,spd:4.6,sc:2.4,r:2.2,pa:Math.PI*1.4,pr:3,bits:8192,at:'stormhawk',model:()=>makeDrake(),fly:.7,keep:8,
+  drake:{name:'용의 둥지 던전',isle:true,need:100,zid:10,ml:128,col:0x5a2a1a,ring:0xff7a2a,rock:0x4a2018,fl:0x2a100a,wl:0x401a12,atmo:{bg:0x120402,sky:0x341208,gr:0x1c0804,hi:.55,sun:.3,sc:0xffb080,rc:0xff7a2a,ri:.6,fd:.016},mobs:['drake','magmabrute','drake','magmabrute'],per:2,waves:[4,5,5,5],elite:{hp:9,dm:1},hit:.88,meteor:{d:12000,r:4.2,w:1.6,first:8,every:[7,4.5],n:[5,8]},hpFix:[20000000000,30000000000],judge:{d:12000,r:4.6,w:2.7,w2:2,first:16,every:[12,9]},p2:{at:2/3,cdm:.72,pat:['slam','bolts','rush','quake','nova','barrage','summon']},cdm:.36,addCap:6,bn:'화염의 용왕',hpM:200,dmgM:2.4,spd:4.6,sc:2.4,r:2.2,pa:Math.PI*1.4,pr:3,bits:8192,at:'stormhawk',model:()=>makeDrake(),fly:.7,keep:8,
     pat:['bolts','slam','nova','quake','rush','barrage','summon'],adds:['drake','magmabrute']}
 
 };
@@ -2194,12 +2208,12 @@ const LocalAPI=(()=>{
       if(!a.gq_ts||Date.now()-a.gq_ts>30*60e3){a.gq_n=0;a.gq_ts=Date.now()}
       const zc=[0,0,0,0,0,0,0,0,0,0,0],ze=zc.slice();let ec=0;
       for(const k of kills||[]){
-        let zz=clamp(k.z|0||1,1,15);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
-        const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
+        let zz=clamp(k.z|0||1,1,16);if(zz===10&&a.level<89)zz=9;if(zz>10&&!(a.tower&&a.tower.best>=TOWER_MAX))zz=9;const el=!!k.e,gl=!!k.g;let nn=Math.min(30,k.n|0,Math.floor(tk));if(nn<=0)continue;
+        const lo=[1,8,16,26,40,60,70,78,88,99,100,106,112,118,124,134][zz-1],hi=[10,18,28,42,62,72,80,89,99,110,108,114,120,126,135,146][zz-1];let ml=clamp(k.ml|0||1,lo,hi);ml=Math.min(ml,a.level+10);
         const im=(zz>10?ISLE_ZONES[zz-11].xm:1)*((k.d==='coral'||k.d==='drake')&&zz>10?ISLE_DG_BONUS:1),z=Math.min(zz,10);   /* island: rewards x2.5..x8, drops and materials as in the abyss */
         tk-=nn;got+=nn;zc[z]+=nn;if(el)ze[z]+=nn;if(el)ec+=nn;let bx=Math.floor(nn*(6+ml*4)*(el?6:1)*nm*im);if(a.level>=XP_BOOST.minLv&&k.d&&k.d===boostDg(today())){bx*=XP_BOOST.mult;boosted=true}xx+=bx;gx+=Math.floor(nn*(2+ml*1.6)*(el?5:1)*nm*im);
         if(gl&&!el){const i3=Math.min(nn,3,Math.max(0,8-a.gq_n));if(i3>0){gx+=Math.floor(i3*(2+ml*1.6)*30*nm);a.gq_n+=i3}}
-        const mz=z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
+        const mz=zz===16?11:z===10&&ml>=99?10:Math.min(z,[1,8,16,26,40,60,70,78,88].filter(v=>v<=ml).length);   // monster materials
         for(let i=0;i<nn;i++){if(el){mc[mz]+=2+Math.floor(rnd01()*3);if(rnd01()<.25)cores++}else if(rnd01()<.25)mc[mz]++}
         for(let i=0;i<nn;i++){
           if(z===10&&ml>=99&&rnd01()<(el?.3:.035)*(night?1.4:1)/300){const cls=rnd01()<.6?a.cls:CLASSES[Math.floor(rnd01()*CLASSES.length)],wt=Math.floor(rnd01()*3),b=cls+'_10'+(wt?'_'+wt:'');give(n,'weapon',b,1);drops.push({kind:'weapon',base:b,qty:1})}
@@ -2210,7 +2224,7 @@ const LocalAPI=(()=>{
           else if(rnd01()<.14){let b=ml<10?'hp1':ml<24?(rnd01()<.6?'hp1':'hp2'):(rnd01()<.5?'hp2':'hp3');if(rnd01()<.08)b=['spd','atk','def'][Math.floor(rnd01()*3)];give(n,'potion',b,1);drops.push({kind:'potion',base:b,qty:1})}
         }
       }
-      if(n!==LOCAL_SEMI){for(let i=1;i<=10;i++)if(mc[i]>0){give(n,'mat','m'+i,mc[i]);drops.push({kind:'mat',base:'m'+i,qty:mc[i]})}
+      if(n!==LOCAL_SEMI){for(let i=1;i<=11;i++)if(mc[i]>0){give(n,'mat','m'+i,mc[i]);drops.push({kind:'mat',base:'m'+i,qty:mc[i]})}
         if(cores>0){give(n,'mat','core',cores);drops.push({kind:'mat',base:'core',qty:cores})}}
       a.tokens=tk;a.ts=Date.now();a.gold+=gx;a.kills+=got;
       if(got>0){dqProg(a,'any',0,got);for(let i=1;i<=10;i++)if(zc[i]>0)dqProg(a,'zone',i,zc[i]);if(ec>0)dqProg(a,'elite',0,ec);for(let i=1;i<=10;i++)if(zc[i]>0)hqProg(a,'zone',i,null,zc[i]);if(ec>0)hqProg(a,'elite',0,null,ec)}
@@ -2904,10 +2918,10 @@ function auraBuild(kind,form){
   anim(0);return{kind,form,g,anim};
 }
 function auraApply(o,t,form){
-  const kind=form==='chroma'?'dark':AUKIND[t]||null;form=kind==='omni'?form:null;
+  const kind=form==='chroma'?'dark':form==='aurora'?'aurora':AUKIND[t]||null;form=kind==='omni'?form:null;
   if(o.wau&&o.wau.kind===kind&&o.wau.form===form)return;
   if(o.wau){o.g.remove(o.wau.g);o.wau=null}
-  if(kind&&o.g){o.wau=kind==='tide'||kind==='inferno'?isleAuraBuild(kind):auraBuild(kind,form);o.g.add(o.wau.g)}
+  if(kind&&o.g){o.wau=kind==='tide'||kind==='inferno'||kind==='aurora'?isleAuraBuild(kind):auraBuild(kind,form);o.g.add(o.wau.g)}
 }
 
 /* 만물의 룬 aura: nine elemental fragments (low-poly 3D, one per region) ride a ring of light streams over a golden rune circle. No flat icons. */
@@ -3077,11 +3091,16 @@ function wOmniSword(o,k){
   }
 }
 /* other unique (crafted) weapons share the sword's materials: white metal, gold, magenta core, feathers, nine region gems */
-function wOmniMats(){return{white:M(0xf4f0ff,{metalness:.75,roughness:.18,emissive:0x5a3a6a,emissiveIntensity:.25}),dark:M(0x2a1638,{metalness:.7,roughness:.3}),
+let WPAL=null;   // b83: 'aurora' recolours the omni models for the 2섬 crafted weapons
+const AUR_GEM=[0x7affea,0x6aff9a,0xb88aff,0x6ad0ff],AUR_ORB=[0x7affea,0xb88aff,0x6aff9a];
+function wOmniMats(){if(WPAL==='aurora')return{white:M(0xe8fbff,{metalness:.75,roughness:.15,emissive:0x2a6aa0,emissiveIntensity:.3}),dark:M(0x14284a,{metalness:.7,roughness:.3}),
+  gold:M(0x7affea,{metalness:.7,roughness:.25,emissive:0x1a8a7a,emissiveIntensity:.5}),mag:EM(0x6aff9a,1.5),fire:EM(0xb88aff,1.8),ice:EM(0x7affea,1.8),
+  wood:M(0x2a4a7a,{metalness:.4,roughness:.4}),feather:M(0xdcf4ff,{emissive:0x7affea,emissiveIntensity:.45})};
+  return{white:M(0xf4f0ff,{metalness:.75,roughness:.18,emissive:0x5a3a6a,emissiveIntensity:.25}),dark:M(0x2a1638,{metalness:.7,roughness:.3}),
   gold:M(0xffd873,{metalness:.7,roughness:.28,emissive:0x6a4a10,emissiveIntensity:.35}),mag:EM(0xff4fd8,1.4),fire:EM(0xff8a3a,1.8),ice:EM(0x9ff6ff,1.8),
   wood:M(0x7a4a28),feather:M(0xfff8e0,{emissive:0xffe9a0,emissiveIntensity:.35})}}
-const wOmniGem=(k,i,x,y,z,s)=>{const g=OC(s||.045,EM(parseInt(OMNI_COL[i].slice(1),16),1.9),x,y,z,k);g.scale.set(.9,1.4,1.2);return g};
-const wOmniGlow=(k,x,y,z,s,col)=>{const g=glow(col||0xff4fd8,s,.4);g.position.set(x,y,z);k.add(g);return g};
+const wOmniGem=(k,i,x,y,z,s)=>{const g=OC(s||.045,EM(WPAL?AUR_GEM[i%4]:parseInt(OMNI_COL[i].slice(1),16),1.9),x,y,z,k);g.scale.set(.9,1.4,1.2);return g};
+const wOmniGlow=(k,x,y,z,s,col)=>{const g=glow(col||(WPAL?0x7affea:0xff4fd8),s,.4);g.position.set(x,y,z);k.add(g);return g};
 /* a fan of feathers growing from (x,y): side = +-1, plane 'x' or 'z' */
 function wOmniWing(k,m,x,y,z,side,len,plane){
   for(let i=0;i<3;i++){const l=len-i*len*.2,a=.16+i*.34,d=side*(Math.cos(a)*l/2),h=y+Math.sin(a)*l/2;
@@ -3089,7 +3108,7 @@ function wOmniWing(k,m,x,y,z,side,len,plane){
     if(plane==='z'){f.scale.x=.3;f.rotation.x=side*(Math.PI/2-a)}else{f.scale.z=.3;f.rotation.z=-side*(Math.PI/2-a)}}
 }
 function wOmniOrbit(o,k,list){
-  for(const[y,r,sp,n,col]of list){const l=[];for(let i=0;i<n;i++){const s=OC(.05,EM(col,1.8),0,y,0,k);s.scale.set(.6,1.7,.4);l.push(s)}o.wfx.push({list:l,x:0,y,z:0,r,h:.18,sp})}
+  for(const[y,r,sp,n,col0]of list){const col=WPAL?AUR_ORB[Math.abs(Math.round(sp*10)+n)%3]:col0,l=[];for(let i=0;i<n;i++){const s=OC(.05,EM(col,1.8),0,y,0,k);s.scale.set(.6,1.7,.4);l.push(s)}o.wfx.push({list:l,x:0,y,z:0,r,h:.18,sp})}
 }
 function wOmniBow(o,k){
   const m=wOmniMats();
@@ -3218,6 +3237,9 @@ function wChromaWand(o,k){
 }
 const isChroma=b=>b==='sword_11_3'||b==='archer_11_3'||b==='wand_11_3';
 function wOmniLook(o,b){
+  WPAL=/_11_5$/.test(b)?'aurora':null;try{wOmniLook0(o,b)}finally{WPAL=null}
+}
+function wOmniLook0(o,b){
   const c=wCls(b),one=(fn,s)=>{const k=grp(0,0,0,o.weapon);k.scale.setScalar(s||1);fn(o,k)};
   if(o.shield&&c!=='wand')o.shield.visible=false;
   if(c==='sword'){if(o.shield)o.shield.visible=true;one(b==='sword_11_3'?wChromaSword:wOmniSword,{warrior:1,rogue:.85,darknight:1.14}[o.cls]||1)}
@@ -3241,7 +3263,7 @@ function applyWeaponLook0(o,base){
     else fn(o,ty,t,wmats(t))
   }catch(e){console.error('weapon look',o.cls,b,e)}
   WCUR=null;
-  try{auraApply(o,b==='wand_8'?0:t,isChroma(b)?'chroma':wCls(b))}catch(e){console.error('weapon aura',t,e)}
+  try{auraApply(o,b==='wand_8'?0:t,isChroma(b)?'chroma':/_11_5$/.test(b)?'aurora':wCls(b))}catch(e){console.error('weapon aura',t,e)}
   o.wbase=b;
 }
 
@@ -4148,9 +4170,9 @@ function derive(){
   const dr=Math.min(.8,dmgReduce(ab.def,L)+ab.armor),pk=perkOf(pf),sf=starFx(pf),hl=hlvOf(pf),hx=hlvFx(hl),gf=gearGrowFx(pf.items);
   S={
     cls:pf.cls,job:curJob(pf),hidden:hid,atkCls:hid&&w?styleCls(w.base):pf.cls,level:L,
-    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)*(1+gf.hp)),
-    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+gf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0)),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
-    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+gf.aps)*(1+hx.aps),
+    maxHp:Math.round(((hid?HIDDEN_HP+hx.hp:(c.hp+L*c.hpLv)*(m.hp||1)*(1+hx.hpPct))+ab.hp)*(1+ab.hpPct+(rf?rf.hp:0))*(1+PERK.h.per*pk.h)*(1+sf.hp)*(1+gf.hp)*(hid?HID_NERF.hp:1)),
+    atk:(c.atk+L*c.atkLv+wa)*(m.atk||1)*wt.atk*(1+ab.atk)*(1+PERK.a.per*pk.a)*(1+sf.atk)*(1+gf.atk)*(1+hx.atk)*(1+(rf&&rf.atk||0))*(hid?HID_NERF.atk:1),wa,cdr:Math.min(.5,PERK.c.per*pk.c+sf.cdr),
+    aps:(hid?HID_APS:c.aps)*(m.aps||1)*wt.aps*(1+ab.aps)*(1+(en.aspd||0)*.06)*(1+sf.aps)*(1+gf.aps)*(1+hx.aps)*(hid?HID_NERF.aps:1),
     spd:c.spd*(m.spd||1)*(1+ab.spd)*(1+sf.spd),
     crit:Math.min(.8,c.crit+(m.crit||0)+wt.crit+ab.crit+(en.crit||0)*.05+sf.crit+gf.crit+hx.crit),critDmg:1.6+sf.critDmg+gf.critDmg,
     armor:1-(1-(m.armor||0))*(1-dr)*(1-(en.armor||0)*.04)*(1-sf.armor)*(1-gf.armor),
@@ -6245,6 +6267,7 @@ const HIDDEN_LV=99,HIDDEN_DROP=.01,HIDDEN_DG='sky',ARCH_SYN={atk:1.6,cd:.7,ult:8
 const HIDDEN_HP=10000,HID_SKILL=2,HID_CD=.75,HID_APS=3,HID_F_CD=5;
 /* super armor: no knockback / stun / dungeon hit floor; fixed (armor-ignoring) hits are cut down (duels use no class corrections) */
 const HID_PURE=.3;
+const HID_NERF={hp:.75,atk:.8,aps:.85};   /* b83: 천사·타락천사·대천사 너프 */
 const HIDDEN={
   angel:{name:'천사',item:'hc_angel',itemName:'천사의 서사',col:'#fff4c2',size:1.22,
     story:'천상의 전령. 두 강자의 싸움 사이에서 다친 이들을 돌봅니다.',
@@ -10299,6 +10322,35 @@ function makeMagmaBrute(){
   for(const s of[-1,1]){const r=OC(.38,M(0x2a1a16),s*.85,1.95,0,o.b);r.scale.set(1,.8,1);SP(.12,lv,s*.85,2.25,0,o.b,5,4)}
   return o;
 }
+function makeFrostKnight(){
+  const o=makeHum({kind:'frostknight',skin:0xcfe8ff,cloth:0x2a4a7a,trim:0x9ae8ff,eye:0x7affea,bulk:1.5,head:'helm',weapon:'sword',shield:true,glow:0x7affea,sleeve:true});
+  const ice=EM(0x9ae8ff,1.3),dk=M(0x3a5a8a,{metalness:.5,roughness:.3});
+  for(const s of[-1,1]){const sp=CN(.16,1.1,ice,s*.78,2.05,0,o.b,4);sp.rotation.z=-s*.35;sp.scale.z=.5;const sp2=CN(.1,.7,ice,s*1.0,1.8,-.1,o.b,4);sp2.rotation.z=-s*.8;sp2.scale.z=.5}
+  for(let i=0;i<3;i++){const c=CN(.07,.5+i*.12,ice,(i-1)*.14,2.55,-.05,o.b,4);c.rotation.z=(i-1)*.25}
+  const gl=glow(0x7affea,3,.4);gl.position.set(0,1.3,.4);o.b.add(gl);
+  return o;
+}
+function makeIceGolem(){
+  const g=grp(),b=grp(0,0,0,g),ice=M(0xbfe8ff,{roughness:.2,metalness:.2,emissive:0x2a6aa0,emissiveIntensity:.35}),dk=M(0x3a5a8a,{roughness:.5}),cr=EM(0x7affea,1.5);
+  const legL=grp(-.55,1.2,0,b),legR=grp(.55,1.2,0,b);for(const l of[legL,legR]){CY(.34,.44,1.2,dk,0,-.6,0,l,7);for(let i=0;i<3;i++){const r=CN(.12,.5,ice,Math.cos(i*2.1)*.38,-1.15,Math.sin(i*2.1)*.38,l,4);r.rotation.x=Math.PI}}
+  const torso=grp(0,2.3,0,b);CY(.8,1,1.9,ice,0,0,0,torso,6);OC(.46,cr,0,.15,.72,torso);const cg=glow(0x7affea,2.8,.8);cg.position.set(0,.15,.95);torso.add(cg);
+  for(let i=0;i<7;i++){const a=i/7*TAU,s=CN(.18,.9+(i%3)*.35,ice,Math.cos(a)*.7,.95,Math.sin(a)*.7-.1,torso,4);s.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}
+  const head=grp(0,3.55,0,b);OC(.55,ice,0,0,0,head).scale.set(1,1.15,1);BX(.7,.1,.08,cr,0,.05,.5,head);for(let i=0;i<5;i++){const c=CN(.08,.6+(i%2)*.3,cr,(i-2)*.2,.75,0,head,4);c.rotation.z=(i-2)*.22}
+  const armL=grp(-1.2,2.9,0,b),armR=grp(1.2,2.9,0,b);
+  for(const a of[armL,armR]){CY(.3,.36,1.6,dk,0,-.8,0,a,7);OC(.52,ice,0,-1.8,0,a);for(let i=0;i<3;i++){const c=CN(.1,.55,cr,(i-1)*.22,-2.25,0,a,4);c.rotation.x=Math.PI}OC(.42,ice,0,.2,0,a)}
+  return fin({g,b,legL,legR,armL,armR,torso,head,core:cg,kind:'icegolem'},10,.1,1.7);
+}
+function makeAuroraRay(){
+  const g=grp(),b=grp(0,0,0,g),sk=M(0x2a4a8a,{roughness:.4,emissive:0x1a3a7a,emissiveIntensity:.35,side:THREE.DoubleSide}),bel=M(0xcff8ff,{emissive:0x7affea,emissiveIntensity:.5}),glw=EM(0x7affea,1.6),vio=EM(0xb88aff,1.5);
+  const body=SP(.55,sk,0,0,0,b,10,8);body.scale.set(1,.55,1.8);const belly=SP(.38,bel,0,-.12,.15,b,8,6);belly.scale.set(1,.4,1.8);
+  const head=grp(0,.05,1.0,b);SP(.3,sk,0,0,.15,head,8,6);for(const s of[-1,1]){SP(.06,EM(0xffffff,2),s*.17,.08,.35,head,5,4);const h=CN(.07,.5,vio,s*.2,.2,.1,head,4);h.rotation.set(-1.0,0,-s*.35)}
+  const wl=grp(-.45,0,0,b),wr=grp(.45,0,0,b);
+  for(const[w,s]of[[wl,-1],[wr,1]]){const p=BX(2.3,.06,1.9,sk,s*1.15,0,0,w);p.rotation.z=s*.05;for(let i=0;i<4;i++){const f=BX(2-i*.35,.03,.12,i%2?vio:glw,s*(1.0-i*.08),.04,-.55+i*.38,w)}const tip=CN(.2,.9,glw,s*2.3,0,-.1,w,4);tip.rotation.z=-s*Math.PI/2}
+  for(let i=0;i<6;i++){const t=SP(.16-i*.02,sk,0,-.02*i,-1.0-i*.42,b,5,4);t.scale.set(1,.6,1.3)}
+  const tl=CN(.05,.6,glw,0,-.1,-3.7,b,4);tl.rotation.x=-Math.PI/2;
+  const gl=glow(0x7affea,3.4,.5);gl.position.set(0,-.1,.2);b.add(gl);
+  return fin({g,b,wl,wr,head,gl,kind:'auroraray'},5,.05,.9);
+}
 {
   const ch=(min,max,tel,dur,sp,rec,cd)=>({min,max,tel,dur,sp,rec,cd});
   const NEW={
@@ -10311,7 +10363,10 @@ function makeMagmaBrute(){
     moonstag:{n:'달빛 사슴',hpM:1.8,spd:4.6,r:1,dmgM:1.4,mk:makeMoonStag,contact:true,ai:'boar',at:'boar',col:0xbfe0ff,mat:'flesh',snd:'growl',ch:ch(4,13,.5,.6,4,.7,[2.2,3.4])},
     lakewitch:{n:'호수의 무녀',hpM:1.2,spd:3.3,r:.8,dmgM:1.4,mk:makeLakeWitch,fly:.9,scale:1.1,ai:'seraph',at:'seraph',col:0x8ae0ff,mat:'holy',snd:'chime',cast:{kind:'rain',lo:8,hi:14,col:0x8ae0ff,cd:[2.8,3.8],wind:.85}},
     drake:{n:'화산 비룡',hpM:1.6,spd:5.4,r:1,dmgM:1.5,mk:makeDrake,fly:2,ai:'stormhawk',at:'stormhawk',col:0xff6a2a,mat:'flesh',snd:'screech',cast:{kind:'strike',lo:8,hi:15,col:0xff6a2a,cd:[2.2,3.2],wind:.5}},
-    magmabrute:{n:'용암 거한',hpM:3.2,spd:2.8,r:1.3,dmgM:1.7,mk:makeMagmaBrute,scale:.8,ai:'yeti',at:'yeti',col:0xff5a1a,mat:'stone',snd:'growl'}
+    magmabrute:{n:'용암 거한',hpM:3.2,spd:2.8,r:1.3,dmgM:1.7,mk:makeMagmaBrute,scale:.8,ai:'yeti',at:'yeti',col:0xff5a1a,mat:'stone',snd:'growl'},
+    frostknight:{n:'서리 기사',hpM:2.6,spd:3.4,r:1,dmgM:1.8,mk:makeFrostKnight,scale:1.12,ai:'abyssknight',at:'abyssknight',col:0x7affea,mat:'metal',snd:'clank'},
+    auroraray:{n:'극광 가오리',hpM:1.5,spd:5.2,r:1.1,dmgM:1.6,mk:makeAuroraRay,fly:2.4,ai:'stormhawk',at:'stormhawk',col:0xb88aff,mat:'flesh',snd:'screech',cast:{kind:'strike',lo:8,hi:16,col:0x7affea,cd:[2,3],wind:.5}},
+    icegolem:{n:'빙하 거신',hpM:3.6,spd:2.6,r:1.5,dmgM:1.9,mk:makeIceGolem,scale:.66,contact:true,ai:'golem',at:'golem',col:0x9ae8ff,mat:'stone'}
   };
   for(const k in NEW){MDEF[k]=NEW[k];MTYPES.push(k)}
   /* atmosphere, ambience, music and drifting particles for zones 11..15 */
@@ -10319,22 +10374,24 @@ function makeMagmaBrute(){
   ATMO[12]={bg:0x4a7a5a,sky:0xb8e8c0,gr:0x2a4a2a,hi:.92,sun:.8,sc:0xe8ffd0,rc:0x9aff7a,ri:.5,fd:.0066};
   ATMO[13]={bg:0xe0aec8,sky:0xffe0ee,gr:0x5a6458,hi:.88,sun:.88,sc:0xfff0f0,rc:0xff9ad0,ri:.5,fd:.0048};
   ATMO[14]={bg:0x1e2a5a,sky:0x8aa8ff,gr:0x141a3a,hi:.86,sun:.56,sc:0xc8d8ff,rc:0x8ae0ff,ri:.75,fd:.0058};
+  ATMO[16]={bg:0x0e1a3a,sky:0x6aa8ff,gr:0x0a1430,hi:.9,sun:.5,sc:0xb8e8ff,rc:0x7affea,ri:.9,fd:.0052};
   ATMO[15]={bg:0x5a2418,sky:0xff9a6a,gr:0x2a100a,hi:.86,sun:.76,sc:0xffb080,rc:0xff5a2a,ri:.7,fd:.0070};
-  ZAMB[11]={f:600,q:.4,g:.07,t:'lowpass'};ZAMB[12]={f:1300,q:1.2,g:.04,t:'bandpass'};ZAMB[13]={f:900,q:.5,g:.03,t:'bandpass'};ZAMB[14]={f:2000,q:.8,g:.025,t:'highpass'};ZAMB[15]={f:150,q:.9,g:.08,t:'lowpass'};
+  ZAMB[11]={f:600,q:.4,g:.07,t:'lowpass'};ZAMB[12]={f:1300,q:1.2,g:.04,t:'bandpass'};ZAMB[13]={f:900,q:.5,g:.03,t:'bandpass'};ZAMB[14]={f:2000,q:.8,g:.025,t:'highpass'};ZAMB[15]={f:150,q:.9,g:.08,t:'lowpass'};ZAMB[16]={f:2600,q:1.4,g:.03,t:'highpass'};
   while(ZMUS.length<11)ZMUS.push(ZMUS[ZMUS.length-1]);
   ZMUS[11]={b:196,w:'sine',s:[0,2,4,7,9],oc:[2,4],r:.55};ZMUS[12]={b:164.8,w:'triangle',s:[0,3,5,7,10],oc:[2,4],r:.6};ZMUS[13]={b:220,w:'sine',s:[0,2,5,7,9],oc:[2,4,4],r:.45};
-  ZMUS[14]={b:174.6,w:'sine',s:[0,2,3,7,8],oc:[2,4],r:.4};ZMUS[15]={b:110,w:'sawtooth',s:[0,1,5,7,8],oc:[1,2],r:.55};
+  ZMUS[14]={b:174.6,w:'sine',s:[0,2,3,7,8],oc:[2,4],r:.4};ZMUS[15]={b:110,w:'sawtooth',s:[0,1,5,7,8],oc:[1,2],r:.55};ZMUS[16]={b:196,w:'sine',s:[0,2,4,6,9],oc:[2,4,4],r:.35};
   while(AMB.length<11)AMB.push(AMB[0]);
   AMB[11]={rate:7,cols:[0xffffff,0xbff4ff,0xfff4c8],vy:[.05,.3],sp:.8,y:[.3,3],life:[3,5]};
   AMB[12]={rate:12,cols:[0xd8ff6a,0x9aff5a,0xfff07a],vy:[-.1,.3],sp:.45,y:[.4,4],life:[3,5.5]};
   AMB[13]={rate:22,cols:[0xffb8d8,0xff9ac8,0xfff0f6],vy:[-.6,-.2],sp:.9,y:[2,7],life:[3.5,5.5]};
   AMB[14]={rate:12,cols:[0x9ae8ff,0xe8f4ff,0xb8a8ff],vy:[.1,.6],sp:.3,y:[.3,5],life:[3.5,6]};
+  AMB[16]={rate:28,cols:[0xffffff,0xb8f4ff,0x7affea,0xc8a8ff],vy:[-.9,-.3],sp:.7,y:[2,9],life:[3.5,6]};
   AMB[15]={rate:22,cols:[0xff8a3a,0xffc060,0x5a4a46],vy:[1,3],sp:.8,y:[.2,1.5],life:[1.8,3.2]};
 }
 
 /* ---------- island state ---------- */
 Object.assign(ISLE,{g:null,on:false,anim:null,mini:null,portal:null,ponds:[],wisps:[],pulse:[],npcs:[],smokeT:0});
-const ISLE_COAST=[170,0,-165,-320];
+const ISLE_COAST=[170,0,-165,-320,-470];
 const isleTX=()=>ISLE.x+ISLE.T.x,isleTZ=()=>ISLE.z+ISLE.T.z;
 const towerDone=()=>!!(SES&&SES.pf&&(SES.pf.twb||0)>=TOWER_MAX);
 
@@ -10416,15 +10473,15 @@ function isleBuild(){
 
   /* ---- ground: land at y=0, the sea floor sinks past the shore ---- */
   try{
-    const W=ISLE.a*2.7,H=ISLE.b*2.55,geo=new THREE.PlaneGeometry(W,H,Math.round(W/(low?6:4.5)),Math.round(H/(low?6:4.5)));geo.rotateX(-Math.PI/2);
+    const W=ISLE.a*2.7,H=(ISLE.b+ISLE.bS)*1.28,geo=new THREE.PlaneGeometry(W,H,Math.round(W/(low?6:4.5)),Math.round(H/(low?6:4.5)));geo.rotateX(-Math.PI/2);geo.translate(0,0,(ISLE.b-ISLE.bS)*.64);
     const pos=geo.attributes.position,PA=pos.array,col=new Float32Array(pos.count*3),sand=new Float32Array(pos.count),cc=new THREE.Color(),c2=new THREE.Color();
-    const ZC=[[0x4a8634,0x56923c],[0x2a6a2c,0x347a34],[0x3c8632,0x48943a],[0x3a4a78,0x46588a],[0x3a2a26,0x2a1e1c]];
+    const ZC=[[0x4a8634,0x56923c],[0x2a6a2c,0x347a34],[0x3c8632,0x48943a],[0x3a4a78,0x46588a],[0x3a2a26,0x2a1e1c],[0xcfe8f4,0xe4f4fc]];
     for(let i=0;i<pos.count;i++){
       const lx=PA[i*3],lz=PA[i*3+2],n=isleN(lx,lz),s=isleS(lx,lz);
-      const zi=s>170?0:s>0?1:s>-165?2:s>-320?3:4,nn=Math.sin(lx*.11+Math.sin(lz*.13)*2)+Math.cos(lz*.09+Math.sin(lx*.17)*1.7)+Math.sin((lx+lz)*.31)*.4;
+      const zi=s>170?0:s>0?1:s>-165?2:s>-320?3:s>-470?4:5,nn=Math.sin(lx*.11+Math.sin(lz*.13)*2)+Math.cos(lz*.09+Math.sin(lx*.17)*1.7)+Math.sin((lx+lz)*.31)*.4;
       cc.set(ZC[zi][0]);c2.set(ZC[zi][1]);cc.lerp(c2,clamp(nn*.5+.5,0,1));
       /* soft borders between zones */
-      for(let b=0;b<4;b++){const d=s-ISLE_COAST[b];if(Math.abs(d)<16){const o=d>0?b+1:b;if(o!==zi){c2.set(ZC[o][0]);cc.lerp(c2,.5-Math.abs(d)/32)}}}
+      for(let b=0;b<5;b++){const d=s-ISLE_COAST[b];if(Math.abs(d)<16){const o=d>0?b+1:b;if(o!==zi){c2.set(ZC[o][0]);cc.lerp(c2,.5-Math.abs(d)/32)}}}
       if(zi===2&&Math.sin(lx*.05+Math.cos(lz*.04)*3)>.8){c2.set(0xd87aa8);cc.lerp(c2,.5)}   // petal carpets in the cherry valley
       let y=0,sd=0;
       if(n>.925){const k=clamp((n-.925)/.03,0,1);c2.set(0xd4b47c);cc.lerp(c2,k);sd=k>.5?1:0}
@@ -10438,7 +10495,7 @@ function isleBuild(){
   /* ---- sea: one big translucent sheet over the sinking sand (shallows look turquoise) + a foam line ---- */
   {const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({color:0x1670b0,transparent:true,opacity:.84,roughness:.45,metalness:.05,emissive:0x0a3c70,emissiveIntensity:.55,depthWrite:false}));
     sea.rotation.x=-Math.PI/2;sea.position.set(X,-.22,Z);sea.renderOrder=1;G0.add(sea);
-    const N=240,P=[],I=[];for(let i=0;i<=N;i++){const th=i/N*TAU,k=Math.hypot(Math.cos(th)/ISLE.a,Math.sin(th)/ISLE.b),rc=isleEdge(th)/k;for(const f of[.992,1.03]){P.push(X+Math.cos(th)*rc*f,-.12,Z+Math.sin(th)*rc*f)}if(i<N){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    const N=240,P=[],I=[];for(let i=0;i<=N;i++){const th=i/N*TAU,k=Math.hypot(Math.cos(th)/ISLE.a,Math.sin(th)/(Math.sin(th)<0?ISLE.bS:ISLE.b)),rc=isleEdge(th)/k;for(const f of[.992,1.03]){P.push(X+Math.cos(th)*rc*f,-.12,Z+Math.sin(th)*rc*f)}if(i<N){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));if(fg.setIndex)fg.setIndex(I);
     const foam=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));foam.renderOrder=2;G0.add(foam);
     ISLE.sea=sea;ISLE.foam=foam;
@@ -10593,8 +10650,48 @@ function isleBuild(){
       CY(.22,.3,8,bone,0,.25,0,g,6).rotation.x=Math.PI/2;const sk=BX(1.2,.9,1.8,bone,0,.6,4.6,g);for(const t of[-1,1]){const h=CN(.18,1.2,bone,t*.45,1.3,4.2,g,5);h.rotation.x=-.6}addObst(s.x,s.z,3.2)}
     cover(15,1200,new THREE.ConeGeometry(.2,1.1,4),M(0xffffff,{roughness:1,emissive:0x401008,emissiveIntensity:.6}),[0x3a2220,0x4a2a24,0x2e1c1c],[.6,1.1],false);
   }catch(e){console.error('isle z15',e)}
+  /* ---- 16 극광 빙하 해안: ice spires, frosted pines, frozen lakes, a leviathan skeleton, the aurora overhead ---- */
+  try{
+    const NS=cnt(190),sp=im(new THREE.OctahedronGeometry(1,0),M(0xffffff,{emissive:0x2a6aa0,emissiveIntensity:.8,roughness:.12,metalness:.25}),NS);
+    const ks=placeIn(16,NS,1.2,(i,x,z)=>{const s=.7+R()*1.5,h=2.5+R()*(i%7===0?14:6);instSet(sp,i,x,h*.5,z,s*.55,h*.5,s*.55,R()*6,pick([0xe8fbff,0x9ae8ff,0x7affea,0xb8a8ff]));if(i%4===0)pulse(x,h*.6,z,pick([0x7affea,0x9ae8ff,0xb88aff]),s*5,.4);addObst(x,z,s*.5+.2)});done(sp,ks);
+    const NP=cnt(120),tr=im(treeGeo('ptrunk'),M(0x6a7aa0,{flatShading:false}),NP),cn=im(treeGeo('pine'),TQ()?M(0xffffff,{roughness:.8,flatShading:false,vertexColors:true,side:THREE.DoubleSide,emissive:0x1a3a5a,emissiveIntensity:.3}):M(0xffffff,{roughness:.85,flatShading:false,emissive:0x1a3a5a,emissiveIntensity:.3}),NP);
+    const kp=placeIn(16,NP,1.2,(i,x,z)=>{const s=1+R()*.8,ry=R()*6;instSet(tr,i,x,0,z,s,s,s,ry);instSet(cn,i,x,0,z,s,s,s,ry,pick(TQ()?[0xe8fbff,0xcfeaff,0xb8e0f4]:[0xcfeaff,0xb0d4ee,0x9ac4e0]));regNode('wood',x,z,[[tr,i],[cn,i]],addObst(x,z,.6*s+.2),s)});done(tr,kp);done(cn,kp);
+    /* frozen lakes with a faint inner glow */
+    for(let i=0;i<cnt(6);i++){const s=spot(16,14,.1,.75);if(!s)continue;const r=8+R()*8;
+      const w=new THREE.Mesh(new THREE.CircleGeometry(r,32),M(0xbfe8ff,{transparent:true,opacity:.85,emissive:0x3a8ad0,emissiveIntensity:.7,roughness:.04,metalness:.4}));w.rotation.x=-Math.PI/2;w.position.set(s.x,.07,s.z);G0.add(w);ISLE.ponds.push(w);
+      const g=glow(0x7affea,r*2.4,.28);g.position.set(s.x,.6,s.z);G0.add(g);bigObst(s.x,s.z,r+.4,true)}
+    /* snowdrifts */
+    const ND=cnt(220),dr=im(new THREE.SphereGeometry(1,8,5,0,TAU,0,Math.PI/2),M(0xf4fbff,{roughness:.9}),ND,false);
+    const kd=placeIn(16,ND,.05,(i,x,z)=>{const s=1+R()*2.4;instSet(dr,i,x,0,z,s*1.6,s*.55,s*1.2,R()*6,pick([0xf4fbff,0xe0f0fa,0xd0e8f6]))});done(dr,kd);
+    /* glowing frost blossoms */
+    const NF=cnt(520),st=im(new THREE.CylinderGeometry(.02,.02,.35,3),M(0x7ab0c8),NF,false),fl=im(new THREE.OctahedronGeometry(.16,0),M(0xffffff,{emissive:0x3a6a8a,emissiveIntensity:.9}),NF,false);
+    const kf=placeIn(16,NF,.05,(i,x,z)=>{const s=.8+R()*.8;instSet(st,i,x,.17*s,z,s,s,s,0);instSet(fl,i,x,.42*s,z,s,s,s,R()*6,pick([0x7affea,0xb88aff,0xe8fbff,0x9ae8ff]))});done(st,kf);done(fl,kf);
+    /* a frozen leviathan: giant ribs and a skull half buried in the ice */
+    const ibone=M(0xdcf2ff,{roughness:.25,metalness:.15,emissive:0x2a6a9a,emissiveIntensity:.35});
+    for(let i=0;i<cnt(4);i++){const s=spot(16,11,0,.8);if(!s)continue;const g=grp(s.x,0,s.z,G0);g.rotation.y=R()*TAU;
+      for(let j=0;j<8;j++){const rb=mesh(new THREE.TorusGeometry(5.2-Math.abs(j-3.5)*.5,.38,5,12,Math.PI),ibone,0,0,-8+j*2.3,g);rb.rotation.y=Math.PI/2}
+      CY(.5,.7,20,ibone,0,.5,0,g,6).rotation.x=Math.PI/2;const sk=BX(3.2,2.2,4.6,ibone,0,1.4,12.5,g);for(const t of[-1,1]){const h=CN(.4,3,ibone,t*1.1,3,11.5,g,5);h.rotation.x=-.5;SP(.22,EM(0x7affea,2),t*1.2,1.8,14.7,g,5,4)}
+      const gl=glow(0x7affea,18,.3);gl.position.set(0,2,0);g.add(gl);addObst(s.x,s.z,6.2)}
+    /* the gate: two crystal pillars and a glowing arch where the volcano gives way to the ice */
+    {const gx=X+(R()<.5?-70:70),gz=Z-474,g=grp(gx,0,gz,G0),ic=M(0xcff0ff,{roughness:.15,emissive:0x3a9ad0,emissiveIntensity:.7}),gem=EM(0x7affea,1.8);
+      for(const sd of[-1,1]){const p=OC(1,ic,sd*9,7,0,g);p.scale.set(2.2,7,2.2);addObst(gx+sd*9,gz,2.4).solid=true;const t=CN(.9,3,gem,sd*9,15,0,g,4);t.rotation.x=0;pulse(gx+sd*9,8,gz,0x7affea,12,.45)}
+      const arc=mesh(new THREE.TorusGeometry(9,.55,6,28,Math.PI),gem,0,10.5,0,g);const ar2=mesh(new THREE.TorusGeometry(7.6,.18,5,28,Math.PI),EM(0xb88aff,1.6),0,10.5,0,g);
+      pulse(gx,17,gz,0x7affea,26,.4)}
+    /* floating frost wisps */
+    for(let i=0;i<cnt(70);i++){const s=spot(16,0,0,.9);if(!s)continue;const g=glow(pick([0x7affea,0xb88aff,0xe8fbff]),1.4,.7);g.position.set(s.x,1.6,s.z);G0.add(g);ISLE.wisps.push({s:g,x:s.x,z:s.z,ph:R()*6})}
+    cover(16,1400,new THREE.ConeGeometry(.12,.7,4),M(0xffffff,{roughness:.8,emissive:0x1a3a5a,emissiveIntensity:.5}),[0xcfeaff,0xe8fbff,0x9ac8e8],[.7,.9],false);
+    /* the aurora: wavy curtains of coloured light high above the zone, swaying (moved in isleTick) */
+    {const tx=document.createElement('canvas');tx.width=4;tx.height=128;const cx=tx.getContext('2d');
+      if(cx&&cx.createLinearGradient){const gr=cx.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.18,'rgba(255,255,255,.55)');gr.addColorStop(.7,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,4,128)}
+      const map=new THREE.CanvasTexture(tx);ISLE.aur=[];
+      for(let i=0;i<(low?3:5);i++){const W=150+R()*60,Hh=46+R()*20,SEG=24,geo=new THREE.PlaneGeometry(W,Hh,SEG,1),A=geo.attributes.position,C=new Float32Array(A.count*3),cA=[[.48,1,.92],[.42,1,.6],[.72,.54,1]],mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+        for(let v=0;v<A.count;v++){const u=(A.array[v*3]/W+.5),cc=mix(mix(cA[0],cA[1],clamp(u*2,0,1)),cA[2],clamp(u*2-1,0,1)),f=A.array[v*3+1]<0?.5:1;C[v*3]=cc[0]*f;C[v*3+1]=cc[1]*f;C[v*3+2]=cc[2]*f}
+        geo.setAttribute('color',new THREE.BufferAttribute(C,3));
+        const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map,vertexColors:true,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+        m.position.set(X+(i-2)*70+R()*30,62+R()*14,Z-540-R()*130);m.rotation.y=(R()-.5)*1.1;m.frustumCulled=false;m.renderOrder=3;G0.add(m);ISLE.aur.push({m,base:A.array.slice(),W,ph:R()*6,sp:.25+R()*.2})}}
+  }catch(e){console.error('isle z16',e)}
   /* balance mode: the same ground tiles, merging, chunks and culling the first world gets (animated parts are kept as they are) */
-  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g,ISLE.mill].concat((ISLE.anim||[]).map(a=>a.g)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
+  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g,ISLE.mill].concat((ISLE.anim||[]).map(a=>a.g)).concat((ISLE.aur||[]).map(a=>a.m)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
   G0.visible=false;
   isleMiniBuild();
 }
@@ -10603,7 +10700,7 @@ const _cl=new THREE.Color();
 /* minimap picture of the island, drawn once */
 function isleMiniBuild(){
   try{
-    const N=200,S=1300,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');if(!g||!g.fillRect)return;
+    const N=260,S=1700,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');if(!g||!g.fillRect)return;
     const zc=ISLE_ZONES.map(z=>z.col);
     for(let j=0;j<N;j+=2)for(let i=0;i<N;i+=2){const lx=(i/N-.5)*S,lz=(j/N-.5)*S,n=isleN(lx,lz);
       g.fillStyle=n>1?'#1d5f8e':n>.93?'#e8d49a':zc[isleZoneL(lx,lz).id-11];g.fillRect(i,j,2,2)}
@@ -10636,6 +10733,7 @@ function isleTick(dt){
   for(const p of ISLE.pulse)p.s.material.opacity=p.b*(.75+.25*Math.sin(t*2+p.ph));
   for(const w of ISLE.ponds)w.material.emissiveIntensity=.55+Math.sin(t*1.5+w.position.x)*.12;
   for(const w of ISLE.wisps){if(d2(w.x,w.z,P.x,P.z)>60*60)continue;w.s.position.set(w.x+Math.sin(t*.7+w.ph)*1.6,1.3+Math.sin(t*1.3+w.ph)*.6,w.z+Math.cos(t*.6+w.ph)*1.6);w.s.material.opacity=.45+.35*Math.sin(t*3+w.ph)}
+  if(ISLE.aur&&P.z<ISLE.z-300)for(const a of ISLE.aur){const pa=a.m.geometry.attributes.position,A=pa.array,B=a.base;for(let v=0;v<pa.count;v++){const x=B[v*3];A[v*3+2]=Math.sin(x*.045+t*a.sp*2+a.ph)*7;A[v*3+1]=B[v*3+1]+Math.sin(x*.03+t*a.sp+a.ph)*(B[v*3+1]>0?4:0)}pa.needsUpdate=true;a.m.material.opacity=.42+.2*Math.sin(t*.5+a.ph)}
   if(ISLE.crater){const c=ISLE.crater;c.g.material.opacity=.45+Math.sin(t*1.7)*.12;
     if(d2(c.x,c.z,P.x,P.z)<260*260){ISLE.smokeT-=dt;if(ISLE.smokeT<=0){ISLE.smokeT=balOn()?.35:.12;emit(c.x+rnd(-5,5),46,c.z+rnd(-5,5),rnd(-1,1),rnd(3,6),rnd(-1,1),rnd(3,5),pick([0x5a4a46,0x7a6a66,0xff7a3a]),0)}}}
 }
@@ -10695,7 +10793,7 @@ function towerConquered(){
 }
 
 /* ---------- the island as a map (teleport scroll + world map): zones, town, dungeon entrances ---------- */
-function isleMapXf(c){const W=c.width,S=1300,sc=(W-28)/S;return{W,sc,mx:x=>W/2+(x-ISLE.x)*sc,mz:z=>W/2+(z-ISLE.z)*sc,wx:px=>ISLE.x+(px-W/2)/sc,wz:py=>ISLE.z+(py-W/2)/sc}}
+function isleMapXf(c){const W=c.width,S=1700,sc=(W-28)/S;return{W,sc,mx:x=>W/2+(x-ISLE.x)*sc,mz:z=>W/2+(z-ISLE.z)*sc,wx:px=>ISLE.x+(px-W/2)/sc,wz:py=>ISLE.z+(py-W/2)/sc}}
 function isleDgList(){return Object.keys(ISLE_DG).map(id=>{const p=DGP.find(q=>q.dg===id&&q.isle);return{id,x:p?p.x:ISLE.x+ISLE_DG[id][0],z:p?p.z:ISLE.z+ISLE_DG[id][1]}})}
 function drawIsleBigMap(c,rowsEl){
   const g=c&&c.getContext&&c.getContext('2d');if(!g)return;
@@ -11045,6 +11143,23 @@ function isleAuraBuild(kind){
       waves.forEach((w,i)=>{const k=(t*.45+i/3)%1;w.position.y=.15+k*2.7;const s=.75+k*.7;w.scale.set(s,s,1)});
       shells.forEach((m,i)=>{const a=i*TAU/7+t*1.2;m.position.set(Math.cos(a)*1.3,1.2+Math.sin(t*2+i*1.4)*.3,Math.sin(a)*1.3);m.rotation.set(Math.PI,-a,.35)});
       bubs.forEach((m,i)=>{const k=(t*.32+i/12)%1,a=i*2.4+t*.6,r=.5+.5*((i*5)%4)/4;m.position.set(Math.cos(a)*r,.1+k*2.9,Math.sin(a)*r);const s=Math.sin(k*Math.PI)+.1;m.scale.setScalar(s*1.1)});
+    };
+  }else if(kind==='aurora'){
+    /* 극광: an icy seal on the ground, two slowly turning curtains of aurora light round the body, ice shards circling, snow motes drifting */
+    const cy=aumat(0x7affea,.8),gr=aumat(0x6aff9a,.75),vi=aumat(0xb88aff,.8),wh=aumat(0xeafcff,.95);
+    const seal=new THREE.Group();seal.position.y=.09;g.add(seal);
+    for(const[r,w,m]of[[1.65,.05,cy],[1.3,.025,vi],[.85,.02,wh]])add(new THREE.TorusGeometry(r,w,4,48),m,0,0,0,seal).rotation.x=Math.PI/2;
+    const shard=new THREE.ConeGeometry(.1,.55,4);
+    for(let i=0;i<10;i++){const a=i*TAU/10,s=add(shard,i%2?cy:wh,Math.sin(a)*1.5,.25,Math.cos(a)*1.5,seal);s.scale.z=.25}
+    const cur=[[1.15,3.1,cy,.55],[1.4,2.5,vi,-.4]].map(([r,h,m,sp])=>{const c=add(new THREE.CylinderGeometry(r,r*.85,h,28,1,true),m,0,h/2+.15,0);c.material=m.clone();c.material.opacity=.2;c.material.side=THREE.DoubleSide;c.userData.sp=sp;return c});
+    const ig=new THREE.OctahedronGeometry(.13,0),ice=[0,1,2,3,4,5].map(i=>add(ig,i%2?wh:gr,0,0,0));
+    const snG=new THREE.OctahedronGeometry(.06,0),snow=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>add(snG,i%3?wh:cy,0,0,0));
+    halo(0x7affea,1.3,4.3,.4);halo(0x6a3aff,.4,3.6,.45);
+    anim=t=>{
+      seal.rotation.y=t*.5;
+      cur.forEach((c,i)=>{c.rotation.y=t*c.userData.sp;c.scale.set(1+Math.sin(t*1.6+i*2)*.06,.85+.2*Math.sin(t*1.1+i),1+Math.sin(t*1.6+i*2)*.06);c.material.opacity=.16+.1*Math.sin(t*1.8+i*1.7)});
+      ice.forEach((m,i)=>{const a=i*TAU/6+t*1.1;m.position.set(Math.cos(a)*1.35,1.15+Math.sin(t*1.9+i*1.2)*.4,Math.sin(a)*1.35);m.rotation.set(t*2+i,t*1.3,0);m.scale.set(1,1.7,1)});
+      snow.forEach((m,i)=>{const k=(t*.3+i/12)%1,a=i*2.4+t*.5,r=.55+.55*((i*5)%4)/4;m.position.set(Math.cos(a)*r,2.9-k*2.8,Math.sin(a)*r);const s=Math.sin(k*Math.PI)+.1;m.scale.setScalar(s*1.1)});
     };
   }else{
     /* 염제: a crimson seal, flame spikes ringing it, a pair of draconic wings of fire on the back, embers rising */
@@ -11398,7 +11513,7 @@ async function boot(){
   $('lhelp').textContent=IS_TOUCH?'조이스틱으로 이동, 오른쪽 버튼으로 공격합니다.':'WASD 이동 · 마우스 공격 · Q/E/R 스킬 · F 궁극기(만렙) · Space 대시 · C 마을 귀환';
   hideLoading();if(mode==='down')return;showTitle(mode);
 }
-if(window.__RW_TEST)window.__RW={SK,ACTS,tickSkills,worldTreeBuild,golemBuild,myCos,growBonus,gearGrowFx,growNeed,growGold,salvageDust,COSMETICS,cosApply,cosBuild,openGrow,openDuelShop,gearApply,UARMOR,UNAMES,cam,isleReset,balCull,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
+if(window.__RW_TEST)window.__RW={SK,ACTS,tickSkills,worldTreeBuild,golemBuild,myCos,growBonus,gearGrowFx,growNeed,growGold,salvageDust,COSMETICS,cosApply,cosBuild,openGrow,openDuelShop,gearApply,UARMOR,UNAMES,cam,isleReset,balCull,LV_CAP,MAXLV,HLV_MAX,hlvNeed,hlvFx,xpNeed,ARCH_SYN,towerDone,ISLE,ISLE_ZONES,isleZoneAt,onIsle,isleN,isleClamp,isleTownD,fieldOk,isleMenu,isleTravel,openIsleGate,isleBuild,isleTick,get worldG(){return worldG},DGP,MTYPES,MDEF,animMob,updateMobAuth,mobHp,mobLevel,inTown,respawn,buildWorld,WORLD,resetMobs,zoneAt,NET,netSendHit,netFlushHits,netLoad,checkParty,doDash,starFx,starTotal,wingFactor,wingOk,runeBonus,runeFx,warmUp,get fontsOk(){return typeof warmFonts},dollHtml,boxEffect,boxRank,applyUiSkin,openSettings,towerWindowHtml,TPORT,towerPortal,towerStairs,MOBS,TW,BOXES,RECIPES,towerEnter,towerExit,towerUpdate,openChallenge,openShop,noShop2:noShop,UARMOR,UATK,wName,armorName,weaponAtk,armorDef,recipeNeed,craftMatch,recipeCells,testExhibit,testCull,TEST,TS,testBegin,testEnter,testSpawn,testClear,testList,testTables,testTableHtml,testSetHp,testHurt,openTest,killMob,applyMobDmg,netChatSend,chatCatch,hidCutscene,cutFinish,cutTake,get CUT(){return CUT},wReq,wGrade,dgWarn,noShop,sessionCheck,openTrade,HIDDEN,HJOBS,curJob,jobDef,isBound,canUse,archSyn,openHidden,makeHeroFor,UNAMES,weaponRuneFx,angelSyn,WB,wbSec,applyMobDmg2:applyMobDmg,save,bindKey,keyMap,keyLabel,openKeys,KEYB,keyReleased2:keyReleased,myOmni,omniApply,myHood,hoodApply,aIcon,aMatName,get PM(){return PM},RECIPES,craftMatch,recipeCells,craftHtml,openSmith,applyWeaponLook,makeHeroFor,wCan,wName,craftable,balEntities,openDaily,openQuest,questMark,questDef,interact,nearNpc,runeFrom,RUNES,keyName,API,errKo,isTyping,qTouchCheck,keyReleased,releaseAll,pushOut,WORLD,hurtPlayer,glidePose,qPlunge,keys,mv,movePlayer,tpPlayers,INV_TABS,teleportTo,startRecall,tickRecall,runEnemyEvent,myGolems,netUpdate,onPos,DU,duelRequest,duelAccept,duelSpectate,duelUpdate,duelQuit,duelShows,onDuelAsk,onDuelYes,onDuelHit,onDuelEnd,dealMob,openParty,NET,ROGUE_VAMP,golemCount,DECOYS,qCharge,qPower,trySkill,golemBuild,SK,tickSkills,byValue,get DGP(){return DGP},get entG(){return entG},CLS,buildPlayerModel,applyWeaponLook,animHeroFor,makeHeroFor,REGION_RUNE,wTier,weaponAtk,sellValue,RUNE_MATCH,WTMOD,wName,weaponRuneFx,runeMatch,runeDesc,wType,zoneAt,GUIDE,guideToggle,guideUpdate,dgClampXZ,netConnect,CLQ,hbOn,applyHB,onCb,onCh,rightClickSkill,effSpd,effAps,JOBS,DG,DGDEF,DGP,openMap,RUNES,dgStart,dgEnter,dgLeave,dgTick,dgRespawn,runeFx,applyMobDmg,startRecall,cancelRecall,GUARD,guardProbe,guardTrip,guardStart,writeSave,TUNE,save,renderer,scene,camera,sun,hemi,mouse,keys,skillOf,tryAttackInput,aimDir,onPos,syncPeers,loadSave,setTouchMode,onLevelUp,netPresence,SK,ACTS,ULT,DECOYS,skReset,tickSkills,skBusy,tickPlayer,removeMob,compactMobs,PB,entG,SES,API,LocalAPI,get P(){return P},get S(){return S},MOBS,UI,NET,frame,enterGame,boot,initLogin,derive,dealMob,flushKills,registerKill,trySkill,doAttack,usePotionKey,openInventory,openShop,openSmith,openJob,openAuction,openParty,openSettings,openGM,showTitle,interact,nearNpc,rebuild:()=>buildWorld(),WORLD,GAT,gatherArc,gatherLine,tickGather,flushGather,MATS,gatLvOf,hurtPlayer,respawn,KB,CLASSES,JOBS,JOB_KIDS,buildPlayerModel,newPlayer,nightK,huntInfo,updateAtmo,makeMobObj,makeHeroFor,animHeroFor,applyWeaponLook,WLOOK,myWeaponBase,openPerks,perkOf,MDEF,DYING,ZONES,WORLD_R,zoneAt,mobLevel,armorBonus,armorName,armorDef,armorHp,wName,wType,sellValue,enhCost,ASLOTS,ASET_KEYS,drawMini,buildWorld};
 else boot();
 
 </script>

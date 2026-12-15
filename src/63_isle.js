@@ -86,6 +86,35 @@ function makeMagmaBrute(){
   for(const s of[-1,1]){const r=OC(.38,M(0x2a1a16),s*.85,1.95,0,o.b);r.scale.set(1,.8,1);SP(.12,lv,s*.85,2.25,0,o.b,5,4)}
   return o;
 }
+function makeFrostKnight(){
+  const o=makeHum({kind:'frostknight',skin:0xcfe8ff,cloth:0x2a4a7a,trim:0x9ae8ff,eye:0x7affea,bulk:1.5,head:'helm',weapon:'sword',shield:true,glow:0x7affea,sleeve:true});
+  const ice=EM(0x9ae8ff,1.3),dk=M(0x3a5a8a,{metalness:.5,roughness:.3});
+  for(const s of[-1,1]){const sp=CN(.16,1.1,ice,s*.78,2.05,0,o.b,4);sp.rotation.z=-s*.35;sp.scale.z=.5;const sp2=CN(.1,.7,ice,s*1.0,1.8,-.1,o.b,4);sp2.rotation.z=-s*.8;sp2.scale.z=.5}
+  for(let i=0;i<3;i++){const c=CN(.07,.5+i*.12,ice,(i-1)*.14,2.55,-.05,o.b,4);c.rotation.z=(i-1)*.25}
+  const gl=glow(0x7affea,3,.4);gl.position.set(0,1.3,.4);o.b.add(gl);
+  return o;
+}
+function makeIceGolem(){
+  const g=grp(),b=grp(0,0,0,g),ice=M(0xbfe8ff,{roughness:.2,metalness:.2,emissive:0x2a6aa0,emissiveIntensity:.35}),dk=M(0x3a5a8a,{roughness:.5}),cr=EM(0x7affea,1.5);
+  const legL=grp(-.55,1.2,0,b),legR=grp(.55,1.2,0,b);for(const l of[legL,legR]){CY(.34,.44,1.2,dk,0,-.6,0,l,7);for(let i=0;i<3;i++){const r=CN(.12,.5,ice,Math.cos(i*2.1)*.38,-1.15,Math.sin(i*2.1)*.38,l,4);r.rotation.x=Math.PI}}
+  const torso=grp(0,2.3,0,b);CY(.8,1,1.9,ice,0,0,0,torso,6);OC(.46,cr,0,.15,.72,torso);const cg=glow(0x7affea,2.8,.8);cg.position.set(0,.15,.95);torso.add(cg);
+  for(let i=0;i<7;i++){const a=i/7*TAU,s=CN(.18,.9+(i%3)*.35,ice,Math.cos(a)*.7,.95,Math.sin(a)*.7-.1,torso,4);s.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}
+  const head=grp(0,3.55,0,b);OC(.55,ice,0,0,0,head).scale.set(1,1.15,1);BX(.7,.1,.08,cr,0,.05,.5,head);for(let i=0;i<5;i++){const c=CN(.08,.6+(i%2)*.3,cr,(i-2)*.2,.75,0,head,4);c.rotation.z=(i-2)*.22}
+  const armL=grp(-1.2,2.9,0,b),armR=grp(1.2,2.9,0,b);
+  for(const a of[armL,armR]){CY(.3,.36,1.6,dk,0,-.8,0,a,7);OC(.52,ice,0,-1.8,0,a);for(let i=0;i<3;i++){const c=CN(.1,.55,cr,(i-1)*.22,-2.25,0,a,4);c.rotation.x=Math.PI}OC(.42,ice,0,.2,0,a)}
+  return fin({g,b,legL,legR,armL,armR,torso,head,core:cg,kind:'icegolem'},10,.1,1.7);
+}
+function makeAuroraRay(){
+  const g=grp(),b=grp(0,0,0,g),sk=M(0x2a4a8a,{roughness:.4,emissive:0x1a3a7a,emissiveIntensity:.35,side:THREE.DoubleSide}),bel=M(0xcff8ff,{emissive:0x7affea,emissiveIntensity:.5}),glw=EM(0x7affea,1.6),vio=EM(0xb88aff,1.5);
+  const body=SP(.55,sk,0,0,0,b,10,8);body.scale.set(1,.55,1.8);const belly=SP(.38,bel,0,-.12,.15,b,8,6);belly.scale.set(1,.4,1.8);
+  const head=grp(0,.05,1.0,b);SP(.3,sk,0,0,.15,head,8,6);for(const s of[-1,1]){SP(.06,EM(0xffffff,2),s*.17,.08,.35,head,5,4);const h=CN(.07,.5,vio,s*.2,.2,.1,head,4);h.rotation.set(-1.0,0,-s*.35)}
+  const wl=grp(-.45,0,0,b),wr=grp(.45,0,0,b);
+  for(const[w,s]of[[wl,-1],[wr,1]]){const p=BX(2.3,.06,1.9,sk,s*1.15,0,0,w);p.rotation.z=s*.05;for(let i=0;i<4;i++){const f=BX(2-i*.35,.03,.12,i%2?vio:glw,s*(1.0-i*.08),.04,-.55+i*.38,w)}const tip=CN(.2,.9,glw,s*2.3,0,-.1,w,4);tip.rotation.z=-s*Math.PI/2}
+  for(let i=0;i<6;i++){const t=SP(.16-i*.02,sk,0,-.02*i,-1.0-i*.42,b,5,4);t.scale.set(1,.6,1.3)}
+  const tl=CN(.05,.6,glw,0,-.1,-3.7,b,4);tl.rotation.x=-Math.PI/2;
+  const gl=glow(0x7affea,3.4,.5);gl.position.set(0,-.1,.2);b.add(gl);
+  return fin({g,b,wl,wr,head,gl,kind:'auroraray'},5,.05,.9);
+}
 {
   const ch=(min,max,tel,dur,sp,rec,cd)=>({min,max,tel,dur,sp,rec,cd});
   const NEW={
@@ -98,7 +127,10 @@ function makeMagmaBrute(){
     moonstag:{n:'달빛 사슴',hpM:1.8,spd:4.6,r:1,dmgM:1.4,mk:makeMoonStag,contact:true,ai:'boar',at:'boar',col:0xbfe0ff,mat:'flesh',snd:'growl',ch:ch(4,13,.5,.6,4,.7,[2.2,3.4])},
     lakewitch:{n:'호수의 무녀',hpM:1.2,spd:3.3,r:.8,dmgM:1.4,mk:makeLakeWitch,fly:.9,scale:1.1,ai:'seraph',at:'seraph',col:0x8ae0ff,mat:'holy',snd:'chime',cast:{kind:'rain',lo:8,hi:14,col:0x8ae0ff,cd:[2.8,3.8],wind:.85}},
     drake:{n:'화산 비룡',hpM:1.6,spd:5.4,r:1,dmgM:1.5,mk:makeDrake,fly:2,ai:'stormhawk',at:'stormhawk',col:0xff6a2a,mat:'flesh',snd:'screech',cast:{kind:'strike',lo:8,hi:15,col:0xff6a2a,cd:[2.2,3.2],wind:.5}},
-    magmabrute:{n:'용암 거한',hpM:3.2,spd:2.8,r:1.3,dmgM:1.7,mk:makeMagmaBrute,scale:.8,ai:'yeti',at:'yeti',col:0xff5a1a,mat:'stone',snd:'growl'}
+    magmabrute:{n:'용암 거한',hpM:3.2,spd:2.8,r:1.3,dmgM:1.7,mk:makeMagmaBrute,scale:.8,ai:'yeti',at:'yeti',col:0xff5a1a,mat:'stone',snd:'growl'},
+    frostknight:{n:'서리 기사',hpM:2.6,spd:3.4,r:1,dmgM:1.8,mk:makeFrostKnight,scale:1.12,ai:'abyssknight',at:'abyssknight',col:0x7affea,mat:'metal',snd:'clank'},
+    auroraray:{n:'극광 가오리',hpM:1.5,spd:5.2,r:1.1,dmgM:1.6,mk:makeAuroraRay,fly:2.4,ai:'stormhawk',at:'stormhawk',col:0xb88aff,mat:'flesh',snd:'screech',cast:{kind:'strike',lo:8,hi:16,col:0x7affea,cd:[2,3],wind:.5}},
+    icegolem:{n:'빙하 거신',hpM:3.6,spd:2.6,r:1.5,dmgM:1.9,mk:makeIceGolem,scale:.66,contact:true,ai:'golem',at:'golem',col:0x9ae8ff,mat:'stone'}
   };
   for(const k in NEW){MDEF[k]=NEW[k];MTYPES.push(k)}
   /* atmosphere, ambience, music and drifting particles for zones 11..15 */
@@ -106,22 +138,24 @@ function makeMagmaBrute(){
   ATMO[12]={bg:0x4a7a5a,sky:0xb8e8c0,gr:0x2a4a2a,hi:.92,sun:.8,sc:0xe8ffd0,rc:0x9aff7a,ri:.5,fd:.0066};
   ATMO[13]={bg:0xe0aec8,sky:0xffe0ee,gr:0x5a6458,hi:.88,sun:.88,sc:0xfff0f0,rc:0xff9ad0,ri:.5,fd:.0048};
   ATMO[14]={bg:0x1e2a5a,sky:0x8aa8ff,gr:0x141a3a,hi:.86,sun:.56,sc:0xc8d8ff,rc:0x8ae0ff,ri:.75,fd:.0058};
+  ATMO[16]={bg:0x0e1a3a,sky:0x6aa8ff,gr:0x0a1430,hi:.9,sun:.5,sc:0xb8e8ff,rc:0x7affea,ri:.9,fd:.0052};
   ATMO[15]={bg:0x5a2418,sky:0xff9a6a,gr:0x2a100a,hi:.86,sun:.76,sc:0xffb080,rc:0xff5a2a,ri:.7,fd:.0070};
-  ZAMB[11]={f:600,q:.4,g:.07,t:'lowpass'};ZAMB[12]={f:1300,q:1.2,g:.04,t:'bandpass'};ZAMB[13]={f:900,q:.5,g:.03,t:'bandpass'};ZAMB[14]={f:2000,q:.8,g:.025,t:'highpass'};ZAMB[15]={f:150,q:.9,g:.08,t:'lowpass'};
+  ZAMB[11]={f:600,q:.4,g:.07,t:'lowpass'};ZAMB[12]={f:1300,q:1.2,g:.04,t:'bandpass'};ZAMB[13]={f:900,q:.5,g:.03,t:'bandpass'};ZAMB[14]={f:2000,q:.8,g:.025,t:'highpass'};ZAMB[15]={f:150,q:.9,g:.08,t:'lowpass'};ZAMB[16]={f:2600,q:1.4,g:.03,t:'highpass'};
   while(ZMUS.length<11)ZMUS.push(ZMUS[ZMUS.length-1]);
   ZMUS[11]={b:196,w:'sine',s:[0,2,4,7,9],oc:[2,4],r:.55};ZMUS[12]={b:164.8,w:'triangle',s:[0,3,5,7,10],oc:[2,4],r:.6};ZMUS[13]={b:220,w:'sine',s:[0,2,5,7,9],oc:[2,4,4],r:.45};
-  ZMUS[14]={b:174.6,w:'sine',s:[0,2,3,7,8],oc:[2,4],r:.4};ZMUS[15]={b:110,w:'sawtooth',s:[0,1,5,7,8],oc:[1,2],r:.55};
+  ZMUS[14]={b:174.6,w:'sine',s:[0,2,3,7,8],oc:[2,4],r:.4};ZMUS[15]={b:110,w:'sawtooth',s:[0,1,5,7,8],oc:[1,2],r:.55};ZMUS[16]={b:196,w:'sine',s:[0,2,4,6,9],oc:[2,4,4],r:.35};
   while(AMB.length<11)AMB.push(AMB[0]);
   AMB[11]={rate:7,cols:[0xffffff,0xbff4ff,0xfff4c8],vy:[.05,.3],sp:.8,y:[.3,3],life:[3,5]};
   AMB[12]={rate:12,cols:[0xd8ff6a,0x9aff5a,0xfff07a],vy:[-.1,.3],sp:.45,y:[.4,4],life:[3,5.5]};
   AMB[13]={rate:22,cols:[0xffb8d8,0xff9ac8,0xfff0f6],vy:[-.6,-.2],sp:.9,y:[2,7],life:[3.5,5.5]};
   AMB[14]={rate:12,cols:[0x9ae8ff,0xe8f4ff,0xb8a8ff],vy:[.1,.6],sp:.3,y:[.3,5],life:[3.5,6]};
+  AMB[16]={rate:28,cols:[0xffffff,0xb8f4ff,0x7affea,0xc8a8ff],vy:[-.9,-.3],sp:.7,y:[2,9],life:[3.5,6]};
   AMB[15]={rate:22,cols:[0xff8a3a,0xffc060,0x5a4a46],vy:[1,3],sp:.8,y:[.2,1.5],life:[1.8,3.2]};
 }
 
 /* ---------- island state ---------- */
 Object.assign(ISLE,{g:null,on:false,anim:null,mini:null,portal:null,ponds:[],wisps:[],pulse:[],npcs:[],smokeT:0});
-const ISLE_COAST=[170,0,-165,-320];
+const ISLE_COAST=[170,0,-165,-320,-470];
 const isleTX=()=>ISLE.x+ISLE.T.x,isleTZ=()=>ISLE.z+ISLE.T.z;
 const towerDone=()=>!!(SES&&SES.pf&&(SES.pf.twb||0)>=TOWER_MAX);
 
@@ -203,15 +237,15 @@ function isleBuild(){
 
   /* ---- ground: land at y=0, the sea floor sinks past the shore ---- */
   try{
-    const W=ISLE.a*2.7,H=ISLE.b*2.55,geo=new THREE.PlaneGeometry(W,H,Math.round(W/(low?6:4.5)),Math.round(H/(low?6:4.5)));geo.rotateX(-Math.PI/2);
+    const W=ISLE.a*2.7,H=(ISLE.b+ISLE.bS)*1.28,geo=new THREE.PlaneGeometry(W,H,Math.round(W/(low?6:4.5)),Math.round(H/(low?6:4.5)));geo.rotateX(-Math.PI/2);geo.translate(0,0,(ISLE.b-ISLE.bS)*.64);
     const pos=geo.attributes.position,PA=pos.array,col=new Float32Array(pos.count*3),sand=new Float32Array(pos.count),cc=new THREE.Color(),c2=new THREE.Color();
-    const ZC=[[0x4a8634,0x56923c],[0x2a6a2c,0x347a34],[0x3c8632,0x48943a],[0x3a4a78,0x46588a],[0x3a2a26,0x2a1e1c]];
+    const ZC=[[0x4a8634,0x56923c],[0x2a6a2c,0x347a34],[0x3c8632,0x48943a],[0x3a4a78,0x46588a],[0x3a2a26,0x2a1e1c],[0xcfe8f4,0xe4f4fc]];
     for(let i=0;i<pos.count;i++){
       const lx=PA[i*3],lz=PA[i*3+2],n=isleN(lx,lz),s=isleS(lx,lz);
-      const zi=s>170?0:s>0?1:s>-165?2:s>-320?3:4,nn=Math.sin(lx*.11+Math.sin(lz*.13)*2)+Math.cos(lz*.09+Math.sin(lx*.17)*1.7)+Math.sin((lx+lz)*.31)*.4;
+      const zi=s>170?0:s>0?1:s>-165?2:s>-320?3:s>-470?4:5,nn=Math.sin(lx*.11+Math.sin(lz*.13)*2)+Math.cos(lz*.09+Math.sin(lx*.17)*1.7)+Math.sin((lx+lz)*.31)*.4;
       cc.set(ZC[zi][0]);c2.set(ZC[zi][1]);cc.lerp(c2,clamp(nn*.5+.5,0,1));
       /* soft borders between zones */
-      for(let b=0;b<4;b++){const d=s-ISLE_COAST[b];if(Math.abs(d)<16){const o=d>0?b+1:b;if(o!==zi){c2.set(ZC[o][0]);cc.lerp(c2,.5-Math.abs(d)/32)}}}
+      for(let b=0;b<5;b++){const d=s-ISLE_COAST[b];if(Math.abs(d)<16){const o=d>0?b+1:b;if(o!==zi){c2.set(ZC[o][0]);cc.lerp(c2,.5-Math.abs(d)/32)}}}
       if(zi===2&&Math.sin(lx*.05+Math.cos(lz*.04)*3)>.8){c2.set(0xd87aa8);cc.lerp(c2,.5)}   // petal carpets in the cherry valley
       let y=0,sd=0;
       if(n>.925){const k=clamp((n-.925)/.03,0,1);c2.set(0xd4b47c);cc.lerp(c2,k);sd=k>.5?1:0}
@@ -225,7 +259,7 @@ function isleBuild(){
   /* ---- sea: one big translucent sheet over the sinking sand (shallows look turquoise) + a foam line ---- */
   {const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({color:0x1670b0,transparent:true,opacity:.84,roughness:.45,metalness:.05,emissive:0x0a3c70,emissiveIntensity:.55,depthWrite:false}));
     sea.rotation.x=-Math.PI/2;sea.position.set(X,-.22,Z);sea.renderOrder=1;G0.add(sea);
-    const N=240,P=[],I=[];for(let i=0;i<=N;i++){const th=i/N*TAU,k=Math.hypot(Math.cos(th)/ISLE.a,Math.sin(th)/ISLE.b),rc=isleEdge(th)/k;for(const f of[.992,1.03]){P.push(X+Math.cos(th)*rc*f,-.12,Z+Math.sin(th)*rc*f)}if(i<N){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    const N=240,P=[],I=[];for(let i=0;i<=N;i++){const th=i/N*TAU,k=Math.hypot(Math.cos(th)/ISLE.a,Math.sin(th)/(Math.sin(th)<0?ISLE.bS:ISLE.b)),rc=isleEdge(th)/k;for(const f of[.992,1.03]){P.push(X+Math.cos(th)*rc*f,-.12,Z+Math.sin(th)*rc*f)}if(i<N){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));if(fg.setIndex)fg.setIndex(I);
     const foam=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));foam.renderOrder=2;G0.add(foam);
     ISLE.sea=sea;ISLE.foam=foam;
@@ -380,8 +414,48 @@ function isleBuild(){
       CY(.22,.3,8,bone,0,.25,0,g,6).rotation.x=Math.PI/2;const sk=BX(1.2,.9,1.8,bone,0,.6,4.6,g);for(const t of[-1,1]){const h=CN(.18,1.2,bone,t*.45,1.3,4.2,g,5);h.rotation.x=-.6}addObst(s.x,s.z,3.2)}
     cover(15,1200,new THREE.ConeGeometry(.2,1.1,4),M(0xffffff,{roughness:1,emissive:0x401008,emissiveIntensity:.6}),[0x3a2220,0x4a2a24,0x2e1c1c],[.6,1.1],false);
   }catch(e){console.error('isle z15',e)}
+  /* ---- 16 극광 빙하 해안: ice spires, frosted pines, frozen lakes, a leviathan skeleton, the aurora overhead ---- */
+  try{
+    const NS=cnt(190),sp=im(new THREE.OctahedronGeometry(1,0),M(0xffffff,{emissive:0x2a6aa0,emissiveIntensity:.8,roughness:.12,metalness:.25}),NS);
+    const ks=placeIn(16,NS,1.2,(i,x,z)=>{const s=.7+R()*1.5,h=2.5+R()*(i%7===0?14:6);instSet(sp,i,x,h*.5,z,s*.55,h*.5,s*.55,R()*6,pick([0xe8fbff,0x9ae8ff,0x7affea,0xb8a8ff]));if(i%4===0)pulse(x,h*.6,z,pick([0x7affea,0x9ae8ff,0xb88aff]),s*5,.4);addObst(x,z,s*.5+.2)});done(sp,ks);
+    const NP=cnt(120),tr=im(treeGeo('ptrunk'),M(0x6a7aa0,{flatShading:false}),NP),cn=im(treeGeo('pine'),TQ()?M(0xffffff,{roughness:.8,flatShading:false,vertexColors:true,side:THREE.DoubleSide,emissive:0x1a3a5a,emissiveIntensity:.3}):M(0xffffff,{roughness:.85,flatShading:false,emissive:0x1a3a5a,emissiveIntensity:.3}),NP);
+    const kp=placeIn(16,NP,1.2,(i,x,z)=>{const s=1+R()*.8,ry=R()*6;instSet(tr,i,x,0,z,s,s,s,ry);instSet(cn,i,x,0,z,s,s,s,ry,pick(TQ()?[0xe8fbff,0xcfeaff,0xb8e0f4]:[0xcfeaff,0xb0d4ee,0x9ac4e0]));regNode('wood',x,z,[[tr,i],[cn,i]],addObst(x,z,.6*s+.2),s)});done(tr,kp);done(cn,kp);
+    /* frozen lakes with a faint inner glow */
+    for(let i=0;i<cnt(6);i++){const s=spot(16,14,.1,.75);if(!s)continue;const r=8+R()*8;
+      const w=new THREE.Mesh(new THREE.CircleGeometry(r,32),M(0xbfe8ff,{transparent:true,opacity:.85,emissive:0x3a8ad0,emissiveIntensity:.7,roughness:.04,metalness:.4}));w.rotation.x=-Math.PI/2;w.position.set(s.x,.07,s.z);G0.add(w);ISLE.ponds.push(w);
+      const g=glow(0x7affea,r*2.4,.28);g.position.set(s.x,.6,s.z);G0.add(g);bigObst(s.x,s.z,r+.4,true)}
+    /* snowdrifts */
+    const ND=cnt(220),dr=im(new THREE.SphereGeometry(1,8,5,0,TAU,0,Math.PI/2),M(0xf4fbff,{roughness:.9}),ND,false);
+    const kd=placeIn(16,ND,.05,(i,x,z)=>{const s=1+R()*2.4;instSet(dr,i,x,0,z,s*1.6,s*.55,s*1.2,R()*6,pick([0xf4fbff,0xe0f0fa,0xd0e8f6]))});done(dr,kd);
+    /* glowing frost blossoms */
+    const NF=cnt(520),st=im(new THREE.CylinderGeometry(.02,.02,.35,3),M(0x7ab0c8),NF,false),fl=im(new THREE.OctahedronGeometry(.16,0),M(0xffffff,{emissive:0x3a6a8a,emissiveIntensity:.9}),NF,false);
+    const kf=placeIn(16,NF,.05,(i,x,z)=>{const s=.8+R()*.8;instSet(st,i,x,.17*s,z,s,s,s,0);instSet(fl,i,x,.42*s,z,s,s,s,R()*6,pick([0x7affea,0xb88aff,0xe8fbff,0x9ae8ff]))});done(st,kf);done(fl,kf);
+    /* a frozen leviathan: giant ribs and a skull half buried in the ice */
+    const ibone=M(0xdcf2ff,{roughness:.25,metalness:.15,emissive:0x2a6a9a,emissiveIntensity:.35});
+    for(let i=0;i<cnt(4);i++){const s=spot(16,11,0,.8);if(!s)continue;const g=grp(s.x,0,s.z,G0);g.rotation.y=R()*TAU;
+      for(let j=0;j<8;j++){const rb=mesh(new THREE.TorusGeometry(5.2-Math.abs(j-3.5)*.5,.38,5,12,Math.PI),ibone,0,0,-8+j*2.3,g);rb.rotation.y=Math.PI/2}
+      CY(.5,.7,20,ibone,0,.5,0,g,6).rotation.x=Math.PI/2;const sk=BX(3.2,2.2,4.6,ibone,0,1.4,12.5,g);for(const t of[-1,1]){const h=CN(.4,3,ibone,t*1.1,3,11.5,g,5);h.rotation.x=-.5;SP(.22,EM(0x7affea,2),t*1.2,1.8,14.7,g,5,4)}
+      const gl=glow(0x7affea,18,.3);gl.position.set(0,2,0);g.add(gl);addObst(s.x,s.z,6.2)}
+    /* the gate: two crystal pillars and a glowing arch where the volcano gives way to the ice */
+    {const gx=X+(R()<.5?-70:70),gz=Z-474,g=grp(gx,0,gz,G0),ic=M(0xcff0ff,{roughness:.15,emissive:0x3a9ad0,emissiveIntensity:.7}),gem=EM(0x7affea,1.8);
+      for(const sd of[-1,1]){const p=OC(1,ic,sd*9,7,0,g);p.scale.set(2.2,7,2.2);addObst(gx+sd*9,gz,2.4).solid=true;const t=CN(.9,3,gem,sd*9,15,0,g,4);t.rotation.x=0;pulse(gx+sd*9,8,gz,0x7affea,12,.45)}
+      const arc=mesh(new THREE.TorusGeometry(9,.55,6,28,Math.PI),gem,0,10.5,0,g);const ar2=mesh(new THREE.TorusGeometry(7.6,.18,5,28,Math.PI),EM(0xb88aff,1.6),0,10.5,0,g);
+      pulse(gx,17,gz,0x7affea,26,.4)}
+    /* floating frost wisps */
+    for(let i=0;i<cnt(70);i++){const s=spot(16,0,0,.9);if(!s)continue;const g=glow(pick([0x7affea,0xb88aff,0xe8fbff]),1.4,.7);g.position.set(s.x,1.6,s.z);G0.add(g);ISLE.wisps.push({s:g,x:s.x,z:s.z,ph:R()*6})}
+    cover(16,1400,new THREE.ConeGeometry(.12,.7,4),M(0xffffff,{roughness:.8,emissive:0x1a3a5a,emissiveIntensity:.5}),[0xcfeaff,0xe8fbff,0x9ac8e8],[.7,.9],false);
+    /* the aurora: wavy curtains of coloured light high above the zone, swaying (moved in isleTick) */
+    {const tx=document.createElement('canvas');tx.width=4;tx.height=128;const cx=tx.getContext('2d');
+      if(cx&&cx.createLinearGradient){const gr=cx.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.18,'rgba(255,255,255,.55)');gr.addColorStop(.7,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,4,128)}
+      const map=new THREE.CanvasTexture(tx);ISLE.aur=[];
+      for(let i=0;i<(low?3:5);i++){const W=150+R()*60,Hh=46+R()*20,SEG=24,geo=new THREE.PlaneGeometry(W,Hh,SEG,1),A=geo.attributes.position,C=new Float32Array(A.count*3),cA=[[.48,1,.92],[.42,1,.6],[.72,.54,1]],mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+        for(let v=0;v<A.count;v++){const u=(A.array[v*3]/W+.5),cc=mix(mix(cA[0],cA[1],clamp(u*2,0,1)),cA[2],clamp(u*2-1,0,1)),f=A.array[v*3+1]<0?.5:1;C[v*3]=cc[0]*f;C[v*3+1]=cc[1]*f;C[v*3+2]=cc[2]*f}
+        geo.setAttribute('color',new THREE.BufferAttribute(C,3));
+        const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map,vertexColors:true,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+        m.position.set(X+(i-2)*70+R()*30,62+R()*14,Z-540-R()*130);m.rotation.y=(R()-.5)*1.1;m.frustumCulled=false;m.renderOrder=3;G0.add(m);ISLE.aur.push({m,base:A.array.slice(),W,ph:R()*6,sp:.25+R()*.2})}}
+  }catch(e){console.error('isle z16',e)}
   /* balance mode: the same ground tiles, merging, chunks and culling the first world gets (animated parts are kept as they are) */
-  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g,ISLE.mill].concat((ISLE.anim||[]).map(a=>a.g)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
+  try{ISLE.cull=balFinish(G0,[ISLE.beam&&ISLE.beam.piv,ISLE.portal&&ISLE.portal.g,ISLE.mill].concat((ISLE.anim||[]).map(a=>a.g)).concat((ISLE.aur||[]).map(a=>a.m)).filter(Boolean))}catch(e){console.error('isle balance',e);ISLE.cull=null}
   G0.visible=false;
   isleMiniBuild();
 }
@@ -390,7 +464,7 @@ const _cl=new THREE.Color();
 /* minimap picture of the island, drawn once */
 function isleMiniBuild(){
   try{
-    const N=200,S=1300,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');if(!g||!g.fillRect)return;
+    const N=260,S=1700,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');if(!g||!g.fillRect)return;
     const zc=ISLE_ZONES.map(z=>z.col);
     for(let j=0;j<N;j+=2)for(let i=0;i<N;i+=2){const lx=(i/N-.5)*S,lz=(j/N-.5)*S,n=isleN(lx,lz);
       g.fillStyle=n>1?'#1d5f8e':n>.93?'#e8d49a':zc[isleZoneL(lx,lz).id-11];g.fillRect(i,j,2,2)}
@@ -423,6 +497,7 @@ function isleTick(dt){
   for(const p of ISLE.pulse)p.s.material.opacity=p.b*(.75+.25*Math.sin(t*2+p.ph));
   for(const w of ISLE.ponds)w.material.emissiveIntensity=.55+Math.sin(t*1.5+w.position.x)*.12;
   for(const w of ISLE.wisps){if(d2(w.x,w.z,P.x,P.z)>60*60)continue;w.s.position.set(w.x+Math.sin(t*.7+w.ph)*1.6,1.3+Math.sin(t*1.3+w.ph)*.6,w.z+Math.cos(t*.6+w.ph)*1.6);w.s.material.opacity=.45+.35*Math.sin(t*3+w.ph)}
+  if(ISLE.aur&&P.z<ISLE.z-300)for(const a of ISLE.aur){const pa=a.m.geometry.attributes.position,A=pa.array,B=a.base;for(let v=0;v<pa.count;v++){const x=B[v*3];A[v*3+2]=Math.sin(x*.045+t*a.sp*2+a.ph)*7;A[v*3+1]=B[v*3+1]+Math.sin(x*.03+t*a.sp+a.ph)*(B[v*3+1]>0?4:0)}pa.needsUpdate=true;a.m.material.opacity=.42+.2*Math.sin(t*.5+a.ph)}
   if(ISLE.crater){const c=ISLE.crater;c.g.material.opacity=.45+Math.sin(t*1.7)*.12;
     if(d2(c.x,c.z,P.x,P.z)<260*260){ISLE.smokeT-=dt;if(ISLE.smokeT<=0){ISLE.smokeT=balOn()?.35:.12;emit(c.x+rnd(-5,5),46,c.z+rnd(-5,5),rnd(-1,1),rnd(3,6),rnd(-1,1),rnd(3,5),pick([0x5a4a46,0x7a6a66,0xff7a3a]),0)}}}
 }
@@ -482,7 +557,7 @@ function towerConquered(){
 }
 
 /* ---------- the island as a map (teleport scroll + world map): zones, town, dungeon entrances ---------- */
-function isleMapXf(c){const W=c.width,S=1300,sc=(W-28)/S;return{W,sc,mx:x=>W/2+(x-ISLE.x)*sc,mz:z=>W/2+(z-ISLE.z)*sc,wx:px=>ISLE.x+(px-W/2)/sc,wz:py=>ISLE.z+(py-W/2)/sc}}
+function isleMapXf(c){const W=c.width,S=1700,sc=(W-28)/S;return{W,sc,mx:x=>W/2+(x-ISLE.x)*sc,mz:z=>W/2+(z-ISLE.z)*sc,wx:px=>ISLE.x+(px-W/2)/sc,wz:py=>ISLE.z+(py-W/2)/sc}}
 function isleDgList(){return Object.keys(ISLE_DG).map(id=>{const p=DGP.find(q=>q.dg===id&&q.isle);return{id,x:p?p.x:ISLE.x+ISLE_DG[id][0],z:p?p.z:ISLE.z+ISLE_DG[id][1]}})}
 function drawIsleBigMap(c,rowsEl){
   const g=c&&c.getContext&&c.getContext('2d');if(!g)return;
